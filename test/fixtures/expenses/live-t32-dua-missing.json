@@ -1,0 +1,9 @@
+{
+  "status": 400,
+  "details": [
+    "Faltan campos obligatorios o los datos son inválidos.",
+    "Indica el número del DUA.",
+    "Indica la fecha de admisión del DUA."
+  ],
+  "issuedAfter": false
+}

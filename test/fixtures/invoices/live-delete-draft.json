@@ -1,0 +1,33 @@
+{
+  "create": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture",
+      "issued": false
+    }
+  },
+  "readBefore": {
+    "status": 200,
+    "body": {
+      "issued": false
+    }
+  },
+  "delete": {
+    "status": 200,
+    "body": {
+      "message": "Factura eliminada correctamente."
+    }
+  },
+  "readAfter": {
+    "status": 404,
+    "body": {
+      "message": "Factura no encontrada."
+    }
+  },
+  "deleteAgain": {
+    "status": 409,
+    "body": {
+      "message": "La factura ya está eliminada."
+    }
+  }
+}

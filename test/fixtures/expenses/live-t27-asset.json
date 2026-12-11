@@ -1,0 +1,46 @@
+{
+  "postStatus": 200,
+  "getStatus": 200,
+  "response": {
+    "issued": false,
+    "date": "2026-12-08",
+    "total_tax_base": 800,
+    "total_amount": 968,
+    "total_vat_quota": 168,
+    "total_retention_quota": 0,
+    "total_surcharge_quota": 0,
+    "id": "expense-t27-asset",
+    "expense_number": "T27-asset",
+    "provider": {
+      "id": "provider-t27-es",
+      "business_name": "Proveedor de prueba"
+    },
+    "expense_lines": [
+      {
+        "concept": "Prueba T27",
+        "expense_type": "2170000000",
+        "amount": 800,
+        "vat_rate": 0.21,
+        "vat_quota": 168,
+        "surcharge_rate": 0,
+        "surcharge_quota": 0,
+        "retention_rate": 0,
+        "retention_quota": 0,
+        "total_amount": 968,
+        "customs_vat": false,
+        "id": "line-t27-1"
+      }
+    ],
+    "transactions": [
+      {
+        "date": "2026-12-08",
+        "amount": 968,
+        "paid": false,
+        "id": "transaction-t27-1"
+      }
+    ]
+  },
+  "providerCountry": "ES",
+  "deleteStatus": 200,
+  "cleanupReadStatus": 404
+}

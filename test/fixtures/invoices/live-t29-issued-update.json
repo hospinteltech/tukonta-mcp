@@ -1,0 +1,107 @@
+{
+  "environment": "sandbox",
+  "date": "2026-12-08",
+  "initialTotal": 106,
+  "steps": {
+    "note": {
+      "response": {
+        "status": 200,
+        "note": "Nota de prueba"
+      },
+      "read": {
+        "status": 200,
+        "note": "Nota de prueba"
+      }
+    },
+    "description": {
+      "response": {
+        "status": 200,
+        "description": "Prueba T29 original cambiada"
+      },
+      "read": {
+        "status": 200,
+        "description": "Prueba T29 original cambiada"
+      }
+    },
+    "line": {
+      "response": {
+        "status": 200,
+        "lines": [
+          {
+            "concept": "Servicio de prueba",
+            "quantity": 1,
+            "unit_price": 110,
+            "vat_rate": 0.21,
+            "retention_rate": 0.15,
+            "surcharge_rate": 0,
+            "total_amount": 116.6
+          }
+        ],
+        "total_amount": 116.6,
+        "transactions": [
+          {
+            "date": "2026-12-08",
+            "amount": 106,
+            "charged": false
+          }
+        ]
+      },
+      "read": {
+        "status": 200,
+        "lines": [
+          {
+            "concept": "Servicio de prueba",
+            "quantity": 1,
+            "unit_price": 110,
+            "vat_rate": 0.21,
+            "retention_rate": 0.15,
+            "surcharge_rate": 0,
+            "total_amount": 116.6
+          }
+        ],
+        "total_amount": 116.6,
+        "transactions": [
+          {
+            "date": "2026-12-08",
+            "amount": 106,
+            "charged": false
+          }
+        ]
+      }
+    },
+    "footer": {
+      "response": {
+        "status": 200,
+        "footer": "Pie de prueba"
+      },
+      "read": {
+        "status": 200,
+        "footer": "Pie de prueba"
+      }
+    },
+    "schedule": {
+      "response": {
+        "status": 200,
+        "transactions": [
+          {
+            "date": "2026-12-31",
+            "amount": 116.6,
+            "charged": false
+          }
+        ],
+        "total_amount": 116.6
+      },
+      "read": {
+        "status": 200,
+        "transactions": [
+          {
+            "date": "2026-12-31",
+            "amount": 116.6,
+            "charged": false
+          }
+        ],
+        "total_amount": 116.6
+      }
+    }
+  }
+}

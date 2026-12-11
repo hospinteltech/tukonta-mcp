@@ -1,0 +1,338 @@
+{
+  "environment": "sandbox",
+  "draftBefore": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture-1",
+      "date": "2026-12-05",
+      "issued": false,
+      "total_tax_base": 100,
+      "total_vat_quota": 21,
+      "total_amount": 121,
+      "transactions": [
+        {
+          "date": "2026-12-05",
+          "amount": 121,
+          "charged": false,
+          "id": "transaction-fixture-1",
+          "company_payment_method": "payment-method-fixture-1"
+        }
+      ]
+    }
+  },
+  "draftMark": {
+    "status": 409,
+    "body": {
+      "message": "El campo 'customer' es obligatorio."
+    }
+  },
+  "draftAfter": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture-1",
+      "date": "2026-12-05",
+      "issued": false,
+      "total_tax_base": 100,
+      "total_vat_quota": 21,
+      "total_amount": 121,
+      "transactions": [
+        {
+          "date": "2026-12-05",
+          "amount": 121,
+          "charged": false,
+          "id": "transaction-fixture-1",
+          "company_payment_method": "payment-method-fixture-1"
+        }
+      ]
+    }
+  },
+  "issue": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture-1",
+      "date": "2026-12-05",
+      "issued": true,
+      "total_tax_base": 100,
+      "total_vat_quota": 21,
+      "total_amount": 121,
+      "transactions": [
+        {
+          "date": "2026-12-05",
+          "amount": 121,
+          "charged": false,
+          "id": "transaction-fixture-1",
+          "company_payment_method": "payment-method-fixture-1"
+        }
+      ],
+      "serie": "2026/SERIE-FIXTURE",
+      "invoice_number": 1,
+      "customer": {
+        "id": "customer-fixture-1",
+        "business_name": "Demo"
+      }
+    }
+  },
+  "issuedBefore": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture-1",
+      "date": "2026-12-05",
+      "issued": true,
+      "total_tax_base": 100,
+      "total_vat_quota": 21,
+      "total_amount": 121,
+      "transactions": [
+        {
+          "date": "2026-12-05",
+          "amount": 121,
+          "charged": false,
+          "id": "transaction-fixture-1",
+          "company_payment_method": "payment-method-fixture-1"
+        }
+      ],
+      "serie": "2026/SERIE-FIXTURE",
+      "invoice_number": 1,
+      "customer": {
+        "id": "customer-fixture-1",
+        "business_name": "Demo"
+      }
+    }
+  },
+  "partialMark": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture-1",
+      "date": "2026-12-05",
+      "issued": true,
+      "total_tax_base": 100,
+      "total_vat_quota": 21,
+      "total_amount": 121,
+      "transactions": [
+        {
+          "date": "2026-12-04",
+          "amount": 40,
+          "charged": true,
+          "id": "transaction-fixture-2",
+          "company_payment_method": "payment-method-fixture-1"
+        },
+        {
+          "date": "2026-12-05",
+          "amount": 81,
+          "charged": false,
+          "id": "transaction-fixture-1",
+          "company_payment_method": "payment-method-fixture-1"
+        }
+      ],
+      "serie": "2026/SERIE-FIXTURE",
+      "invoice_number": 1,
+      "customer": {
+        "id": "customer-fixture-1",
+        "business_name": "Demo"
+      }
+    }
+  },
+  "partialRead": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture-1",
+      "date": "2026-12-05",
+      "issued": true,
+      "total_tax_base": 100,
+      "total_vat_quota": 21,
+      "total_amount": 121,
+      "transactions": [
+        {
+          "date": "2026-12-04",
+          "amount": 40,
+          "charged": true,
+          "id": "transaction-fixture-2",
+          "company_payment_method": "payment-method-fixture-1"
+        },
+        {
+          "date": "2026-12-05",
+          "amount": 81,
+          "charged": false,
+          "id": "transaction-fixture-1",
+          "company_payment_method": "payment-method-fixture-1"
+        }
+      ],
+      "serie": "2026/SERIE-FIXTURE",
+      "invoice_number": 1,
+      "customer": {
+        "id": "customer-fixture-1",
+        "business_name": "Demo"
+      }
+    }
+  },
+  "fullMark": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture-1",
+      "date": "2026-12-05",
+      "issued": true,
+      "total_tax_base": 100,
+      "total_vat_quota": 21,
+      "total_amount": 121,
+      "transactions": [
+        {
+          "date": "2026-12-04",
+          "amount": 81,
+          "charged": true,
+          "id": "transaction-fixture-1",
+          "company_payment_method": "payment-method-fixture-1"
+        },
+        {
+          "date": "2026-12-04",
+          "amount": 40,
+          "charged": true,
+          "id": "transaction-fixture-2",
+          "company_payment_method": "payment-method-fixture-1"
+        }
+      ],
+      "serie": "2026/SERIE-FIXTURE",
+      "invoice_number": 1,
+      "customer": {
+        "id": "customer-fixture-1",
+        "business_name": "Demo"
+      }
+    }
+  },
+  "fullRead": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture-1",
+      "date": "2026-12-05",
+      "issued": true,
+      "total_tax_base": 100,
+      "total_vat_quota": 21,
+      "total_amount": 121,
+      "transactions": [
+        {
+          "date": "2026-12-04",
+          "amount": 81,
+          "charged": true,
+          "id": "transaction-fixture-1",
+          "company_payment_method": "payment-method-fixture-1"
+        },
+        {
+          "date": "2026-12-04",
+          "amount": 40,
+          "charged": true,
+          "id": "transaction-fixture-2",
+          "company_payment_method": "payment-method-fixture-1"
+        }
+      ],
+      "serie": "2026/SERIE-FIXTURE",
+      "invoice_number": 1,
+      "customer": {
+        "id": "customer-fixture-1",
+        "business_name": "Demo"
+      }
+    }
+  },
+  "clearMark": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture-1",
+      "date": "2026-12-05",
+      "issued": true,
+      "total_tax_base": 100,
+      "total_vat_quota": 21,
+      "total_amount": 121,
+      "transactions": [
+        {
+          "date": "2026-12-04",
+          "amount": 81,
+          "charged": false,
+          "id": "transaction-fixture-1",
+          "company_payment_method": "payment-method-fixture-1"
+        },
+        {
+          "date": "2026-12-04",
+          "amount": 40,
+          "charged": true,
+          "id": "transaction-fixture-2",
+          "company_payment_method": "payment-method-fixture-1"
+        }
+      ],
+      "serie": "2026/SERIE-FIXTURE",
+      "invoice_number": 1,
+      "customer": {
+        "id": "customer-fixture-1",
+        "business_name": "Demo"
+      }
+    }
+  },
+  "clearRead": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture-1",
+      "date": "2026-12-05",
+      "issued": true,
+      "total_tax_base": 100,
+      "total_vat_quota": 21,
+      "total_amount": 121,
+      "transactions": [
+        {
+          "date": "2026-12-04",
+          "amount": 81,
+          "charged": false,
+          "id": "transaction-fixture-1",
+          "company_payment_method": "payment-method-fixture-1"
+        },
+        {
+          "date": "2026-12-04",
+          "amount": 40,
+          "charged": true,
+          "id": "transaction-fixture-2",
+          "company_payment_method": "payment-method-fixture-1"
+        }
+      ],
+      "serie": "2026/SERIE-FIXTURE",
+      "invoice_number": 1,
+      "customer": {
+        "id": "customer-fixture-1",
+        "business_name": "Demo"
+      }
+    }
+  },
+  "wrongTotal": {
+    "status": 409,
+    "body": {
+      "message": "El importe total de los vencimientos debe ser exactamente igual al importe total de la factura (121)."
+    }
+  },
+  "finalRead": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture-1",
+      "date": "2026-12-05",
+      "issued": true,
+      "total_tax_base": 100,
+      "total_vat_quota": 21,
+      "total_amount": 121,
+      "transactions": [
+        {
+          "date": "2026-12-04",
+          "amount": 81,
+          "charged": false,
+          "id": "transaction-fixture-1",
+          "company_payment_method": "payment-method-fixture-1"
+        },
+        {
+          "date": "2026-12-04",
+          "amount": 40,
+          "charged": true,
+          "id": "transaction-fixture-2",
+          "company_payment_method": "payment-method-fixture-1"
+        }
+      ],
+      "serie": "2026/SERIE-FIXTURE",
+      "invoice_number": 1,
+      "customer": {
+        "id": "customer-fixture-1",
+        "business_name": "Demo"
+      }
+    }
+  }
+}

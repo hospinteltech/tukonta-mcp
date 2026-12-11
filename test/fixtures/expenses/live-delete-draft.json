@@ -1,0 +1,42 @@
+{
+  "create": {
+    "status": 200,
+    "body": {
+      "id": "expense-fixture",
+      "issued": false
+    }
+  },
+  "attach": {
+    "status": 200,
+    "body": {
+      "id": "attachment-fixture",
+      "file_name": "t19-test.pdf",
+      "mime_type": "application/pdf"
+    }
+  },
+  "readBefore": {
+    "status": 200,
+    "body": {
+      "issued": false
+    },
+    "attachmentFields": []
+  },
+  "delete": {
+    "status": 200,
+    "body": {
+      "message": "Gasto eliminado correctamente."
+    }
+  },
+  "readAfter": {
+    "status": 404,
+    "body": {
+      "message": "Gasto no encontrado."
+    }
+  },
+  "deleteAgain": {
+    "status": 404,
+    "body": {
+      "message": "Gasto no encontrado."
+    }
+  }
+}

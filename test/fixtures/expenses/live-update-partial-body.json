@@ -1,0 +1,7 @@
+{
+  "status": 400,
+  "response": {
+    "message": "Faltan campos obligatorios o los datos son inválidos.",
+    "error": true
+  }
+}

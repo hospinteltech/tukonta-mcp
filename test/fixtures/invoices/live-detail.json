@@ -1,0 +1,67 @@
+{
+  "id": "live-demo-4",
+  "company": {
+    "id": "live-demo-5",
+    "cif": "B00000101",
+    "business_name": "Demo",
+    "business_type": "company",
+    "trade_name": "",
+    "address": "Demo",
+    "postal_code": "28001",
+    "town": "Demo",
+    "region": "Demo",
+    "country_code": "ES",
+    "phone": "900000000",
+    "email": "facturas@example.test",
+    "web": "https://example.test/"
+  },
+  "customer": {
+    "id": "live-demo-2",
+    "cif": "B00000101",
+    "business_name": "Demo",
+    "trade_name": "Demo",
+    "business_type": "company",
+    "address": "Demo",
+    "postal_code": "28001",
+    "town": "Demo",
+    "region": "Demo",
+    "country_code": "ES",
+    "phone": "",
+    "email": ""
+  },
+  "description": "Demo",
+  "issued": true,
+  "date": "2026-01-15",
+  "note": "",
+  "invoice_number": 101,
+  "serie": "DEMO",
+  "total_tax_base": 10,
+  "total_vat_quota": 10,
+  "total_surcharge_quota": 10,
+  "total_retention_quota": 10,
+  "total_amount": 10,
+  "invoice_lines": [
+    {
+      "id": "live-demo-6",
+      "quantity": 10,
+      "unit_price": 10,
+      "amount": 10,
+      "concept": "Demo",
+      "vat_rate": 10.5,
+      "vat_quota": 10,
+      "retention_rate": 10,
+      "retention_quota": 10,
+      "surcharge_rate": 10,
+      "surcharge_quota": 10,
+      "total_amount": 10
+    }
+  ],
+  "transactions": [
+    {
+      "id": "live-demo-7",
+      "date": "2026-01-15",
+      "amount": 10,
+      "charged": false
+    }
+  ]
+}

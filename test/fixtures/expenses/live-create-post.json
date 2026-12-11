@@ -1,0 +1,49 @@
+{
+  "issued": false,
+  "date": "2026-12-03",
+  "total_tax_base": 150.06,
+  "total_vat_quota": 26,
+  "total_amount": 176.06,
+  "total_surcharge_quota": 0,
+  "total_retention_quota": 0,
+  "id": "expense-live-create-demo",
+  "provider": {
+    "id": "provider-live-create-demo",
+    "cif": "B00000102",
+    "business_name": "Proveedor de prueba"
+  },
+  "company": {
+    "id": "company-live-create-demo"
+  },
+  "expense_number": "T14-SANDBOX-DEMO",
+  "expense_lines": [
+    {
+      "id": "line-demo-1",
+      "concept": "T14 test 1",
+      "amount": 100.02,
+      "expense_type": "6290000000",
+      "vat_rate": 0.21,
+      "vat_quota": 21,
+      "total_amount": 121.02,
+      "retention_rate": 0,
+      "retention_quota": 0,
+      "surcharge_rate": 0,
+      "surcharge_quota": 0,
+      "customs_vat": false
+    },
+    {
+      "id": "line-demo-2",
+      "concept": "T14 test 2",
+      "amount": 50.04,
+      "expense_type": "6290000000",
+      "vat_rate": 0.1,
+      "vat_quota": 5,
+      "total_amount": 55.04,
+      "retention_rate": 0,
+      "retention_quota": 0,
+      "surcharge_rate": 0,
+      "surcharge_quota": 0,
+      "customs_vat": false
+    }
+  ]
+}

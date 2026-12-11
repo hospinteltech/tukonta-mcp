@@ -1,0 +1,58 @@
+{
+  "status": 200,
+  "expense": {
+    "id": "sandbox-expense",
+    "issued": true,
+    "expense_number": "T32-DUA",
+    "date": "2026-12-08",
+    "total_amount": 306.8,
+    "total_tax_base": 80,
+    "total_vat_quota": 226.8,
+    "expense_lines": [
+      {
+        "id": "line-1",
+        "concept": "Servicio de despacho de aduanas",
+        "amount": 50,
+        "expense_type": "6230000000",
+        "vat_rate": 0.21,
+        "vat_quota": 10.5,
+        "customs_vat": false,
+        "dua_number": "",
+        "dua_admission_date": null,
+        "dua_supplier_expense": ""
+      },
+      {
+        "id": "line-2",
+        "concept": "IVA de la importación",
+        "amount": 1030,
+        "expense_type": "6990000000",
+        "vat_rate": 0.21,
+        "vat_quota": 216.3,
+        "customs_vat": true,
+        "dua_number": "26ES004811I0042731",
+        "dua_admission_date": "2026-12-08",
+        "dua_supplier_expense": ""
+      },
+      {
+        "id": "line-3",
+        "concept": "Aranceles",
+        "amount": 30,
+        "expense_type": "6000000000",
+        "vat_rate": 0,
+        "vat_quota": 0,
+        "customs_vat": false,
+        "dua_number": "",
+        "dua_admission_date": null,
+        "dua_supplier_expense": ""
+      }
+    ],
+    "transactions": [
+      {
+        "date": "2026-12-08",
+        "amount": 306.8,
+        "paid": false
+      }
+    ]
+  },
+  "putStatus": 200
+}

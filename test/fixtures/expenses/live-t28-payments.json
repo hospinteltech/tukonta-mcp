@@ -1,0 +1,110 @@
+{
+  "transactionsOnlyStatus": 400,
+  "fullBodyStatus": 200,
+  "unmarkStatus": 200,
+  "before": {
+    "id": "expense-t28",
+    "provider": {
+      "id": "provider-t28"
+    },
+    "issued": true,
+    "expense_number": "T28-TEST",
+    "date": "2026-12-08",
+    "total_amount": 121,
+    "expense_lines": [
+      {
+        "id": "line-t28-1",
+        "concept": "Prueba T28",
+        "expense_type": "6290000000",
+        "amount": 100,
+        "vat_rate": 0.21,
+        "vat_quota": 21,
+        "total_amount": 121
+      }
+    ],
+    "transactions": [
+      {
+        "id": "transaction-t28-1",
+        "date": "2026-12-08",
+        "amount": 60.5,
+        "paid": false
+      },
+      {
+        "id": "transaction-t28-2",
+        "date": "2027-01-07",
+        "amount": 60.5,
+        "paid": false
+      }
+    ]
+  },
+  "marked": {
+    "id": "expense-t28",
+    "provider": {
+      "id": "provider-t28"
+    },
+    "issued": true,
+    "expense_number": "T28-TEST",
+    "date": "2026-12-08",
+    "total_amount": 121,
+    "expense_lines": [
+      {
+        "id": "line-t28-1",
+        "concept": "Prueba T28",
+        "expense_type": "6290000000",
+        "amount": 100,
+        "vat_rate": 0.21,
+        "vat_quota": 21,
+        "total_amount": 121
+      }
+    ],
+    "transactions": [
+      {
+        "id": "transaction-t28-1",
+        "date": "2026-12-08",
+        "amount": 60.5,
+        "paid": true
+      },
+      {
+        "id": "transaction-t28-2",
+        "date": "2027-01-07",
+        "amount": 60.5,
+        "paid": false
+      }
+    ]
+  },
+  "unmarked": {
+    "id": "expense-t28",
+    "provider": {
+      "id": "provider-t28"
+    },
+    "issued": true,
+    "expense_number": "T28-TEST",
+    "date": "2026-12-08",
+    "total_amount": 121,
+    "expense_lines": [
+      {
+        "id": "line-t28-1",
+        "concept": "Prueba T28",
+        "expense_type": "6290000000",
+        "amount": 100,
+        "vat_rate": 0.21,
+        "vat_quota": 21,
+        "total_amount": 121
+      }
+    ],
+    "transactions": [
+      {
+        "id": "transaction-t28-1",
+        "date": "2026-12-08",
+        "amount": 60.5,
+        "paid": false
+      },
+      {
+        "id": "transaction-t28-2",
+        "date": "2027-01-07",
+        "amount": 60.5,
+        "paid": false
+      }
+    ]
+  }
+}

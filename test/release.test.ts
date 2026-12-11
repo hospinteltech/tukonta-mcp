@@ -1,0 +1,71 @@
+import { spawnSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { expect, test } from "vitest";
+import manifest from "../package.json" with { type: "json" };
+import { npxCommand } from "../src/setup/release.js";
+
+const cwd = new URL("../", import.meta.url);
+const tag = `v${manifest.version}`;
+const readmes = new Set([
+  "README.md",
+  "README.es.md",
+  "README.eu.md",
+  "README.ru.md",
+  ...readdirSync(cwd).filter((name) => name.startsWith("README") && name.endsWith(".md")),
+]);
+
+test("extracts release notes only for a tag matching package.json", () => {
+  const run = (ref: string) => spawnSync(process.execPath, ["scripts/release-notes.mjs", ref], { cwd, encoding: "utf8" });
+  const result = run(tag);
+  expect(result.status).toBe(0);
+  expect(result.stdout.trim()).not.toBe("");
+  const mismatch = run(`${tag}-mismatch`);
+  expect(mismatch.status).toBe(1);
+  expect(mismatch.stderr).toContain(`v${manifest.version} in package.json`);
+});
+
+test("setup usage shows the package installation command", () => {
+  const result = spawnSync(process.execPath, ["dist/cli.js", "setup", "--invalid"], { cwd, encoding: "utf8" });
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain(`${npxCommand()} setup`);
+});
+
+test.each([...readmes])("%s uses the package installation, check and uninstall commands", (name) => {
+  const readme = readFileSync(new URL(name, cwd), "utf8");
+  const command = npxCommand();
+  expect(readme.match(/\bnpx [^`\r\n]*@hospinteltech\/tukonta-mcp@[^`\r\n]*/gu)).toEqual([
+    `${command} setup`,
+    `${command} setup --check`,
+    `${command} uninstall`,
+  ]);
+});
+
+test("generates the Registry manifest from the release bundles", () => {
+  const dir = mkdtempSync(join(tmpdir(), "tukonta-release-"));
+  const files = ["darwin-arm64", "darwin-x64", "linux-x64", "win32-x64"].map((target) => `tukonta-${target}.mcpb`);
+  try {
+    for (const file of files) writeFileSync(join(dir, file), file);
+    const result = spawnSync(process.execPath, ["scripts/server-json.mjs", dir], { cwd, encoding: "utf8" });
+    expect(result.status).toBe(0);
+    const server = JSON.parse(result.stdout);
+    expect(server).toEqual({
+      $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+      name: "io.github.hospinteltech/tukonta-mcp",
+      title: "Tukonta MCP (unofficial)",
+      description: manifest.description,
+      version: manifest.version,
+      repository: { url: manifest.homepage, source: "github" },
+      packages: [
+        { registryType: "npm", identifier: manifest.name, version: manifest.version, transport: { type: "stdio" } },
+        ...files.map((file) => ({
+          registryType: "mcpb", identifier: `${manifest.homepage}/releases/download/${tag}/${file}`,
+          fileSha256: createHash("sha256").update(file).digest("hex"), transport: { type: "stdio" },
+        })),
+      ],
+    });
+    expect([...server.description].length).toBeLessThanOrEqual(100);
+  } finally { rmSync(dir, { recursive: true, force: true }); }
+});

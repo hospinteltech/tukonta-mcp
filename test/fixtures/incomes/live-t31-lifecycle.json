@@ -1,0 +1,325 @@
+{
+  "environment": "sandbox",
+  "request": {
+    "customer": "test-customer",
+    "document_number": "T31-20261208-TEST",
+    "date": "2026-12-08",
+    "invoice_lines": [
+      {
+        "concept": "Prueba T31 IRPF",
+        "amount": 200,
+        "vat_rate": 0.21,
+        "retention_rate": 0.15,
+        "income_type": "7050000000"
+      },
+      {
+        "concept": "Prueba T31 IVA cero",
+        "amount": 50,
+        "vat_rate": 0,
+        "income_type": "7050000000"
+      }
+    ]
+  },
+  "post": {
+    "status": 200,
+    "body": {
+      "date": "2026-12-08",
+      "total_tax_base": 250,
+      "total_vat_quota": 42,
+      "total_retention_quota": 30,
+      "total_surcharge_quota": 0,
+      "total_amount": 262,
+      "id": "sandbox-id-1",
+      "invoice_lines": [
+        {
+          "concept": "Prueba T31 IRPF",
+          "amount": 200,
+          "vat_rate": 0.21,
+          "retention_rate": 0.15,
+          "surcharge_rate": 0,
+          "vat_quota": 42,
+          "retention_quota": 30,
+          "surcharge_quota": 0,
+          "total_amount": 212,
+          "income_type": "service",
+          "id": "sandbox-id-2"
+        },
+        {
+          "concept": "Prueba T31 IVA cero",
+          "amount": 50,
+          "vat_rate": 0,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "vat_quota": 0,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 50,
+          "income_type": "service",
+          "id": "sandbox-id-3"
+        }
+      ],
+      "transactions": [
+        {
+          "date": "2026-12-08",
+          "amount": 262,
+          "charged": false,
+          "id": "sandbox-id-4"
+        }
+      ]
+    }
+  },
+  "read": {
+    "status": 200,
+    "body": {
+      "date": "2026-12-08",
+      "total_tax_base": 250,
+      "total_vat_quota": 42,
+      "total_retention_quota": 30,
+      "total_surcharge_quota": 0,
+      "total_amount": 262,
+      "id": "sandbox-id-1",
+      "invoice_lines": [
+        {
+          "concept": "Prueba T31 IRPF",
+          "amount": 200,
+          "vat_rate": 0.21,
+          "retention_rate": 0.15,
+          "surcharge_rate": 0,
+          "vat_quota": 42,
+          "retention_quota": 30,
+          "surcharge_quota": 0,
+          "total_amount": 212,
+          "income_type": "service",
+          "id": "sandbox-id-2"
+        },
+        {
+          "concept": "Prueba T31 IVA cero",
+          "amount": 50,
+          "vat_rate": 0,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "vat_quota": 0,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 50,
+          "income_type": "service",
+          "id": "sandbox-id-3"
+        }
+      ],
+      "transactions": [
+        {
+          "date": "2026-12-08",
+          "amount": 262,
+          "charged": false,
+          "id": "sandbox-id-4"
+        }
+      ]
+    },
+    "issuedPresent": false,
+    "lockedPresent": false
+  },
+  "duplicate": {
+    "status": 409,
+    "matches": 1
+  },
+  "update": {
+    "status": 200,
+    "body": {
+      "date": "2026-12-08",
+      "total_tax_base": 250,
+      "total_vat_quota": 42,
+      "total_retention_quota": 30,
+      "total_surcharge_quota": 0,
+      "total_amount": 262,
+      "id": "sandbox-id-1",
+      "invoice_lines": [
+        {
+          "concept": "Prueba T31 IRPF editada",
+          "amount": 200,
+          "vat_rate": 0.21,
+          "retention_rate": 0.15,
+          "surcharge_rate": 0,
+          "vat_quota": 42,
+          "retention_quota": 30,
+          "surcharge_quota": 0,
+          "total_amount": 212,
+          "income_type": "service",
+          "id": "sandbox-id-2"
+        },
+        {
+          "concept": "Prueba T31 IVA cero",
+          "amount": 50,
+          "vat_rate": 0,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "vat_quota": 0,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 50,
+          "income_type": "service",
+          "id": "sandbox-id-3"
+        }
+      ],
+      "transactions": [
+        {
+          "date": "2026-12-08",
+          "amount": 262,
+          "charged": false,
+          "id": "sandbox-id-4"
+        }
+      ]
+    }
+  },
+  "updateRead": {
+    "status": 200,
+    "body": {
+      "date": "2026-12-08",
+      "total_tax_base": 250,
+      "total_vat_quota": 42,
+      "total_retention_quota": 30,
+      "total_surcharge_quota": 0,
+      "total_amount": 262,
+      "id": "sandbox-id-1",
+      "invoice_lines": [
+        {
+          "concept": "Prueba T31 IRPF editada",
+          "amount": 200,
+          "vat_rate": 0.21,
+          "retention_rate": 0.15,
+          "surcharge_rate": 0,
+          "vat_quota": 42,
+          "retention_quota": 30,
+          "surcharge_quota": 0,
+          "total_amount": 212,
+          "income_type": "service",
+          "id": "sandbox-id-2"
+        },
+        {
+          "concept": "Prueba T31 IVA cero",
+          "amount": 50,
+          "vat_rate": 0,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "vat_quota": 0,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 50,
+          "income_type": "service",
+          "id": "sandbox-id-3"
+        }
+      ],
+      "transactions": [
+        {
+          "date": "2026-12-08",
+          "amount": 262,
+          "charged": false,
+          "id": "sandbox-id-4"
+        }
+      ]
+    }
+  },
+  "mark": {
+    "status": 200,
+    "body": {
+      "date": "2026-12-08",
+      "total_tax_base": 250,
+      "total_vat_quota": 42,
+      "total_retention_quota": 30,
+      "total_surcharge_quota": 0,
+      "total_amount": 262,
+      "id": "sandbox-id-1",
+      "invoice_lines": [
+        {
+          "concept": "Prueba T31 IRPF editada",
+          "amount": 200,
+          "vat_rate": 0.21,
+          "retention_rate": 0.15,
+          "surcharge_rate": 0,
+          "vat_quota": 42,
+          "retention_quota": 30,
+          "surcharge_quota": 0,
+          "total_amount": 212,
+          "income_type": "service",
+          "id": "sandbox-id-2"
+        },
+        {
+          "concept": "Prueba T31 IVA cero",
+          "amount": 50,
+          "vat_rate": 0,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "vat_quota": 0,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 50,
+          "income_type": "service",
+          "id": "sandbox-id-3"
+        }
+      ],
+      "transactions": [
+        {
+          "date": "2026-12-08",
+          "amount": 262,
+          "charged": true,
+          "id": "sandbox-id-4"
+        }
+      ]
+    }
+  },
+  "markRead": {
+    "status": 200,
+    "body": {
+      "date": "2026-12-08",
+      "total_tax_base": 250,
+      "total_vat_quota": 42,
+      "total_retention_quota": 30,
+      "total_surcharge_quota": 0,
+      "total_amount": 262,
+      "id": "sandbox-id-1",
+      "invoice_lines": [
+        {
+          "concept": "Prueba T31 IRPF editada",
+          "amount": 200,
+          "vat_rate": 0.21,
+          "retention_rate": 0.15,
+          "surcharge_rate": 0,
+          "vat_quota": 42,
+          "retention_quota": 30,
+          "surcharge_quota": 0,
+          "total_amount": 212,
+          "income_type": "service",
+          "id": "sandbox-id-2"
+        },
+        {
+          "concept": "Prueba T31 IVA cero",
+          "amount": 50,
+          "vat_rate": 0,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "vat_quota": 0,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 50,
+          "income_type": "service",
+          "id": "sandbox-id-3"
+        }
+      ],
+      "transactions": [
+        {
+          "date": "2026-12-08",
+          "amount": 262,
+          "charged": true,
+          "id": "sandbox-id-4"
+        }
+      ]
+    }
+  },
+  "cleanup": [
+    {
+      "id": "sandbox-id-1",
+      "delete": 200,
+      "read": 404
+    }
+  ],
+  "result": "completed"
+}

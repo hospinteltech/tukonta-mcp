@@ -1,0 +1,39 @@
+{
+  "data": [
+    {
+      "id": "expense-demo-1",
+      "company": "101",
+      "provider": {
+        "id": "provider-demo-1",
+        "cif": "B00000101",
+        "business_name": "Suministros de Prueba SL",
+        "trade_name": null,
+        "email": "proveedor@example.test"
+      },
+      "date": "2026-01-31",
+      "expense_number": null,
+      "note": "Пример расхода",
+      "issued": true,
+      "locked": null,
+      "payment_status": "pending",
+      "total_tax_base": "100.00",
+      "total_vat_quota": "21.00",
+      "total_surcharge_quota": null,
+      "total_retention_quota": null,
+      "total_amount": "121.00",
+      "attachments": [{ "id": "file-demo-1", "file_name": "prueba.pdf" }]
+    },
+    {
+      "id": "expense-demo-2",
+      "company": "101",
+      "provider": null,
+      "date": "2026-02-01",
+      "expense_number": "TEST-002",
+      "issued": false,
+      "locked": true,
+      "total_amount": "-20.125",
+      "attachment": null
+    }
+  ],
+  "pagination": { "total": 2, "offset": 0, "limit": 100, "count": 2, "hasMore": false }
+}

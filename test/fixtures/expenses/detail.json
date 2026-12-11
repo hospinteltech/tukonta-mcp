@@ -1,0 +1,35 @@
+{
+  "id": "expense-demo-1",
+  "company": { "id": "101", "business_name": "Sandbox SL", "cif": "B00000101" },
+  "provider": {
+    "id": "provider-demo-1",
+    "cif": "B00000101",
+    "business_name": "Suministros de Prueba SL",
+    "trade_name": null,
+    "town": null
+  },
+  "issued": true,
+  "date": "2026-01-31",
+  "expense_number": null,
+  "note": null,
+  "total_tax_base": "100.00",
+  "total_vat_quota": "21.00",
+  "total_surcharge_quota": null,
+  "total_retention_quota": null,
+  "total_amount": "121.00",
+  "expense_lines": [
+    {
+      "id": "line-demo-1",
+      "concept": null,
+      "amount": "100.00",
+      "vat_rate": 0.21,
+      "vat_quota": "21.00",
+      "total_amount": "121.00",
+      "expense_type": "6290000000",
+      "customs_vat": false,
+      "dua_number": "",
+      "dua_admission_date": null
+    }
+  ],
+  "transactions": [{ "id": "transaction-demo-1", "date": "2026-02-15", "amount": "121.00", "paid": false }]
+}

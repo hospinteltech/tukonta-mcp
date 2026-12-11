@@ -1,0 +1,102 @@
+{
+  "environment": "sandbox",
+  "createDraftStatus": 200,
+  "issue": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture-id",
+      "issued": true,
+      "date": "2026-12-04",
+      "serie": "2026/SERIE-DEMO",
+      "invoice_number": 1,
+      "total_amount": 60.5
+    }
+  },
+  "before": {
+    "id": "invoice-fixture-id",
+    "issued": true,
+    "date": "2026-12-04",
+    "serie": "2026/SERIE-DEMO",
+    "invoice_number": 1,
+    "total_amount": 60.5
+  },
+  "pdf": {
+    "status": 200,
+    "mime": "application/pdf",
+    "pdf_signature": true
+  },
+  "issuedEmail": {
+    "status": 200,
+    "body": {
+      "to": "owner@example.test",
+      "message": "Factura 1/2026/SERIE-DEMO enviada a tu correo (owner@example.test): en el entorno de pruebas no se envía al cliente.",
+      "keys": [
+        "message",
+        "to"
+      ]
+    }
+  },
+  "after": {
+    "id": "invoice-fixture-id",
+    "issued": true,
+    "date": "2026-12-04",
+    "serie": "2026/SERIE-DEMO",
+    "invoice_number": 1,
+    "total_amount": 60.5
+  },
+  "invoiceComparison": {
+    "addedFields": [],
+    "removedFields": [],
+    "changedFields": [],
+    "mailRelatedFieldsBefore": [],
+    "mailRelatedFieldsAfter": []
+  },
+  "nonexistentEmail": {
+    "status": 404,
+    "body": {
+      "message": "Factura no encontrada.",
+      "keys": [
+        "error",
+        "message"
+      ]
+    }
+  },
+  "multipleRecipientsEmail": {
+    "status": 400,
+    "body": {
+      "message": "Faltan campos obligatorios o los datos son inválidos.",
+      "keys": [
+        "details",
+        "error",
+        "message"
+      ]
+    }
+  },
+  "undo": {
+    "status": 200,
+    "body": {
+      "id": "invoice-fixture-id",
+      "issued": false,
+      "date": "2026-12-04",
+      "serie": "",
+      "invoice_number": 0,
+      "total_amount": 60.5
+    }
+  },
+  "draftEmail": {
+    "status": 200,
+    "body": {
+      "to": "owner@example.test",
+      "message": "Factura 0 enviada a tu correo (owner@example.test): en el entorno de pruebas no se envía al cliente.",
+      "keys": [
+        "message",
+        "to"
+      ]
+    }
+  },
+  "cleanup": {
+    "delete": 200,
+    "read": 404,
+    "removed": true
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "source": "Sandbox E2E run 48570299090",
+  "invoice": { "issued": true, "total_amount": -50 },
+  "partial": {
+    "status": 200,
+    "transactions": [
+      { "amount": -30, "charged": false },
+      { "amount": -20, "charged": true }
+    ]
+  },
+  "fullRemaining": {
+    "status": 200,
+    "transactions": [
+      { "amount": -30, "charged": true },
+      { "amount": -20, "charged": true }
+    ]
+  }
+}

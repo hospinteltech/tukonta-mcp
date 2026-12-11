@@ -1,0 +1,22 @@
+{
+  "id": "live-demo-1",
+  "cif": "B00000101",
+  "business_name": "Demo",
+  "trade_name": "Demo",
+  "name": "Demo",
+  "surname_1": "Demo",
+  "surname_2": "",
+  "business_type": "individual",
+  "address": "Demo",
+  "postal_code": "28001",
+  "town": "Demo",
+  "region": "Demo",
+  "country_code": "ES",
+  "contact_person": "",
+  "phone": "",
+  "email": "",
+  "web": "",
+  "fax": "",
+  "personal_comment": "",
+  "has_surcharge": false
+}

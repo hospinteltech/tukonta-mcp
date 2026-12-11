@@ -1,0 +1,21 @@
+{
+  "readBefore": {
+    "status": 200,
+    "body": {
+      "issued": true,
+      "invoice_number": 3
+    }
+  },
+  "delete": {
+    "status": 409,
+    "body": {
+      "message": "No se puede eliminar una factura emitida."
+    }
+  },
+  "readAfter": {
+    "status": 200,
+    "body": {
+      "issued": true
+    }
+  }
+}

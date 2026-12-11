@@ -1,0 +1,23 @@
+{
+  "environment": "sandbox",
+  "selectedSeries": "SERIE-DEMO",
+  "seriesMarkedDefault": 3,
+  "createCustomerWithoutAddress": {
+    "status": 400
+  },
+  "createTemporaryCustomer": {
+    "status": 200
+  },
+  "clearTemporaryCustomerAddress": {
+    "status": 400
+  },
+  "customerWithoutAddress": {
+    "skipped": "No customer with missing address and API did not accept a missing address"
+  },
+  "cleanupCustomer": {
+    "delete": 200,
+    "read": 404
+  },
+  "releasedCount": 0,
+  "allTestInvoicesRemoved": true
+}

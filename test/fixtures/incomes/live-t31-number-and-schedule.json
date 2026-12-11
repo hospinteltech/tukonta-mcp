@@ -1,0 +1,11 @@
+{
+  "environment": "sandbox",
+  "duplicateDifferentDateAndTotal": 409,
+  "updateWithoutSchedule": 200,
+  "read": {
+    "status": 200,
+    "total": 213.06,
+    "transactions": [{ "amount": 212, "charged": false, "hasMethod": true }]
+  },
+  "cleanup": [{ "delete": 200, "read": 404 }]
+}

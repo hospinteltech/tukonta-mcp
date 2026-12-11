@@ -1,0 +1,116 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  version:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22"
+      - name: Validate tag and prepare draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REF_TYPE: ${{ github.ref_type }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ "$REF_TYPE" != tag ]]; then
+            echo "Select the release tag in the Use workflow from field." >&2
+            exit 1
+          fi
+          node scripts/release-notes.mjs "$TAG" > "$RUNNER_TEMP/notes.md"
+          if draft=$(gh release view "$TAG" --json isDraft --jq .isDraft); then
+            if [[ "$draft" != true ]]; then
+              echo "Release $TAG is already published." >&2
+              exit 1
+            fi
+          else
+            flags=()
+            if [[ "$TAG" == *-rc.* ]]; then flags+=(--prerelease); fi
+            gh release create "$TAG" --verify-tag --draft "${flags[@]}" --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+          fi
+
+  builds:
+    permissions:
+      contents: write
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-latest, target: linux-x64 }
+          - { runner: macos-15, target: darwin-arm64 }
+          - { runner: macos-15-intel, target: darwin-x64 }
+          - { runner: windows-latest, target: win32-x64 }
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - name: Install and check the tagged npm tarball on npm 10–12
+        shell: bash
+        run: bash scripts/check-npm-install.sh 10 11 12
+      - name: Pack Claude Desktop extension
+        shell: bash
+        env:
+          TARGET: ${{ matrix.target }}
+        run: |
+          node -e 'if (process.platform + "-" + process.arch !== process.env.TARGET) process.exit(1)'
+          extension="$(mktemp -d)"
+          trap 'rm -rf "$extension"' EXIT
+          node scripts/stage-mcpb.mjs "$extension"
+          npx -y @anthropic-ai/mcpb@2.1.2 pack "$extension" "tukonta-$TARGET.mcpb"
+      - name: Upload bundle to draft
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          gh release upload "$TAG" "tukonta-$TARGET.mcpb" --clobber
+
+  checksums:
+    needs: builds
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "22"
+      - name: Attach checksums and MCP Registry manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          gh release download "$TAG" --pattern '*.mcpb' --dir packages
+          cd packages
+          sha256sum tukonta-{darwin-arm64,darwin-x64,linux-x64,win32-x64}.mcpb > SHA256SUMS.txt
+          node ../scripts/server-json.mjs . > server.json
+          test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
+          gh release upload "$TAG" SHA256SUMS.txt server.json --clobber

@@ -1,0 +1,107 @@
+name: Publish
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.event.release.tag_name }}
+
+jobs:
+  npm:
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    outputs:
+      channel: ${{ steps.version.outputs.channel }}
+    steps:
+      - name: Require a public repository for npm provenance
+        if: github.event.repository.private
+        run: |
+          echo "::error::Publish is available only after the repository is public."
+          exit 1
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Check release version and channel
+        id: version
+        env:
+          PRERELEASE: ${{ github.event.release.prerelease }}
+        run: |
+          node scripts/release-notes.mjs "$TAG" > /dev/null
+          if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+-rc\.[0-9]+$ && "$PRERELEASE" == true ]]; then
+            echo "channel=next" >> "$GITHUB_OUTPUT"
+          elif [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ && "$PRERELEASE" == false ]]; then
+            echo "channel=latest" >> "$GITHUB_OUTPUT"
+          else
+            echo "::error::Tag $TAG and the release prerelease flag must agree (stable or -rc.N)."
+            exit 1
+          fi
+      - name: Verify the published release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" --pattern '*.mcpb' --pattern server.json --pattern SHA256SUMS.txt --dir packages
+          cd packages
+          sha256sum tukonta-{darwin-arm64,darwin-x64,linux-x64,win32-x64}.mcpb | diff SHA256SUMS.txt -
+          node ../scripts/server-json.mjs . | diff server.json -
+        shell: bash
+      - name: Check publication targets
+        env:
+          CHANNEL: ${{ steps.version.outputs.channel }}
+        run: |
+          node scripts/check-unpublished.mjs npm
+          if [[ "$CHANNEL" == latest ]]; then node scripts/check-unpublished.mjs registry; fi
+      - run: npm install --global npm@11.21.3
+      - run: npm ci
+      - name: Publish to npm using GitHub OIDC
+        env:
+          CHANNEL: ${{ steps.version.outputs.channel }}
+        run: npm publish --tag "$CHANNEL"
+
+  registry:
+    needs: npm
+    if: needs.npm.outputs.channel == 'latest'
+    runs-on: ubuntu-latest
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Download the released manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download "$TAG" --pattern server.json
+      - name: Install verified MCP publisher
+        working-directory: ${{ runner.temp }}
+        run: |
+          archive=mcp-publisher_linux_amd64.tar.gz
+          curl --fail --silent --show-error --location \
+            "https://github.com/modelcontextprotocol/registry/releases/download/v1.8.1/$archive" --output "$archive"
+          echo "a06c9096dcb9727c13555b6be26c7effa707b01f06a4c561ba7a3635443cf2cc  $archive" | sha256sum --check
+          tar -xzf "$archive" mcp-publisher
+      - name: Publish the released manifest using GitHub OIDC
+        run: |
+          node scripts/check-unpublished.mjs registry
+          "$RUNNER_TEMP/mcp-publisher" login github-oidc
+          "$RUNNER_TEMP/mcp-publisher" publish

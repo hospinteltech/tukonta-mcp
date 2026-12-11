@@ -1,0 +1,47 @@
+{
+  "data": [
+    {
+      "id": "provider-demo-1",
+      "cif": "B-12.345.678",
+      "business_name": "Suministros de Prueba S.L.",
+      "trade_name": "Suministros de Prueba",
+      "business_type": "company",
+      "address": "Calle de Ejemplo 1",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "email": "facturacion@example.com",
+      "total_expenses": 4,
+      "draft_expenses": 1,
+      "issued_expenses": 2,
+      "locked_expenses": 1
+    },
+    {
+      "id": "provider-demo-2",
+      "cif": "X1234567L",
+      "business_name": "Persona de Prueba",
+      "trade_name": "Suministros de Prueba Norte",
+      "name": "Persona",
+      "surname_1": "de Prueba",
+      "business_type": "individual",
+      "address": "Calle de Ejemplo 2",
+      "postal_code": "48001",
+      "town": "Bilbao",
+      "region": "Bizkaia",
+      "country_code": "ES",
+      "personal_comment": "Referencia de prueba B12345678",
+      "total_expenses": 0,
+      "draft_expenses": 0,
+      "issued_expenses": 0,
+      "locked_expenses": 0
+    }
+  ],
+  "pagination": {
+    "total": 3,
+    "offset": 0,
+    "limit": 2,
+    "count": 2,
+    "hasMore": true
+  }
+}

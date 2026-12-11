@@ -1,0 +1,68 @@
+{
+  "data": [
+    {
+      "id": "live-demo-1",
+      "cif": "B00000101",
+      "business_name": "Demo",
+      "trade_name": "Demo",
+      "name": "Demo",
+      "surname_1": "Demo",
+      "surname_2": "",
+      "business_type": "individual",
+      "address": "Demo",
+      "postal_code": "28001",
+      "town": "Demo",
+      "region": "Demo",
+      "country_code": "ES",
+      "contact_person": "",
+      "phone": "",
+      "email": "",
+      "web": "",
+      "fax": "",
+      "personal_comment": ""
+    },
+    {
+      "id": "live-demo-2",
+      "cif": "B00000101",
+      "business_name": "Demo",
+      "trade_name": "Demo",
+      "business_type": "company",
+      "address": "Demo",
+      "postal_code": "28001",
+      "town": "Demo",
+      "region": "Demo",
+      "country_code": "ES",
+      "contact_person": "",
+      "phone": "",
+      "email": "",
+      "web": "",
+      "fax": "",
+      "personal_comment": ""
+    },
+    {
+      "id": "live-demo-3",
+      "cif": "",
+      "business_name": "Demo",
+      "trade_name": "Demo",
+      "business_type": "company",
+      "address": "",
+      "postal_code": "28001",
+      "town": "Demo",
+      "region": "Demo",
+      "country_code": "ES",
+      "contact_person": "",
+      "phone": "",
+      "email": "",
+      "web": "",
+      "fax": "",
+      "personal_comment": ""
+    }
+  ],
+  "pagination": {
+    "total": 3,
+    "offset": 0,
+    "limit": 5,
+    "count": 3,
+    "hasMore": false
+  }
+}

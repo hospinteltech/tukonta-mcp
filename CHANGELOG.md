@@ -1,0 +1,19 @@
+# Changelog
+
+## 0.2.0-rc.3
+
+- The Claude Desktop package has its own icon. Both the Desktop bundle and the local npm installation include the license and notices.
+- The setup page explains when to confirm a write in chat or in a confirmation window. Production requires a window to mark or unmark a payment, edit a confirmed expense or attach its PDF, or create a document with a payment already marked as paid.
+- If a connection drops during a write, repeating the same operation returns the earlier result when Tukonta can verify it.
+- Expense PDF attachment results include the filename and file size.
+- Write errors now explain what to do when Tukonta is rate-limiting requests, the monthly quota is exhausted or maintenance is in progress.
+
+## 0.2.0-rc.2
+
+- Install, check, update and remove the local server with the versioned npm package `@hospinteltech/tukonta-mcp`.
+- Download the four Claude Desktop bundles and their SHA-256 checksums from GitHub Releases. Stable releases also publish the local installation options to the official MCP Registry.
+
+## 0.1.0
+
+- Connect Tukonta to Codex and Claude. The setup check reports the installed version and shows the update command when a newer version is available.
+- The release includes Claude Desktop packages and SHA-256 checksums.

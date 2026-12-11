@@ -1,0 +1,290 @@
+{
+  "create": {
+    "status": 200,
+    "body": {
+      "id": "customer",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox customer",
+      "trade_name": "T30 Sandbox customer",
+      "business_type": "company",
+      "address": "Calle de Pruebas 1",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "Test Contact",
+      "phone": "",
+      "email": "before@example.com",
+      "web": "",
+      "fax": "",
+      "personal_comment": "T30 Sandbox comment",
+      "has_surcharge": false
+    }
+  },
+  "updateEmailAndAddress": {
+    "status": 200,
+    "body": {
+      "id": "customer",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox customer",
+      "trade_name": "T30 Sandbox customer",
+      "business_type": "company",
+      "address": "Calle de Pruebas 2",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "Test Contact",
+      "phone": "",
+      "email": "after@example.com",
+      "web": "",
+      "fax": "",
+      "personal_comment": "T30 Sandbox comment",
+      "has_surcharge": false
+    }
+  },
+  "readUpdated": {
+    "status": 200,
+    "body": {
+      "id": "customer",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox customer",
+      "trade_name": "T30 Sandbox customer",
+      "business_type": "company",
+      "address": "Calle de Pruebas 2",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "Test Contact",
+      "phone": "",
+      "email": "after@example.com",
+      "web": "",
+      "fax": "",
+      "personal_comment": "T30 Sandbox comment",
+      "has_surcharge": false
+    }
+  },
+  "updateWithoutOptionals": {
+    "status": 200,
+    "body": {
+      "id": "customer",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox customer",
+      "trade_name": "T30 Sandbox customer",
+      "business_type": "company",
+      "address": "Calle de Pruebas 2",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "",
+      "phone": "",
+      "email": "after@example.com",
+      "web": "",
+      "fax": "",
+      "personal_comment": "",
+      "has_surcharge": false
+    }
+  },
+  "readWithoutOptionals": {
+    "status": 200,
+    "body": {
+      "id": "customer",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox customer",
+      "trade_name": "T30 Sandbox customer",
+      "business_type": "company",
+      "address": "Calle de Pruebas 2",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "",
+      "phone": "",
+      "email": "after@example.com",
+      "web": "",
+      "fax": "",
+      "personal_comment": "",
+      "has_surcharge": false
+    }
+  },
+  "enableSurchargeWithoutDocuments": {
+    "status": 200,
+    "body": {
+      "id": "customer",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox customer",
+      "trade_name": "T30 Sandbox customer",
+      "business_type": "company",
+      "address": "Calle de Pruebas 2",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "Test Contact",
+      "phone": "",
+      "email": "after@example.com",
+      "web": "",
+      "fax": "",
+      "personal_comment": "T30 Sandbox comment",
+      "has_surcharge": true
+    }
+  },
+  "createWithoutDocuments": {
+    "status": 200,
+    "body": {
+      "id": "customer-without-documents",
+      "cif": "B00000019",
+      "business_name": "T30 Sandbox no documents",
+      "trade_name": "T30 Sandbox no documents",
+      "business_type": "company",
+      "address": "Calle de Pruebas 1",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "",
+      "phone": "",
+      "email": "",
+      "web": "",
+      "fax": "",
+      "personal_comment": "",
+      "has_surcharge": false
+    }
+  },
+  "deleteWithoutDocuments": {
+    "status": 200,
+    "body": {
+      "message": "Cliente eliminado correctamente."
+    }
+  },
+  "readAfterDeleteWithoutDocuments": {
+    "status": 404,
+    "body": {
+      "message": "Cliente no encontrado."
+    }
+  },
+  "createDraftInvoice": {
+    "status": 200,
+    "body": {
+      "id": "invoice",
+      "issued": false
+    }
+  },
+  "disableSurchargeWithDraft": {
+    "status": 409,
+    "body": {
+      "message": "No se puede cambiar el campo 'Recargo' porque el cliente tiene facturas."
+    }
+  },
+  "readWithDraft": {
+    "status": 200,
+    "body": {
+      "id": "customer",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox customer",
+      "trade_name": "T30 Sandbox customer",
+      "business_type": "company",
+      "address": "Calle de Pruebas 2",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "Test Contact",
+      "phone": "",
+      "email": "after@example.com",
+      "web": "",
+      "fax": "",
+      "personal_comment": "T30 Sandbox comment",
+      "has_surcharge": true
+    }
+  },
+  "deleteWithDraft": {
+    "status": 409,
+    "body": {
+      "message": "Este cliente no se puede eliminar porque tiene facturas asociadas."
+    }
+  },
+  "deleteDraft": {
+    "status": 200,
+    "body": {
+      "message": "Factura eliminada correctamente."
+    }
+  },
+  "deleteWithDeletedDraft": {
+    "status": 409,
+    "body": {
+      "message": "Este cliente no se puede eliminar porque tiene facturas asociadas."
+    }
+  },
+  "customerList": {
+    "status": 200,
+    "body": {
+      "id": "customer",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox customer",
+      "trade_name": "T30 Sandbox customer",
+      "business_type": "company",
+      "address": "Calle de Pruebas 2",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "Test Contact",
+      "phone": "",
+      "email": "after@example.com",
+      "web": "",
+      "fax": "",
+      "personal_comment": "T30 Sandbox comment"
+    }
+  },
+  "invoiceListAfterDeletingDraft": {
+    "status": 200,
+    "knownDeletedVisible": false
+  },
+  "explicitlyClearEmail": {
+    "status": 200,
+    "body": {
+      "id": "customer",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox customer",
+      "trade_name": "T30 Sandbox customer",
+      "business_type": "company",
+      "address": "Calle de Pruebas 2",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "Test Contact",
+      "phone": "",
+      "email": "",
+      "web": "",
+      "fax": "",
+      "personal_comment": "T30 Sandbox comment",
+      "has_surcharge": true
+    }
+  },
+  "readExplicitlyClearedEmail": {
+    "status": 200,
+    "body": {
+      "id": "customer",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox customer",
+      "trade_name": "T30 Sandbox customer",
+      "business_type": "company",
+      "address": "Calle de Pruebas 2",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "Test Contact",
+      "phone": "",
+      "email": "",
+      "web": "",
+      "fax": "",
+      "personal_comment": "T30 Sandbox comment",
+      "has_surcharge": true
+    }
+  }
+}

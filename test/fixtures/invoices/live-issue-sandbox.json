@@ -1,0 +1,158 @@
+{
+  "environment": "sandbox",
+  "selectedSeries": "SERIE-DEMO",
+  "seriesMarkedDefault": 3,
+  "normal": {
+    "request": {
+      "date": "2026-12-04",
+      "serie": "SERIE-DEMO",
+      "customerAddressComplete": true
+    },
+    "createDraft": {
+      "status": 200
+    },
+    "issue": {
+      "status": 200,
+      "body": {
+        "id": "invoice-fixture-1",
+        "issued": true,
+        "date": "2026-12-04",
+        "serie": "2026/SERIE-DEMO",
+        "invoice_number": 1,
+        "total_amount": 60.5
+      }
+    },
+    "read": {
+      "status": 200,
+      "body": {
+        "id": "invoice-fixture-1",
+        "issued": true,
+        "date": "2026-12-04",
+        "serie": "2026/SERIE-DEMO",
+        "invoice_number": 1,
+        "total_amount": 60.5
+      }
+    },
+    "pdf": {
+      "status": 200,
+      "mime": "application/pdf",
+      "pdf_signature": true
+    },
+    "cleanup": {
+      "undo": {
+        "status": 200,
+        "body": {
+          "id": "invoice-fixture-1",
+          "issued": false,
+          "date": "2026-12-04",
+          "serie": "",
+          "invoice_number": 0,
+          "total_amount": 60.5
+        }
+      },
+      "delete": 200,
+      "read": 404
+    }
+  },
+  "invalidSeries": {
+    "request": {
+      "date": "2026-12-04",
+      "serie": "INVALID",
+      "customerAddressComplete": true
+    },
+    "createDraft": {
+      "status": 200
+    },
+    "issue": {
+      "status": 409,
+      "reason": "series_or_date",
+      "body": {
+        "id": "invoice-fixture-2"
+      },
+      "message": "La serie de factura no está en la lista de series de la empresa."
+    },
+    "read": {
+      "status": 200,
+      "body": {
+        "id": "invoice-fixture-2",
+        "issued": false,
+        "date": "2026-12-04",
+        "serie": "",
+        "invoice_number": 0,
+        "total_amount": 60.5
+      }
+    },
+    "cleanup": {
+      "delete": 200,
+      "read": 404
+    }
+  },
+  "earlierDate": {
+    "request": {
+      "date": "2026-12-03",
+      "serie": "SERIE-DEMO",
+      "customerAddressComplete": true
+    },
+    "createDraft": {
+      "status": 200
+    },
+    "issue": {
+      "status": 409,
+      "reason": "series_or_date",
+      "body": {
+        "id": "invoice-fixture-3"
+      },
+      "message": "La fecha de factura no puede ser anterior a la fecha de la última factura de la serie. Tendrá que ser por lo menos 04/12/2026."
+    },
+    "read": {
+      "status": 200,
+      "body": {
+        "id": "invoice-fixture-3",
+        "issued": false,
+        "date": "2026-12-03",
+        "serie": "",
+        "invoice_number": 0,
+        "total_amount": 60.5
+      }
+    },
+    "cleanup": {
+      "delete": 200,
+      "read": 404
+    }
+  },
+  "futureDate": {
+    "request": {
+      "date": "2026-12-05",
+      "serie": "SERIE-DEMO",
+      "customerAddressComplete": true
+    },
+    "createDraft": {
+      "status": 200
+    },
+    "issue": {
+      "status": 409,
+      "reason": "series_or_date",
+      "body": {
+        "id": "invoice-fixture-4"
+      },
+      "message": "No se puede emitir una factura con una fecha en el futuro."
+    },
+    "read": {
+      "status": 200,
+      "body": {
+        "id": "invoice-fixture-4",
+        "issued": false,
+        "date": "2026-12-05",
+        "serie": "",
+        "invoice_number": 0,
+        "total_amount": 60.5
+      }
+    },
+    "cleanup": {
+      "delete": 200,
+      "read": 404
+    }
+  },
+  "releasedCount": 1,
+  "allTestInvoicesRemoved": true
+}

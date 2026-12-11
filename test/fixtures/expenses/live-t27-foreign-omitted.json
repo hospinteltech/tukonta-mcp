@@ -1,0 +1,46 @@
+{
+  "postStatus": 200,
+  "getStatus": 200,
+  "response": {
+    "issued": false,
+    "date": "2026-12-08",
+    "total_tax_base": 50,
+    "total_amount": 50,
+    "total_vat_quota": 0,
+    "total_retention_quota": 0,
+    "total_surcharge_quota": 0,
+    "id": "expense-t27-foreign-omitted",
+    "expense_number": "T27-foreign-omitted",
+    "provider": {
+      "id": "provider-t27-de",
+      "business_name": "Proveedor de prueba"
+    },
+    "expense_lines": [
+      {
+        "concept": "Prueba T27",
+        "expense_type": "6290000000",
+        "amount": 50,
+        "vat_rate": 0,
+        "vat_quota": 0,
+        "surcharge_rate": 0,
+        "surcharge_quota": 0,
+        "retention_rate": 0,
+        "retention_quota": 0,
+        "total_amount": 50,
+        "customs_vat": false,
+        "id": "line-t27-1"
+      }
+    ],
+    "transactions": [
+      {
+        "date": "2026-12-08",
+        "amount": 50,
+        "paid": false,
+        "id": "transaction-t27-1"
+      }
+    ]
+  },
+  "providerCountry": "DE",
+  "deleteStatus": 200,
+  "cleanupReadStatus": 404
+}

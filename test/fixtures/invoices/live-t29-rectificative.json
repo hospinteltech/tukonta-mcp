@@ -1,0 +1,172 @@
+{
+  "environment": "sandbox",
+  "date": "2026-12-08",
+  "availableSeries": [
+    "SERIE1",
+    "SERIE2",
+    "RECTIF"
+  ],
+  "draft": {
+    "status": 200,
+    "issued": false,
+    "invoice_number": 0,
+    "serie": "",
+    "date": "2026-12-08",
+    "description": "Prueba T29 rectificativa SERIE2",
+    "note": "",
+    "footer": "",
+    "total_tax_base": -50,
+    "total_vat_quota": -10.5,
+    "total_retention_quota": -7.5,
+    "total_surcharge_quota": 0,
+    "total_amount": -53,
+    "lines": [
+      {
+        "concept": "Servicio de prueba",
+        "quantity": 1,
+        "unit_price": -50,
+        "vat_rate": 0.21,
+        "retention_rate": 0.15,
+        "surcharge_rate": 0,
+        "total_amount": -53
+      }
+    ],
+    "transactions": [
+      {
+        "date": "2026-12-08",
+        "amount": -53,
+        "charged": false
+      }
+    ],
+    "rectificative_invoice": {
+      "invoice_number": 1,
+      "date": "2026-12-08",
+      "total_amount": 116.6,
+      "linksToOriginal": true
+    }
+  },
+  "sameSeries": {
+    "response": {
+      "status": 200,
+      "issued": true,
+      "invoice_number": 2,
+      "serie": "2026/SERIE2",
+      "total_amount": -53,
+      "rectificative_invoice": {
+        "invoice_number": 1,
+        "date": "2026-12-08",
+        "total_amount": 116.6,
+        "linksToOriginal": true
+      }
+    },
+    "read": {
+      "status": 200,
+      "issued": true,
+      "invoice_number": 2,
+      "serie": "2026/SERIE2",
+      "total_amount": -53,
+      "rectificative_invoice": {
+        "invoice_number": 1,
+        "date": "2026-12-08",
+        "total_amount": 116.6,
+        "linksToOriginal": true
+      }
+    }
+  },
+  "otherSeries": {
+    "response": {
+      "status": 200,
+      "issued": true,
+      "invoice_number": 1,
+      "serie": "2026/RECTIF",
+      "total_amount": -53,
+      "rectificative_invoice": {
+        "invoice_number": 1,
+        "date": "2026-12-08",
+        "total_amount": 116.6,
+        "linksToOriginal": true
+      }
+    },
+    "read": {
+      "status": 200,
+      "issued": true,
+      "invoice_number": 1,
+      "serie": "2026/RECTIF",
+      "total_amount": -53,
+      "rectificative_invoice": {
+        "invoice_number": 1,
+        "date": "2026-12-08",
+        "total_amount": 116.6,
+        "linksToOriginal": true
+      }
+    }
+  },
+  "list": {
+    "status": 200,
+    "issued": true,
+    "invoice_number": 1,
+    "serie": "2026/RECTIF",
+    "rectificative_invoice": {
+      "invoice_number": 1,
+      "date": "2026-12-08",
+      "total_amount": 116.6,
+      "linksToOriginal": true
+    }
+  },
+  "nested": {
+    "status": 200,
+    "issued": false,
+    "total_amount": -5.3,
+    "rectificative_invoice": {
+      "invoice_number": 1,
+      "date": "2026-12-08",
+      "total_amount": -53,
+      "linksToOriginal": false
+    }
+  },
+  "nestedIssue": {
+    "response": {
+      "status": 200,
+      "issued": true,
+      "invoice_number": 2,
+      "serie": "2026/RECTIF",
+      "total_amount": -5.3,
+      "rectificative_invoice": {
+        "invoice_number": 1,
+        "date": "2026-12-08",
+        "total_amount": -53,
+        "linksToOriginal": false
+      }
+    },
+    "read": {
+      "status": 200,
+      "issued": true,
+      "invoice_number": 2,
+      "serie": "2026/RECTIF",
+      "total_amount": -5.3,
+      "rectificative_invoice": {
+        "invoice_number": 1,
+        "date": "2026-12-08",
+        "total_amount": -53,
+        "linksToOriginal": false
+      }
+    }
+  },
+  "cleanup": {
+    "segunda rectificacion": {
+      "undo": 200,
+      "delete": 200,
+      "read": 404
+    },
+    "rectificativa RECTIF": {
+      "undo": 200,
+      "delete": 200,
+      "read": 404
+    },
+    "rectificativa SERIE2": {
+      "undo": 200,
+      "delete": 200,
+      "read": 404
+    }
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "name": "@hospinteltech/tukonta-mcp",
+  "version": "0.2.0-rc.3",
+  "description": "Unofficial MCP server for Tukonta. Not affiliated with Gesfiser Ibr, S.L.",
+  "license": "MIT",
+  "author": "Hospitality Intelligence Technologies, S.L.",
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "tukonta",
+    "invoicing",
+    "accounting",
+    "spain",
+    "claude",
+    "codex"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hospinteltech/tukonta-mcp.git"
+  },
+  "homepage": "https://github.com/hospinteltech/tukonta-mcp",
+  "bugs": {
+    "url": "https://github.com/hospinteltech/tukonta-mcp/issues"
+  },
+  "type": "module",
+  "bin": {
+    "tukonta-mcp": "dist/cli.js"
+  },
+  "engines": {
+    "node": "^22.13.0 || >=23.4.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "lint": "eslint src test scripts --max-warnings 0",
+    "test": "vitest run",
+    "test:ui": "vitest run --config vitest.ui.config.ts",
+    "test:e2e": "vitest run --config vitest.e2e.config.ts",
+    "start": "node dist/server.js",
+    "smoke:sandbox": "node scripts/smoke-sandbox.mjs",
+    "prepare": "npm run build"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/client": "2.5.0",
+    "@modelcontextprotocol/server": "2.5.0",
+    "@napi-rs/keyring": "2.1.2",
+    "smol-toml": "1.9.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "@types/node": "22.20.7",
+    "eslint": "10.16.0",
+    "playwright": "1.65.2",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "NOTICE.md",
+    "README*.md"
+  ],
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "mcpName": "io.github.hospinteltech/tukonta-mcp"
+}

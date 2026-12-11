@@ -1,0 +1,66 @@
+{
+  "environment": "sandbox",
+  "date": "2026-12-10",
+  "created": 200,
+  "before": {
+    "status": 200,
+    "transactions": [
+      {
+        "id": "payment-1",
+        "date": "2026-12-10",
+        "amount": 40,
+        "charged": true,
+        "company_payment_method": "method-1"
+      },
+      {
+        "id": "payment-2",
+        "date": "2027-01-10",
+        "amount": 60,
+        "charged": false,
+        "company_payment_method": "method-1"
+      }
+    ]
+  },
+  "put": {
+    "status": 200,
+    "transactions": [
+      {
+        "id": "payment-1",
+        "date": "2026-12-10",
+        "amount": 40,
+        "charged": true,
+        "company_payment_method": "method-1"
+      },
+      {
+        "id": "payment-2",
+        "date": "2027-01-15",
+        "amount": 60,
+        "charged": false,
+        "company_payment_method": "method-1"
+      }
+    ]
+  },
+  "read": {
+    "status": 200,
+    "transactions": [
+      {
+        "id": "payment-1",
+        "date": "2026-12-10",
+        "amount": 40,
+        "charged": true,
+        "company_payment_method": "method-1"
+      },
+      {
+        "id": "payment-2",
+        "date": "2027-01-15",
+        "amount": 60,
+        "charged": false,
+        "company_payment_method": "method-1"
+      }
+    ]
+  },
+  "cleanup": {
+    "deleted": 200,
+    "read": 404
+  }
+}

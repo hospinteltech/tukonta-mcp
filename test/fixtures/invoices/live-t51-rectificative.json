@@ -1,0 +1,22 @@
+{
+  "environment": "sandbox",
+  "date": "2026-12-10",
+  "created": 200,
+  "before": {
+    "status": 200,
+    "rectificative_invoice": "original-1"
+  },
+  "requested": "original-2",
+  "put": {
+    "status": 200,
+    "rectificative_invoice": "original-2"
+  },
+  "read": {
+    "status": 200,
+    "rectificative_invoice": "original-2"
+  },
+  "cleanup": {
+    "deleted": 200,
+    "read": 404
+  }
+}

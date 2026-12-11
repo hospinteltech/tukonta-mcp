@@ -1,0 +1,138 @@
+{
+  "create": {
+    "status": 200,
+    "body": {
+      "id": "provider",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox provider",
+      "trade_name": "T30 Sandbox provider",
+      "business_type": "company",
+      "address": "Calle de Pruebas 1",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "Test Contact",
+      "phone": "",
+      "email": "before@example.com",
+      "web": "",
+      "fax": "",
+      "personal_comment": "T30 Sandbox comment"
+    }
+  },
+  "updateEmailAndAddress": {
+    "status": 200,
+    "body": {
+      "id": "provider",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox provider",
+      "trade_name": "T30 Sandbox provider",
+      "business_type": "company",
+      "address": "Calle de Pruebas 2",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "Test Contact",
+      "phone": "",
+      "email": "after@example.com",
+      "web": "",
+      "fax": "",
+      "personal_comment": "T30 Sandbox comment"
+    }
+  },
+  "readUpdated": {
+    "status": 200,
+    "body": {
+      "id": "provider",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox provider",
+      "trade_name": "T30 Sandbox provider",
+      "business_type": "company",
+      "address": "Calle de Pruebas 2",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "Test Contact",
+      "phone": "",
+      "email": "after@example.com",
+      "web": "",
+      "fax": "",
+      "personal_comment": "T30 Sandbox comment"
+    }
+  },
+  "updateWithoutOptionals": {
+    "status": 200,
+    "body": {
+      "id": "provider",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox provider",
+      "trade_name": "T30 Sandbox provider",
+      "business_type": "company",
+      "address": "Calle de Pruebas 2",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "",
+      "phone": "",
+      "email": "after@example.com",
+      "web": "",
+      "fax": "",
+      "personal_comment": ""
+    }
+  },
+  "readWithoutOptionals": {
+    "status": 200,
+    "body": {
+      "id": "provider",
+      "cif": "B00000000",
+      "business_name": "T30 Sandbox provider",
+      "trade_name": "T30 Sandbox provider",
+      "business_type": "company",
+      "address": "Calle de Pruebas 2",
+      "postal_code": "28001",
+      "town": "Madrid",
+      "region": "Madrid",
+      "country_code": "ES",
+      "contact_person": "",
+      "phone": "",
+      "email": "after@example.com",
+      "web": "",
+      "fax": "",
+      "personal_comment": ""
+    }
+  },
+  "createDraftExpense": {
+    "status": 200,
+    "body": {
+      "id": "expense",
+      "issued": false
+    }
+  },
+  "deleteWithDraft": {
+    "status": 409,
+    "body": {
+      "message": "Este proveedor no se puede eliminar porque tiene gastos asociados."
+    }
+  },
+  "deleteDraft": {
+    "status": 200,
+    "body": {
+      "message": "Gasto eliminado correctamente."
+    }
+  },
+  "deleteWithoutActiveDocuments": {
+    "status": 200,
+    "body": {
+      "message": "Proveedor eliminado correctamente."
+    }
+  },
+  "readAfterDelete": {
+    "status": 404,
+    "body": {
+      "message": "Proveedor no encontrado."
+    }
+  }
+}

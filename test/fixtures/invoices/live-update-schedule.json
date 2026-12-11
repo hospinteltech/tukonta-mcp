@@ -1,0 +1,294 @@
+{
+  "scheduled-before": {
+    "status": 200,
+    "body": {
+      "issued": false,
+      "date": "2026-12-03",
+      "invoice_number": 0,
+      "serie": "",
+      "description": "T17 Sandbox probe",
+      "note": "T17 test note",
+      "total_tax_base": 90,
+      "total_vat_quota": 18.9,
+      "total_surcharge_quota": 0,
+      "total_retention_quota": 0,
+      "total_amount": 108.9,
+      "id": "invoice-fixture-1",
+      "customer": {
+        "id": "customer-fixture-1",
+        "business_name": "Demo"
+      },
+      "company": {
+        "id": "company-fixture-1",
+        "business_name": "Demo"
+      },
+      "invoice_lines": [
+        {
+          "concept": "T17 test service",
+          "quantity": 1,
+          "unit_price": 60,
+          "vat_rate": 0.21,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "income_type": "service",
+          "amount": 60,
+          "vat_quota": 12.6,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 72.6,
+          "id": "line-fixture-1"
+        },
+        {
+          "concept": "T17 test report",
+          "quantity": 1,
+          "unit_price": 30,
+          "vat_rate": 0.21,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "income_type": "service",
+          "amount": 30,
+          "vat_quota": 6.3,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 36.3,
+          "id": "line-fixture-3"
+        }
+      ],
+      "transactions": [
+        {
+          "date": "2026-12-03",
+          "amount": 40,
+          "charged": false,
+          "id": "transaction-fixture-2",
+          "company_payment_method": "payment-method-fixture"
+        },
+        {
+          "date": "2026-12-03",
+          "amount": 68.9,
+          "charged": false,
+          "id": "transaction-fixture-3",
+          "company_payment_method": "payment-method-fixture"
+        }
+      ]
+    }
+  },
+  "scheduled-same-total": {
+    "status": 200,
+    "body": {
+      "issued": false,
+      "date": "2026-12-03",
+      "invoice_number": 0,
+      "serie": "",
+      "description": "T17 Sandbox probe",
+      "note": "T17 test note",
+      "total_tax_base": 90,
+      "total_vat_quota": 18.9,
+      "total_surcharge_quota": 0,
+      "total_retention_quota": 0,
+      "total_amount": 108.9,
+      "id": "invoice-fixture-1",
+      "customer": {
+        "id": "customer-fixture-1",
+        "business_name": "Demo"
+      },
+      "company": {
+        "id": "company-fixture-1",
+        "business_name": "Demo"
+      },
+      "invoice_lines": [
+        {
+          "concept": "T17 test service",
+          "quantity": 1,
+          "unit_price": 60,
+          "vat_rate": 0.21,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "income_type": "service",
+          "amount": 60,
+          "vat_quota": 12.6,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 72.6,
+          "id": "line-fixture-1"
+        },
+        {
+          "concept": "T17 test report",
+          "quantity": 1,
+          "unit_price": 30,
+          "vat_rate": 0.21,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "income_type": "service",
+          "amount": 30,
+          "vat_quota": 6.3,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 36.3,
+          "id": "line-fixture-3"
+        }
+      ],
+      "transactions": [
+        {
+          "date": "2026-12-03",
+          "amount": 40,
+          "charged": false,
+          "id": "transaction-fixture-2",
+          "company_payment_method": "payment-method-fixture"
+        },
+        {
+          "date": "2026-12-03",
+          "amount": 68.9,
+          "charged": false,
+          "id": "transaction-fixture-3",
+          "company_payment_method": "payment-method-fixture"
+        }
+      ]
+    }
+  },
+  "scheduled-put": {
+    "status": 200,
+    "body": {
+      "issued": false,
+      "date": "2026-12-03",
+      "invoice_number": 0,
+      "serie": "",
+      "description": "T17 Sandbox probe",
+      "note": "T17 test note",
+      "total_tax_base": 95,
+      "total_vat_quota": 19.95,
+      "total_surcharge_quota": 0,
+      "total_retention_quota": 0,
+      "total_amount": 114.95,
+      "id": "invoice-fixture-1",
+      "customer": {
+        "id": "customer-fixture-1",
+        "business_name": "Demo"
+      },
+      "company": {
+        "id": "company-fixture-1",
+        "business_name": "Demo"
+      },
+      "invoice_lines": [
+        {
+          "concept": "T17 test service",
+          "quantity": 1,
+          "unit_price": 65,
+          "vat_rate": 0.21,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "income_type": "service",
+          "amount": 65,
+          "vat_quota": 13.65,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 78.65,
+          "id": "line-fixture-1"
+        },
+        {
+          "concept": "T17 test report",
+          "quantity": 1,
+          "unit_price": 30,
+          "vat_rate": 0.21,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "income_type": "service",
+          "amount": 30,
+          "vat_quota": 6.3,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 36.3,
+          "id": "line-fixture-3"
+        }
+      ],
+      "transactions": [
+        {
+          "date": "2026-12-03",
+          "amount": 40,
+          "charged": false,
+          "id": "transaction-fixture-2",
+          "company_payment_method": "payment-method-fixture"
+        },
+        {
+          "date": "2026-12-03",
+          "amount": 68.9,
+          "charged": false,
+          "id": "transaction-fixture-3",
+          "company_payment_method": "payment-method-fixture"
+        }
+      ]
+    }
+  },
+  "scheduled-after": {
+    "status": 200,
+    "body": {
+      "issued": false,
+      "date": "2026-12-03",
+      "invoice_number": 0,
+      "serie": "",
+      "description": "T17 Sandbox probe",
+      "note": "T17 test note",
+      "total_tax_base": 95,
+      "total_vat_quota": 19.95,
+      "total_surcharge_quota": 0,
+      "total_retention_quota": 0,
+      "total_amount": 114.95,
+      "id": "invoice-fixture-1",
+      "customer": {
+        "id": "customer-fixture-1",
+        "business_name": "Demo"
+      },
+      "company": {
+        "id": "company-fixture-1",
+        "business_name": "Demo"
+      },
+      "invoice_lines": [
+        {
+          "concept": "T17 test service",
+          "quantity": 1,
+          "unit_price": 65,
+          "vat_rate": 0.21,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "income_type": "service",
+          "amount": 65,
+          "vat_quota": 13.65,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 78.65,
+          "id": "line-fixture-1"
+        },
+        {
+          "concept": "T17 test report",
+          "quantity": 1,
+          "unit_price": 30,
+          "vat_rate": 0.21,
+          "retention_rate": 0,
+          "surcharge_rate": 0,
+          "income_type": "service",
+          "amount": 30,
+          "vat_quota": 6.3,
+          "retention_quota": 0,
+          "surcharge_quota": 0,
+          "total_amount": 36.3,
+          "id": "line-fixture-3"
+        }
+      ],
+      "transactions": [
+        {
+          "date": "2026-12-03",
+          "amount": 40,
+          "charged": false,
+          "id": "transaction-fixture-2",
+          "company_payment_method": "payment-method-fixture"
+        },
+        {
+          "date": "2026-12-03",
+          "amount": 68.9,
+          "charged": false,
+          "id": "transaction-fixture-3",
+          "company_payment_method": "payment-method-fixture"
+        }
+      ]
+    }
+  }
+}

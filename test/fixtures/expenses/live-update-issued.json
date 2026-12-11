@@ -1,0 +1,61 @@
+{
+  "status": 200,
+  "response": {
+    "issued": false,
+    "date": "2026-12-03",
+    "note": "Prueba actualizada",
+    "total_amount": 133.1,
+    "total_tax_base": 110,
+    "total_vat_quota": 23.1,
+    "total_retention_quota": 0,
+    "total_surcharge_quota": 0,
+    "id": "expense-demo",
+    "provider": {
+      "id": "provider-demo",
+      "business_name": "Proveedor de prueba"
+    },
+    "company": {
+      "id": "company-demo"
+    },
+    "expense_number": "T18-SANDBOX-DEMO",
+    "expense_lines": [
+      {
+        "concept": "Servicio de prueba",
+        "amount": 90,
+        "expense_type": "6290000000",
+        "vat_rate": 0.21,
+        "retention_rate": 0,
+        "surcharge_rate": 0,
+        "vat_quota": 18.9,
+        "retention_quota": 0,
+        "surcharge_quota": 0,
+        "total_amount": 108.9,
+        "customs_vat": false,
+        "id": "line-1"
+      },
+      {
+        "concept": "Material de prueba",
+        "amount": 20,
+        "expense_type": "6290000001",
+        "vat_rate": 0.21,
+        "retention_rate": 0,
+        "surcharge_rate": 0,
+        "vat_quota": 4.2,
+        "retention_quota": 0,
+        "surcharge_quota": 0,
+        "total_amount": 24.2,
+        "customs_vat": false,
+        "id": "line-2"
+      }
+    ],
+    "transactions": [
+      {
+        "amount": 133.1,
+        "date": "2026-12-03",
+        "paid": false,
+        "id": "payment-1"
+      }
+    ],
+    "otherFieldNames": []
+  }
+}

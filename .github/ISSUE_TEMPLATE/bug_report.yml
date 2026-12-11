@@ -1,0 +1,60 @@
+name: Bug report
+description: Report a problem with the MCP server or its setup.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include API keys, NIFs, or customer data. You can write in English, Spanish, or Russian.
+  - type: dropdown
+    id: client
+    attributes:
+      label: MCP client
+      options:
+        - Codex App
+        - Codex CLI
+        - Claude Desktop
+        - Claude Code
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: os
+    attributes:
+      label: Operating system
+      placeholder: e.g. Windows 11
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Installed version
+      description: Enter the version shown by `setup --check`. Share just the version.
+    validations:
+      required: true
+  - type: dropdown
+    id: environment
+    attributes:
+      label: Tukonta environment
+      options:
+        - Sandbox
+        - Production
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual result
+    validations:
+      required: true

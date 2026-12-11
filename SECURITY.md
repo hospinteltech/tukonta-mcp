@@ -1,0 +1,9 @@
+# Security policy
+
+Security fixes are provided for the latest released version only.
+
+Use GitHub private vulnerability reporting to share a vulnerability. Open the
+repository's **Security** tab and choose **Report a vulnerability**.
+[Open a private report](https://github.com/hospinteltech/tukonta-mcp/security/advisories/new).
+
+Keep API keys, NIFs, and customer data out of public issues.

@@ -1,0 +1,9 @@
+{
+  "status": 200,
+  "response": {
+    "mime_type": "application/pdf",
+    "file_size": "329 B",
+    "id": "attachment-demo",
+    "file_name": "t18.pdf"
+  }
+}

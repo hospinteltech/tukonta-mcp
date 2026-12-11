@@ -1,0 +1,18 @@
+{
+  "id": "provider-demo-1",
+  "cif": "B-12.345.678",
+  "business_name": "Suministros de Prueba S.L.",
+  "trade_name": "Suministros de Prueba",
+  "business_type": "company",
+  "address": "Calle de Ejemplo 1",
+  "postal_code": "28001",
+  "town": "Madrid",
+  "region": "Madrid",
+  "country_code": "ES",
+  "contact_person": "Contacto de ejemplo",
+  "phone": "",
+  "email": "facturacion@example.com",
+  "web": "https://example.com",
+  "fax": "",
+  "personal_comment": "Datos ficticios"
+}

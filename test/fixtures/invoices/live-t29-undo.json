@@ -1,0 +1,99 @@
+{
+  "environment": "sandbox",
+  "date": "2026-12-08",
+  "steps": {
+    "firstIssue": {
+      "response": {
+        "status": 200,
+        "issued": true,
+        "invoice_number": 1,
+        "serie": "2026/SERIE2"
+      },
+      "read": {
+        "status": 200,
+        "issued": true,
+        "invoice_number": 1,
+        "serie": "2026/SERIE2"
+      }
+    },
+    "lastIssue": {
+      "response": {
+        "status": 200,
+        "issued": true,
+        "invoice_number": 2,
+        "serie": "2026/SERIE2"
+      },
+      "read": {
+        "status": 200,
+        "issued": true,
+        "invoice_number": 2,
+        "serie": "2026/SERIE2"
+      }
+    },
+    "notLast": {
+      "response": {
+        "status": 409,
+        "message": "No puedes deshacer esta factura. Sólo puedes deshacer la última factura de la serie dentro del año."
+      },
+      "read": {
+        "status": 200,
+        "issued": true,
+        "invoice_number": 1,
+        "serie": "2026/SERIE2"
+      }
+    },
+    "last": {
+      "response": {
+        "status": 200,
+        "issued": false,
+        "invoice_number": 0,
+        "serie": ""
+      },
+      "read": {
+        "status": 200,
+        "issued": false,
+        "invoice_number": 0,
+        "serie": ""
+      }
+    },
+    "reissued": {
+      "response": {
+        "status": 200,
+        "issued": true,
+        "invoice_number": 2,
+        "serie": "2026/SERIE2"
+      },
+      "read": {
+        "status": 200,
+        "issued": true,
+        "invoice_number": 2,
+        "serie": "2026/SERIE2"
+      }
+    },
+    "reissuedUndo": {
+      "response": {
+        "status": 200,
+        "issued": false,
+        "invoice_number": 0,
+        "serie": ""
+      },
+      "read": {
+        "status": 200,
+        "issued": false,
+        "invoice_number": 0,
+        "serie": ""
+      }
+    }
+  },
+  "cleanup": {
+    "segundo": {
+      "delete": 200,
+      "read": 404
+    },
+    "original": {
+      "undo": 200,
+      "delete": 200,
+      "read": 404
+    }
+  }
+}

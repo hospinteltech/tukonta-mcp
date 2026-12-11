@@ -1,0 +1,5 @@
+{
+  "issuedBeforeDelete": true,
+  "deleteStatus": 200,
+  "controlGetStatus": 404
+}

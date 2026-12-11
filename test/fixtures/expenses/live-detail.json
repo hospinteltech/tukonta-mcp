@@ -1,0 +1,68 @@
+{
+  "id": "expense-live-demo-2",
+  "company": {
+    "id": "company-live-demo-1",
+    "cif": "B00000201",
+    "business_name": "Distribuciones Delta de Prueba SL",
+    "business_type": "company",
+    "trade_name": "",
+    "address": "Calle de Ejemplo 15",
+    "postal_code": "28001",
+    "town": "Madrid",
+    "region": "Madrid",
+    "country_code": "ES",
+    "phone": "910000000",
+    "email": "cuentas@example.test",
+    "web": "https://example.test/"
+  },
+  "provider": {
+    "id": "provider-live-demo-2",
+    "cif": "B00000102",
+    "business_name": "Suministros de Prueba 2",
+    "trade_name": "Comercial de Prueba 2",
+    "business_type": "company",
+    "address": "Calle de Ejemplo 15",
+    "postal_code": "28001",
+    "town": "Madrid",
+    "region": "Madrid",
+    "country_code": "ES",
+    "phone": "",
+    "email": ""
+  },
+  "issued": true,
+  "date": "2026-09-03",
+  "expense_number": "9102",
+  "note": "",
+  "total_tax_base": 66,
+  "total_vat_quota": 13.86,
+  "total_surcharge_quota": 0,
+  "total_retention_quota": 0,
+  "total_amount": 79.86,
+  "expense_lines": [
+    {
+      "id": "expense-line-live-demo-2",
+      "concept": "Material de oficina",
+      "amount": 66,
+      "vat_rate": 21,
+      "vat_quota": 13.86,
+      "retention_rate": 0,
+      "retention_quota": 0,
+      "surcharge_rate": 0,
+      "surcharge_quota": 0,
+      "total_amount": 79.86,
+      "expense_type": "1",
+      "customs_vat": false,
+      "dua_number": "",
+      "dua_admission_date": null,
+      "dua_supplier_expense": ""
+    }
+  ],
+  "transactions": [
+    {
+      "id": "transaction-live-demo-2",
+      "date": "2026-09-03",
+      "amount": 79.86,
+      "paid": true
+    }
+  ]
+}

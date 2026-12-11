@@ -1,0 +1,20 @@
+{
+  "first": {
+    "status": 200,
+    "response": {
+      "id": "attachment-t28-1",
+      "file_name": "T28-prueba-uno.pdf",
+      "file_size": "589 B",
+      "mime_type": "application/pdf"
+    }
+  },
+  "replacement": {
+    "status": 200,
+    "response": {
+      "id": "attachment-t28-2",
+      "file_name": "T28-prueba-dos.pdf",
+      "file_size": "595 B",
+      "mime_type": "application/pdf"
+    }
+  }
+}

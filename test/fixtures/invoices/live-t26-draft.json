@@ -1,0 +1,83 @@
+{
+  "environment": "sandbox",
+  "request": {
+    "date": "2026-12-08",
+    "footer": "Prueba footer",
+    "transactions": [
+      {
+        "date": "2027-01-07",
+        "amount": 600,
+        "charged": false
+      },
+      {
+        "date": "2027-02-06",
+        "amount": 586.2,
+        "charged": false
+      }
+    ],
+    "invoice_lines": [
+      {
+        "concept": "Prueba IRPF T26",
+        "quantity": 1,
+        "unit_price": 1000,
+        "vat_rate": 0.21,
+        "retention_rate": 0.15,
+        "income_type": "7050000000"
+      },
+      {
+        "concept": "Prueba recargo T26",
+        "quantity": 1,
+        "unit_price": 100,
+        "vat_rate": 0.21,
+        "surcharge_rate": 0.052,
+        "income_type": "7000000000"
+      }
+    ]
+  },
+  "post": {
+    "status": 200
+  },
+  "read": {
+    "status": 200,
+    "body": {
+      "total_tax_base": 1100,
+      "total_vat_quota": 231,
+      "total_retention_quota": 150,
+      "total_surcharge_quota": 5.2,
+      "total_amount": 1186.2,
+      "issued": false,
+      "date": "2026-12-08",
+      "footer": "Prueba footer",
+      "transactions": [
+        {
+          "date": "2027-01-07",
+          "amount": 600,
+          "charged": false
+        },
+        {
+          "date": "2027-02-06",
+          "amount": 586.2,
+          "charged": false
+        }
+      ],
+      "invoice_lines": [
+        {
+          "retention_rate": 0.15,
+          "retention_quota": 150,
+          "surcharge_rate": 0,
+          "surcharge_quota": 0
+        },
+        {
+          "retention_rate": 0,
+          "retention_quota": 0,
+          "surcharge_rate": 0.052,
+          "surcharge_quota": 5.2
+        }
+      ]
+    }
+  },
+  "cleanup": {
+    "delete": 200,
+    "read": 404
+  }
+}

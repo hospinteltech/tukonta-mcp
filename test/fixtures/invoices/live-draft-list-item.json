@@ -1,0 +1,55 @@
+{
+  "issued": false,
+  "date": "2026-12-03",
+  "invoice_number": 0,
+  "serie": "",
+  "total_tax_base": 150.04,
+  "total_vat_quota": 26,
+  "total_surcharge_quota": 0,
+  "total_retention_quota": 0,
+  "total_amount": 176.04,
+  "id": "invoice-fixture-id",
+  "description": "T15 rounding test",
+  "company": {
+    "id": "company-fixture-id",
+    "business_name": "Demo",
+    "cif": "B00000000"
+  },
+  "customer": {
+    "id": "customer-fixture-id",
+    "business_name": "Demo",
+    "cif": "B00000000"
+  },
+  "invoice_lines": [
+    {
+      "quantity": 1.25,
+      "unit_price": 80.01,
+      "amount": 100.01,
+      "vat_rate": 0.21,
+      "vat_quota": 21,
+      "retention_rate": 0,
+      "retention_quota": 0,
+      "surcharge_rate": 0,
+      "surcharge_quota": 0,
+      "income_type": "service",
+      "total_amount": 121.01,
+      "concept": "T15 test line 1",
+      "id": "line-fixture-1"
+    },
+    {
+      "quantity": 1.75,
+      "unit_price": 28.59,
+      "amount": 50.03,
+      "vat_rate": 0.1,
+      "vat_quota": 5,
+      "retention_rate": 0,
+      "retention_quota": 0,
+      "surcharge_rate": 0,
+      "surcharge_quota": 0,
+      "income_type": "product",
+      "total_amount": 55.03,
+      "concept": "T15 test line 2",
+      "id": "line-fixture-2"
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest an improvement to the MCP server or its setup.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include API keys, NIFs, or customer data. You can write in English, Spanish, or Russian.
+  - type: textarea
+    id: goal
+    attributes:
+      label: What are you trying to do?
+    validations:
+      required: true
+  - type: textarea
+    id: improvement
+    attributes:
+      label: What would help?
+    validations:
+      required: true

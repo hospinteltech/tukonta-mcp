@@ -1,0 +1,129 @@
+[English](README.md) · Español · [Euskara](README.eu.md) · [Русский](README.ru.md)
+
+# Tukonta MCP (no oficial)
+
+Tukonta MCP conecta Tukonta con una aplicación de chat en tu ordenador. Puedes consultar facturas, gastos e ingresos, cotejar gastos con una hoja de cálculo y preparar borradores de facturas. Para emitir una factura o enviarla por correo, tienes que confirmarlo.
+
+> Proyecto comunitario no oficial. No está afiliado a Gesfiser Ibr, S.L. (Tukonta) ni cuenta con su aval o soporte. «Tukonta» es una marca registrada de su titular y se utiliza aquí únicamente para indicar compatibilidad. Este software no ofrece asesoramiento fiscal, jurídico ni contable.
+
+## Qué necesitas
+
+- Un plan de pago de Tukonta con acceso a la API. Pide al titular de la empresa que cree una clave de API en la aplicación web de Tukonta, en **Configuración → Claves de API**. [Guía de claves de API de Tukonta](https://developers.tukonta.com/empezar/autenticacion/)
+- Claude Desktop, Codex App o CLI, o Claude Code. Tukonta MCP funciona en tu ordenador. La interfaz del servidor está disponible en inglés, español, euskera y ruso. Elige el idioma en la página de conexión de empresa o configúralo con la variable `TUKONTA_MCP_LANG`. Por defecto se usa el idioma del sistema.
+
+## Instalación
+
+> Versión preliminar: el paquete npm y los paquetes de Claude Desktop aún no se han publicado. Para instalar desde el código fuente, consulta [docs/development.md](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md).
+
+### Claude Desktop
+
+Cuando haya una versión disponible, descarga el archivo `.mcpb` para tu ordenador desde [GitHub Releases](https://github.com/hospinteltech/tukonta-mcp/releases). Haz doble clic en el archivo y sigue las indicaciones. También puedes abrir **Settings → Extensions → Advanced settings → Install Extension…** en Claude Desktop y seleccionar el archivo. [Guía de instalación de Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)
+
+Los paquetes `.mcpb` no están firmados. Compara el hash SHA-256 del archivo descargado con su entrada en `SHA256SUMS.txt` de la misma versión.
+
+### Codex App o CLI y Claude Code
+
+Instala Node.js 22 LTS (22.13 o posterior) o una versión más reciente compatible, con npm.
+
+Abre un terminal en el mismo entorno en el que usas la aplicación de chat y ejecuta el comando de instalación.
+
+```sh
+npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup
+```
+
+Elige las aplicaciones que quieres conectar y reinícialas. Si ya hay claves de Tukonta en Codex, el instalador te pregunta si quieres trasladarlas a un almacenamiento protegido. [Configuración manual para desarrolladores](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#install-from-source)
+
+## Primeros pasos
+
+1. Abre un chat nuevo y escribe **«Añade una empresa»**.
+2. Sigue el enlace a la página de configuración en tu ordenador. Introduce allí la clave de API de Tukonta y selecciona **Comprobar**.
+3. Comprueba el nombre de la empresa, el NIF y el entorno. Selecciona **Guardar** y vuelve al chat.
+
+Prueba alguna de estas peticiones en el chat.
+
+- «Muéstrame las empresas que tengo conectadas».
+- «Muéstrame las facturas pendientes de cobro de noviembre».
+- «Coteja los gastos de noviembre con esta hoja de cálculo».
+- «Prepara un borrador de factura para el cliente Rivera por dos horas de consultoría a 50 € la hora más IVA».
+- «Emite este borrador en la serie SERIE1».
+- «Envía la factura F2026-3 al cliente por correo electrónico».
+
+También puedes pedir que cambie una conexión, que elija una empresa predeterminada o que elimine una conexión. Al eliminarla, se borran la conexión y su clave guardada de este ordenador. Tus datos se conservan en Tukonta.
+
+## Seguridad de las operaciones
+
+- Las conexiones nuevas permiten consultar datos. Para hacer cambios, el titular de la empresa debe habilitar la escritura en la conexión y proporcionar una clave con ese permiso.
+- Antes de hacer un cambio en Tukonta, el chat muestra una vista previa y espera tu confirmación. En Producción, usa una aplicación con ventana de confirmación, como Codex, para emitir, revertir la emisión, editar una factura emitida, enviarla por correo, eliminar un cliente, un proveedor o un documento, editar un gasto confirmado (incluidos su nota y calendario de pagos), devolverlo a borrador o adjuntar o sustituir su PDF. La ventana también es obligatoria para marcar o desmarcar pagos de facturas, gastos e ingresos, incluidas las modificaciones de calendarios de ingresos con cobros y los cambios en el calendario de una factura en borrador que marquen o desmarquen un cobro, o que añadan o eliminen una cuota cobrada. También se exige la ventana al crear una factura, un gasto o un ingreso con algún pago ya marcado como pagado o cobrado. [Reglas de confirmación](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/write-design.md#production)
+- Al confirmar en el chat, el servidor no puede verificar quién dio el consentimiento. El asistente puede darlo. Para una empresa en Producción, exige la confirmación en un cuadro de diálogo.
+- Sandbox es el entorno de pruebas. Producción usa los datos reales de la empresa y las respuestas llevan la marca `PRODUCTION —`. Comprueba la empresa y el entorno en la vista previa antes de confirmar.
+- Introduce la clave de API solo en la página de configuración local. Tukonta MCP la guarda en el almacén seguro del sistema o, si no está disponible, en un archivo al que solo puede acceder tu cuenta de usuario.
+
+## Herramientas
+
+Pide lo que necesitas con tus propias palabras. La aplicación de chat elige la herramienta.
+
+| Herramienta | Qué hace |
+|---|---|
+| `list_companies` | Enumera las conexiones de empresa, sus entornos y sus permisos. |
+| `add_company` | Abre la página para conectar una empresa. |
+| `update_company` | Abre la configuración de una conexión existente. |
+| `remove_company` | Elimina una conexión y su clave guardada tras la confirmación. |
+| `set_default_company` | Selecciona la empresa predeterminada. |
+| `get_company` | Muestra los datos de la empresa, las series de facturación y sus actividades. |
+| `find_party` | Busca clientes o proveedores. |
+| `get_party` | Abre la ficha de un cliente o proveedor. |
+| `list_documents` | Enumera facturas, gastos o ingresos con filtros. |
+| `get_document` | Abre la ficha de una factura, un gasto o un ingreso concreto. |
+| `get_invoice_pdf` | Guarda el PDF de una factura en tu ordenador. |
+| `prepare_party` | Prepara la creación, edición o eliminación de un cliente o proveedor. |
+| `prepare_invoice` | Prepara la creación o edición de un borrador de factura. |
+| `prepare_issue_invoice` | Muestra una vista previa de la emisión de una factura en la serie elegida. |
+| `prepare_invoice_correction` | Prepara la rectificación, edición o vuelta a borrador de una factura emitida. |
+| `prepare_email_invoice` | Muestra la factura o borrador y quién recibirá el correo. |
+| `prepare_expense` | Prepara la creación, edición o cambio de estado de un gasto. |
+| `prepare_attach_expense_pdf` | Prepara la incorporación o sustitución del PDF de un gasto existente. |
+| `prepare_income` | Prepara el registro o la edición de un ingreso a partir de un documento externo. |
+| `prepare_delete_document` | Muestra una vista previa para eliminar un borrador de factura, un gasto o un ingreso que se pueda eliminar. |
+| `prepare_payment` | Prepara marcar o desmarcar un pago. |
+| `confirm_operation` | Confirma una operación desde su vista previa. |
+
+[Cobertura de la API y filtros](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/api-coverage.md) · [Cómo cotejar los gastos con una lista](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#expense-reconciliation-and-result-completeness)
+
+## Actualizar, comprobar y desinstalar
+
+Para actualizar la extensión de Claude Desktop, descarga el nuevo archivo `.mcpb` y ábrelo. Para quitar la extensión, usa los ajustes de extensiones de Claude Desktop.
+
+Para actualizar o volver a una versión anterior, repite el comando de instalación con la [versión del paquete npm](https://www.npmjs.com/package/@hospinteltech/tukonta-mcp?activeTab=versions) que quieras.
+
+Usa el comando de comprobación para ver la versión instalada y comprobar la conexión.
+
+```sh
+npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup --check
+```
+
+Usa el comando de desinstalación para quitar la instalación.
+
+```sh
+npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 uninstall
+```
+
+El desinstalador te pregunta por separado si quieres borrar las conexiones de empresa y las claves guardadas.
+
+## Solución de problemas
+
+- **Error de conexión o de Cloudflare.** Comprueba la conexión a Internet y si Tukonta abre en el navegador. Si aparece un bloqueo de Cloudflare, contacta con el soporte de Tukonta o con el administrador de tu red.
+- **El comando se detiene o falla.** Actualiza Node.js y npm y vuelve a ejecutar el comando.
+- **Codex en Windows.** Si Codex está en modo WSL, ejecuta la instalación dentro de WSL. Si está en modo nativo de Windows, ejecútala en PowerShell. Reinicia Codex después de instalar.
+- **No aparecen las herramientas de Tukonta o falla la conexión de una empresa.** Reinicia la aplicación y usa el comando de comprobación indicado arriba. Añade `--verbose` para ver más detalles. [Más pasos de diagnóstico](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#troubleshooting)
+
+## Privacidad
+
+La aplicación de chat recibe los resultados de las consultas a Tukonta y los trata según su propia política de privacidad. [Información de privacidad](https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md)
+
+## Licencia
+
+MIT © HospIntelTech. [Texto de la licencia](LICENSE)
+
+## Colaboración y seguridad
+
+[Cómo colaborar](https://github.com/hospinteltech/tukonta-mcp/blob/main/CONTRIBUTING.md) · [Cómo informar de un problema de seguridad](https://github.com/hospinteltech/tukonta-mcp/blob/main/SECURITY.md)
