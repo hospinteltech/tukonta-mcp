@@ -35,6 +35,8 @@ Elige las aplicaciones que quieres conectar y reinícialas. Si ya hay claves de 
 
 ## Primeros pasos
 
+Empieza con Sandbox, el entorno de pruebas de Tukonta. Úsalo para conectarte por primera vez, probar peticiones y aprender cómo funcionan las tarjetas de vista previa y las confirmaciones. Sandbox parte de una copia de tu empresa, clientes, proveedores y productos, sin facturas, gastos ni ingresos. Sus facturas se marcan como documentos de prueba, no se envía nada a Hacienda y los correos con facturas solo se envían a la dirección de correo de tu cuenta de Tukonta. Sandbox permite 100 facturas al mes y 20 correos con facturas al día. Para obtener una clave de Sandbox, el titular de la empresa abre **Configuración → Claves de API** en Tukonta y elige **Crear entorno de pruebas**. Las claves de Sandbox empiezan por `tuk_test_`. Cuando te sientas cómodo, añade una conexión de Producción para tus datos reales. Puedes mantener ambas y elegir la empresa en el chat. [Sandbox de Tukonta](https://developers.tukonta.com/empezar/entorno-de-pruebas/)
+
 1. Abre un chat nuevo y escribe **«Añade una empresa»**.
 2. Sigue el enlace a la página de configuración en tu ordenador. Introduce allí la clave de API de Tukonta y selecciona **Comprobar**.
 3. Comprueba el nombre de la empresa, el NIF y el entorno. Selecciona **Guardar** y vuelve al chat.
@@ -111,6 +113,7 @@ El desinstalador te pregunta por separado si quieres borrar las conexiones de em
 
 ## Solución de problemas
 
+- **Tukonta o la configuración dejan de funcionar durante los partidos de fútbol (España).** Por orden judicial, Movistar, O2, Vodafone, MásOrange, Digi y sus submarcas bloquean direcciones IP a petición de LaLiga durante los partidos, sobre todo los fines de semana. Los bloqueos también afectan a direcciones compartidas de Cloudflare. La API de Tukonta, npm y nodejs.org usan Cloudflare. Por eso pueden fallar las peticiones del chat, el comando de instalación o una actualización aunque otras webs funcionen. En el chat aparece un error como «No se pudo conectar con api.tukonta.com…». Espera a que termine el partido y vuelve a intentarlo, o usa otra conexión, como los datos móviles de otro operador o una VPN. Algunas direcciones de VPN también están bloqueadas. [Comprueba si hay bloqueos activos](https://hayahora.futbol/) · [Sobre los bloqueos (bandaancha.eu)](https://bandaancha.eu/bloqueos-futbol)
 - **Error de conexión o de Cloudflare.** Comprueba la conexión a Internet y si Tukonta abre en el navegador. Si aparece un bloqueo de Cloudflare, contacta con el soporte de Tukonta o con el administrador de tu red.
 - **El comando se detiene o falla.** Actualiza Node.js y npm y vuelve a ejecutar el comando.
 - **Codex en Windows.** Si Codex está en modo WSL, ejecuta la instalación dentro de WSL. Si está en modo nativo de Windows, ejecútala en PowerShell. Reinicia Codex después de instalar.

@@ -35,6 +35,8 @@ Choose the apps to connect and restart them. If Codex already has Tukonta keys, 
 
 ## First steps
 
+Start with Sandbox, Tukonta's test environment. Use it for your first connection, to try requests and to learn how preview cards and confirmations work. Sandbox starts with a copy of your company, customers, suppliers and products, without invoices, expenses or income. Its invoices are marked as test documents, nothing is sent to the tax authority, and invoice emails go only to your own Tukonta email address. Sandbox allows 100 invoices a month and 20 invoice emails a day. To get a Sandbox key, the company owner opens **Configuración → Claves de API** in Tukonta and chooses **Crear entorno de pruebas**. Sandbox keys begin with `tuk_test_`. When you are comfortable, add a Production connection for your real records. You can keep both and choose the company in chat. [Tukonta Sandbox](https://developers.tukonta.com/empezar/entorno-de-pruebas/)
+
 1. Open a new chat and type **“Add a company.”**
 2. Follow the link to the setup page on your computer. Enter your Tukonta API key there and choose **Check**.
 3. Make sure the company name, tax ID (NIF) and environment are correct. Choose **Save** and return to the chat.
@@ -111,6 +113,7 @@ The uninstaller asks separately whether to remove your company connections and s
 
 ## Troubleshooting
 
+- **Tukonta or setup stops working during football matches (Spain).** By court order, Movistar, O2, Vodafone, MásOrange, Digi and their sub-brands block IP addresses at LaLiga's request while matches are on, most often at weekends. The blocks also hit shared Cloudflare addresses. The Tukonta API, npm and nodejs.org use Cloudflare, so chat requests, the setup command or an update can fail even though other websites work. The chat shows an error such as “Could not connect to api.tukonta.com…”. Wait until the match is over and try again, or use another connection, such as mobile data from a different operator or a VPN. Some VPN addresses are blocked as well. [Check whether blocks are active now](https://hayahora.futbol/) · [About the blocks (bandaancha.eu)](https://bandaancha.eu/bloqueos-futbol)
 - **Connection or Cloudflare error.** Check your internet connection and whether you can open Tukonta in your browser. If you see a Cloudflare block, contact Tukonta support or your network administrator.
 - **The terminal command stops or fails.** Update Node.js and npm, then run the command again.
 - **Codex on Windows.** If Codex is set to WSL, run setup inside WSL. If Codex is set to Windows native, run it in PowerShell. Restart Codex after setup.
