@@ -10,7 +10,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { createCompanyScope } from "../src/tools/context.js";
 import { registerInvoiceTool } from "../src/tools/prepare-invoice.js";
 import { OperationPipeline } from "../src/write/operation.js";
-import { PendingJournal } from "../src/write/pending.js";
+import { businessKey, PendingJournal } from "../src/write/pending.js";
 import draft from "./fixtures/invoices/live-draft-get.json" with { type: "json" };
 import created from "./fixtures/invoices/live-draft-post.json" with { type: "json" };
 import listed from "./fixtures/invoices/live-draft-list-item.json" with { type: "json" };
@@ -565,8 +565,10 @@ test.each([
   postInvoice.mockRejectedValueOnce(new TypeError("response lost"));
   expect((await confirm(preview.structuredContent)).structuredContent?.status).toBe("unknown");
   const variant = { ...listed, epigraph: wrong };
-  invoices = [variant];
+  invoices = [listed];
   await connect();
+  expect((await prepare(args)).structuredContent?.status).toBe("unknown");
+  invoices = [variant];
   expect((await prepare(args)).structuredContent?.status).toBe("unknown");
   expect(postInvoice).toHaveBeenCalledOnce();
   invoices = [{ ...variant, epigraph: expected }];
@@ -586,4 +588,46 @@ test("checks the only business activity before creating an invoice and omits the
   } });
   expect(postInvoice).toHaveBeenCalledOnce();
   expect(JSON.parse(String(postInvoice.mock.calls[0][0].body))).not.toHaveProperty("epigraph");
+});
+
+test.each(["current", "legacy"])("a single activity constrains draft recovery with a %s journal entry", async (version) => {
+  activities = [{ epigraph: "101", name: "Consultoría", registration_date: "2026-01-01" }];
+  await connect();
+  const preview = await prepare();
+  postInvoice.mockRejectedValueOnce(new TypeError("response lost"));
+  expect((await confirm(preview.structuredContent)).structuredContent?.status).toBe("unknown");
+  expect(JSON.parse(String(postInvoice.mock.calls[0][0].body))).not.toHaveProperty("epigraph");
+  const [entry] = events();
+  expect(entry.evidence?.epigraph).toBe(businessKey("epigraph", "101"));
+  if (version === "legacy") {
+    delete entry.evidence?.epigraph;
+    writeFileSync(join(dir, "pending.json"), JSON.stringify([entry]));
+  }
+  invoices = [{ ...listed, epigraph: "202" }];
+  await connect();
+  expect((await prepare()).structuredContent?.status).toBe("unknown");
+  invoices = [listed];
+  expect((await prepare()).structuredContent).toMatchObject({ status: "created", id: listed.id, recovered: true });
+  expect(postInvoice).toHaveBeenCalledOnce();
+});
+
+test("recovering an invoice after the default activity changes reports that no new write occurred", async () => {
+  activities = [
+    { epigraph: "101", name: "Consultoría", default: true, registration_date: "2026-01-01" },
+    { epigraph: "202", name: "Comercio", registration_date: "2026-01-01" },
+  ];
+  await connect();
+  const preview = await prepare();
+  postInvoice.mockRejectedValueOnce(new TypeError("response lost"));
+  expect((await confirm(preview.structuredContent)).structuredContent?.status).toBe("unknown");
+  invoices = [{ ...listed, epigraph: "101" }];
+  activities[0].default = false;
+  activities[1].default = true;
+  await connect();
+  const recovered = await prepare();
+  expect(recovered.structuredContent).toMatchObject({
+    status: "created", id: listed.id, recovered: true, newOperationPerformed: false,
+  });
+  expect(recovered.structuredContent).not.toHaveProperty("token");
+  expect(postInvoice).toHaveBeenCalledOnce();
 });

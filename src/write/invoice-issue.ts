@@ -218,6 +218,7 @@ export function readIssuedInvoice(payload: unknown, id: string) {
 const issueAmounts = storedInvoiceDraft.pick({ date: true, total_amount: true, transactions: true });
 const issuedPayload = z.object({
   ...invoiceState.shape, serie: z.string().nullish(),
+  date: issueAmounts.shape.date.optional(),
   total_amount: issueAmounts.shape.total_amount.optional().catch(undefined),
   transactions: issueAmounts.shape.transactions.optional().catch(undefined),
 });
@@ -244,8 +245,8 @@ export function expectedIssue(evidence: unknown) {
 export function verifyIssuedInvoice(payload: unknown, id: string, expected: IssueEvidence) {
   const result = issuedPayload.safeParse(payload);
   if (!result.success) return {};
-  const { id: actualId, issued, total_amount: total, transactions: schedule } = result.data;
-  if (actualId !== id || !issued) return { mismatch: true };
+  const { id: actualId, issued, date, total_amount: total, transactions: schedule } = result.data;
+  if (actualId !== id || !issued || (date !== undefined && hash(date.slice(0, 4)) !== expected.year)) return { mismatch: true };
   const serie = result.data.serie?.trim();
   if ((serie && hash(serie) !== expected.serie && hash(seriesName(serie, expected.year)) !== expected.serie) ||
     (total !== undefined && hash(String(cents(total))) !== expected.total) ||

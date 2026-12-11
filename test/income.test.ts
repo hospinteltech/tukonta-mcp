@@ -306,6 +306,7 @@ test("удаляет доход без issued только после подтв
 });
 
 test("после неизвестного POST новый предпросмотр сверяет результат только чтением", async () => {
+  activities = [{ epigraph: "184500", default: true, registration_date: "2020-01-01", name: "Consultoría" }];
   loseResponse = true;
   const preview = await call("prepare_income", { action: "create", ...input });
   const first = await confirm("create_income", preview);
@@ -315,6 +316,9 @@ test("после неизвестного POST новый предпросмот
   expect(render(recovered)).toContain("Проверено чтением.");
   expect(recovered.structuredContent).toMatchObject({ status: "created", id: incomeId, recovered: true });
   expect(recovered.structuredContent).not.toHaveProperty("token");
+  expect(current?.epigraph).toBeUndefined();
+  const unchanged = await call("prepare_income", { action: "update", ...target, changes: { date } });
+  expect(render(unchanged)).toContain("Укажите, что изменить в доходе.");
   expect(mutations()).toHaveLength(1);
 });
 

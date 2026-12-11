@@ -128,7 +128,7 @@ export function invoiceActivity(value: unknown, date: string, requested?: string
       document, date: formatDate(date), epigraph: quotedRecordText(activity.epigraph),
     }) };
   }
-  if (only) return {};
+  if (only) return { effectiveEpigraph: only.epigraph };
   return { label: `${quotedRecordText(activity.name?.trim() || t("companies.unnamed"))} (${quotedRecordText(activity.epigraph)})`, epigraph: requested, effectiveEpigraph: activity.epigraph };
 }
 

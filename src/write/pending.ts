@@ -30,14 +30,6 @@ export function sameBusinessKey(entry: PendingOperation, key: string): boolean {
   return entry.businessKey.split(":")[0] === key;
 }
 
-export function pendingProof(entry: PendingOperation): string | undefined {
-  return entry.businessKey.split(":")[1];
-}
-
-export function creationProof(fingerprint: unknown, existing: readonly string[]): string {
-  return businessKey("existing", fingerprint, [...existing].sort());
-}
-
 export function idsInSnapshot(ids: readonly string[], hashes: readonly string[]): string[] {
   const snapshot = new Set(hashes);
   return ids.filter((id) => snapshot.has(businessKey("id", id)));
@@ -52,18 +44,13 @@ export function creationSnapshot(ids: readonly string[]): string {
 }
 
 export function createdCandidate<T>(
-  entry: PendingOperation, records: T[], id: (item: T) => string, expected: unknown | ((item: T) => unknown),
+  entry: PendingOperation, records: T[], id: (item: T) => string,
 ): { state: "done"; item: T } | { state: "not_found" | "unknown" } {
-  const proof = pendingProof(entry);
+  if (!entry.before || !entry.expected) return { state: "unknown" };
   const ids = records.map(id);
   if (new Set(ids).size !== ids.length) return { state: "unknown" };
-  if (entry.before ? creationSnapshot(ids) === entry.before
-    : proof && typeof expected !== "function" && creationProof(expected, ids) === proof) return { state: "not_found" };
-  const added = records.filter((item, index) => {
-    const other = ids.filter((_, n) => n !== index);
-    if (entry.before) return creationSnapshot(other) === entry.before;
-    return proof && creationProof(typeof expected === "function" ? expected(item) : expected, other) === proof;
-  });
+  if (creationSnapshot(ids) === entry.before) return { state: "not_found" };
+  const added = records.filter((_, index) => creationSnapshot(ids.filter((_, n) => n !== index)) === entry.before);
   return added.length === 1 ? { state: "done", item: added[0] } : { state: "unknown" };
 }
 

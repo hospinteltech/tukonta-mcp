@@ -51,7 +51,10 @@ const notaryLines = (fee: number, disbursements: number, retentionRate?: number)
 ];
 const accept: ElicitResult = { action: "accept", content: { decision: "Создать" } };
 type Provider = typeof provider & { country_code?: string };
-type Expense = typeof detailFixture & { transactions?: { date: string; amount: number; paid: boolean }[] };
+type Expense = Omit<typeof detailFixture, "expense_lines"> & {
+  expense_lines: (typeof detailFixture.expense_lines[number] & { imputation?: number | null })[];
+  transactions?: { date: string; amount: number; paid: boolean }[];
+};
 let dir: string;
 let journalPath: string;
 let client: Client;
@@ -1119,12 +1122,34 @@ test("другая доля учёта сохраняет unknown, а пропу
   postExpense.mockRejectedValueOnce(new TypeError("response lost"));
   expect((await confirm(preview.structuredContent!)).structuredContent?.status).toBe("unknown");
   const [first, second] = detailFixture.expense_lines;
-  expenses = [{ ...detailFixture, expense_lines: [Object.assign({}, first, { imputation: 0.25 }), second] }];
+  expenses = [{ ...detailFixture, expense_lines: [{ ...first, imputation: 0.25 }, second] }];
   await connect();
   expect((await prepare()).structuredContent?.status).toBe("unknown");
   expect(events()).toMatchObject([{ state: "unknown" }]);
-  expenses = [{ ...detailFixture, expense_lines: [first, Object.assign({}, second, { imputation: 0.5 })] }];
-  expect((await prepare()).structuredContent).toMatchObject({ status: "created", id: detailFixture.id, recovered: true });
+  expenses = [{ ...detailFixture, expense_lines: [first, { ...second, imputation: 0.5 }] }];
+  expect((await prepare()).structuredContent).toMatchObject({
+    status: "created", id: detailFixture.id, recovered: true,
+    summary: expect.stringContaining("Tukonta не вернула все доли для сверки."),
+  });
+  expect(postExpense).toHaveBeenCalledOnce();
+});
+
+test("an older expense journal entry without shares accepts 100% and rejects a different returned share", async () => {
+  const lines = base.lines.map((line) => ({ ...line, imputation: 100 }));
+  await connect();
+  const preview = await prepare({ lines });
+  postExpense.mockRejectedValueOnce(new TypeError("response lost"));
+  expect((await confirm(preview.structuredContent!)).structuredContent?.status).toBe("unknown");
+  const [entry] = events();
+  delete entry.evidence?.shares;
+  writeFileSync(journalPath, JSON.stringify([entry]));
+  const [first, second] = detailFixture.expense_lines;
+  expenses = [{ ...detailFixture, expense_lines: [{ ...first, imputation: 0.25 }, { ...second, imputation: 1 }] }];
+  await connect();
+  expect((await prepare({ lines })).structuredContent?.status).toBe("unknown");
+  expect(events()).toMatchObject([{ state: "unknown" }]);
+  expenses = [{ ...detailFixture, expense_lines: [{ ...first, imputation: 1 }, { ...second, imputation: 1 }] }];
+  expect((await prepare({ lines })).structuredContent).toMatchObject({ status: "created", id: detailFixture.id, recovered: true });
   expect(postExpense).toHaveBeenCalledOnce();
 });
 

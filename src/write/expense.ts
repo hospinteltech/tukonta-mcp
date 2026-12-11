@@ -235,6 +235,7 @@ const comparisonFields = z.object({
 });
 const digest = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const missingImputation = digest(null);
+const fullImputation = digest(1);
 
 function fieldFingerprints({
   expense_lines, transactions, is_purchased_in_foreign_provider_country,
@@ -275,18 +276,19 @@ const draftRecord = expenseRecord.extend({ issued: z.boolean(), ...comparisonFie
 
 export async function checkExpenseDraft(client: TukontaClient, id: string, document: ExpenseDocument, request: RequestContext) {
   const record = await client.get(`/expenses/${encodeURIComponent(id)}`, {}, request, draftRecord).catch(() => undefined);
-  if (record?.id !== id || record.issued !== (document.issued ?? false) || documentMatch(record, document) !== true) return false;
+  if (record?.id !== id || record.issued !== (document.issued ?? false) || documentMatch(record, document) !== true) return;
   const fields = fieldFingerprints(record);
   const expectedPayments = document.paymentsFingerprint ?? (document.linesFingerprint && record.transactions?.length
     ? fieldFingerprints({ transactions: [{ date: document.date, amount: document.totalCents / 100, paid: false }] }).paymentsFingerprint
     : undefined);
   const expectedShares = document.imputationFingerprints;
   const expectedForeign = document.foreignPurchase ?? (document.linesFingerprint && fields.foreignPurchase === true ? false : undefined);
-  return (document.linesFingerprint === undefined || document.linesFingerprint === fields.linesFingerprint) &&
-    (expectedPayments === undefined || expectedPayments === fields.paymentsFingerprint) &&
-    (!expectedShares || !fields.imputationFingerprints?.some((share, index) =>
-      share !== missingImputation && share !== expectedShares[index])) &&
-    (expectedForeign === undefined || expectedForeign === fields.foreignPurchase);
+  if ((document.linesFingerprint !== undefined && document.linesFingerprint !== fields.linesFingerprint) ||
+    (expectedPayments !== undefined && expectedPayments !== fields.paymentsFingerprint) ||
+    fields.imputationFingerprints?.some((share, index) =>
+      share !== missingImputation && share !== (expectedShares ? expectedShares[index] : fullImputation)) ||
+    (expectedForeign !== undefined && expectedForeign !== fields.foreignPurchase)) return;
+  return { missingShares: record.expense_lines?.some(({ imputation }) => imputation == null) ?? false };
 }
 
 function format(cents: number) { return euros.format(cents / 100); }

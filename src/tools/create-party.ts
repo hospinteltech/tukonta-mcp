@@ -3,7 +3,7 @@ import type { ServerContext } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { normalizeNif } from "../tukonta/read/parties.js";
 import { type OperationPipeline, type Reconciliation, type WriteCall } from "../write/operation.js";
-import { businessKey, createdCandidate, creationProof, creationSnapshot, pendingProof, type PendingOperation } from "../write/pending.js";
+import { businessKey, createdCandidate, creationSnapshot, type PendingOperation } from "../write/pending.js";
 import { createdPartySchema, parseParty, partyCard, partyFields, partyPaths, searchExactNif, partyKind } from "../write/party.js";
 import { confirmedBy } from "./write-confirmation.js";
 
@@ -46,15 +46,13 @@ export function prepareCreateParty(
     };
     const matchId = ({ kind, id }: Match) => JSON.stringify([kind, id]);
     const recover = async (next: WriteCall, entry: PendingOperation): Promise<Reconciliation> => {
+      if (!entry.before || !entry.expected) return { state: "unknown" };
       const found = await searchExactNif(next.client, nif, next.request, partyKind.options);
       if (!found) return { state: "unknown" };
-      if (!entry.before && partyKind.options.some((kind) => creationProof(kind, found.map(matchId)) === pendingProof(entry))) {
-        return { state: "not_found" };
-      }
-      const candidate = createdCandidate(entry, found, matchId, ({ kind }: Match) => kind);
+      const candidate = createdCandidate(entry, found, matchId);
       if (candidate.state !== "done") return { state: candidate.state };
       const { id, kind } = candidate.item;
-      if (entry.expected && entry.expected !== businessKey("party-kind", kind)) return { state: "unknown" };
+      if (entry.expected !== businessKey("party-kind", kind)) return { state: "unknown" };
       const schema = z.object({ id: createdPartySchema.shape.id, cif: z.string() });
       const record = await next.client.get(`${partyPaths[kind]}${encodeURIComponent(id)}`, {}, next.request, schema);
       return record.id === id && normalizeNif(record.cif) === nif
