@@ -55,7 +55,7 @@ function knownCreation(
 ) {
   const label = event.document.issued ? t("attachExpensePdf.confirmedExpense") : t("attachExpensePdf.expenseDraft");
   const draft = event.reconciledByRead ? t("createExpense.foundTukontaVerifiedReadingBack", { label }) : t("createExpense.createdTukonta", { label });
-  const pdf = attachment ? `${t("createExpense.pdfAttached")} ${quotedRecordText(attachment.fileName)} (${attachment.fileSize}).`
+  const pdf = attachment ? `${t("createExpense.pdfAttached")} ${quotedRecordText(attachment.fileName)} (${quotedRecordText(attachment.fileSize)}).`
     : status === "none" ? "" : t("createExpense.automaticPdfAttachmentCouldNot");
   const journal = journalIssue ? t("createExpense.journalReportedErrorCheckDraft") : "";
   return writeResult(`${draft}${pdf} ${confirmedBy(event)}${journal}`, context, {
@@ -98,10 +98,6 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
       const parsed = expenseInput.safeParse(upload?.details.input ?? fields);
       if (!parsed.success) return result(t("createExpense.enterDocumentNumberAndDate"), {}, true);
       const source = parsed.data;
-      const formRequired = profile.env === "production" &&
-        (source.paid === true || source.payments?.some(({ paid }) => paid) === true);
-      const refusal = confirmationError(baseCall.confirmation, profile, baseCall.context, formRequired);
-      if (refusal) return refusal;
       const move = source.moveToActivityStart === true;
       const dateChoice = {
         key: hash(JSON.stringify([profile.name, profile.env, String(company.id), source.providerId,
@@ -110,6 +106,10 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
         expenseFields: hash(JSON.stringify(source)),
       };
       invalidatePreviousChoice(baseCall, dateChoice);
+      const formRequired = profile.env === "production" &&
+        (source.paid === true || source.payments?.some(({ paid }) => paid) === true);
+      const refusal = confirmationError(baseCall.confirmation, profile, baseCall.context, formRequired);
+      if (refusal) return refusal;
       const { error, issue: activity, epigraph } = expenseActivityIssue(company.activities, source.date, source.epigraph);
       if (error) return result(error, { status: "rejected" }, true);
       if (activity && (activity.status === "after_activity" || !move)) {
@@ -199,7 +199,7 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
         return { state: "done", reply: knownCreation(event, next.context,
           entry.evidence?.attachment ? "rejected" : "none") };
       };
-      const target = { tool: "create_expense", document: t("createExpense.expense", { number: formatDocumentNumber(document.number) }),
+      const target = { tool: "create_expense", document: t("createExpense.expense", { number: formatDocumentNumber(quotedRecordText(document.number)) }),
         key: businessKey("create_expense", document.providerId, document.number, document.date, document.totalCents), reconcile: recover } as const;
       return pipeline.journal.locked(request, async (changes) => {
         invalidatePreviousChoice(baseCall, dateChoice);

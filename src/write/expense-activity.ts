@@ -1,3 +1,4 @@
+import { quotedRecordText } from "./document-language.js";
 import { t, formatDate } from "../i18n/index.js";
 import { z } from "zod";
 import { activityPeriodIssue } from "../tukonta/company.js";
@@ -12,7 +13,7 @@ export function expenseActivityIssue(activities: unknown, date: string, requeste
   const only = entries.length === 1 ? entries[0] : undefined;
   const activity = requested ? entries.find((entry) => entry.epigraph === requested)
     : only ?? entries.find((entry) => entry.default);
-  if (requested && !activity) return { error: t("invoiceFields.activityWasNotFoundCompany", { requested }) };
+  if (requested && !activity) return { error: t("invoiceFields.activityWasNotFoundCompany", { requested: quotedRecordText(requested) }) };
   if (!activity) return {};
   const epigraph = only ? undefined : requested;
   const issue = activityPeriodIssue(activity, date);

@@ -116,7 +116,7 @@ function prepareUpdateInvoice(
         if (!candidates.length) return reject(missingDraft());
         if (candidates.length !== 1) {
           const options = candidates.map(({ id, date, description, total }) =>
-            `• ${date}. ${description ? quotedRecordText(description) : t("prepareInvoice.noDescription")} — ${euros.format(total)} (ID ${id}).`).join("\n");
+            `• ${date}. ${description ? quotedRecordText(description) : t("prepareInvoice.noDescription")} — ${euros.format(total)} (ID ${quotedRecordText(id)}).`).join("\n");
           return result(t("prepareInvoice.severalDraftsMatchCustomerChoose", { name: quotedRecordText(customer.name), options }),
             { status: "choose_invoice", candidates });
         }
@@ -124,7 +124,7 @@ function prepareUpdateInvoice(
         lookedUpCustomerId = customer.id;
       }
       if (!id) return reject(missingDraft());
-      const target = { tool: "update_invoice_draft", key: businessKey("update_invoice_draft", id), targetId: id, document: t("prepareInvoice.invoiceDraftId", { id }), reconcile } as const;
+      const target = { tool: "update_invoice_draft", key: businessKey("update_invoice_draft", id), targetId: id, document: t("prepareInvoice.invoiceDraftId", { id: quotedRecordText(id) }), reconcile } as const;
       const previous = await pipeline.checkPending(call, target);
       if (previous) return previous;
       const current = await readInvoiceDraft(client, id, request).catch((error: unknown) => {

@@ -1,4 +1,5 @@
 import { formatDate, translate, withLanguage } from "../../src/i18n/index.js";
+import { quotedRecordText } from "../../src/write/document-language.js";
 import { createHash, randomInt, randomUUID } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -255,6 +256,7 @@ test("9. Расход с IRPF, suplidos и PDF сохранён с итогом 
   expect(created.summary).toContain("«expense-e2e.pdf»");
   expect(created).toMatchObject({ pdfStatus: "attached", fileName: "expense-e2e.pdf",
     fileSize: expect.any(String), mimeType: "application/pdf" });
+  expect(created.summary).toContain(quotedRecordText(String(created.fileSize)));
   expenseId = id(created);
   const expense = await api.detail<Document>("expenses", expenseId);
   expect(String(expense.provider.id)).toBe(providerId);
@@ -312,10 +314,14 @@ test("11. Расход до начала деятельности предлаг
   const unknownCode = "999".padEnd(Math.max(...run.company.activities.map((item) => item.epigraph.length)) + 1, "9");
   const rejected = await call("prepare_expense", { ...args, epigraph: unknownCode, moveToActivityStart: true });
   expectStatus(rejected, "rejected", true);
-  expect(rejected.text).toContain(translate("en", "invoiceFields.activityWasNotFoundCompany", { requested: unknownCode }));
+  expect(rejected.text).toContain(translate("en", "invoiceFields.activityWasNotFoundCompany", { requested: quotedRecordText(unknownCode) }));
   const question = await call("prepare_expense", args);
   expect(expectStatus(question, "before_activity").activityStartDate).toBe(activity.registration_date);
   expect(question.text).toContain(translate("en", "expenseActivity.skipThisDocumentOrCreate", { formattedStart: withLanguage("en", () => formatDate(activity.registration_date)) }));
+  const moved = await call("prepare_expense", { ...args, moveToActivityStart: true });
+  expectStatus(moved, "preview");
+  expectStatus(await call("prepare_expense", { ...args, moveToActivityStart: false }), "before_activity");
+  expect((await finish(moved)).text).toContain(translate("en", "writeConfirmation.thisPreviewCanNoLonger"));
   expect((await api.list<Document>("expenses")).some((row) => row.note?.startsWith(marker))).toBe(false);
 
   const path = join(run.dir, "config.json");
@@ -598,13 +604,17 @@ test("6b. Rectificativa на −50 € сохраняет связь с исхо
   const before = (await readRelink()).transactions;
   const first = before.find(row => row.charged)!;
   const second = before.find(row => !row.charged)!;
-  await write("prepare_invoice", { action: "update", invoiceId: relinkId, changes: {
+  const paidDate = daysFrom(today, -1);
+  const updatedSchedule = await write("prepare_invoice", { action: "update", invoiceId: relinkId, changes: {
     rectificativeInvoiceId: correctedId,
-    payments: [{ id: first.id, date: first.date, amount: 40, charged: true }, { id: second.id, date: dueDate, amount: 60 }],
+    payments: [{ id: first.id, date: paidDate, amount: 45, charged: true }, { id: second.id, date: dueDate, amount: 55 }],
   } }, "updated");
+  expect(updatedSchedule.confirmation).toBe("chat");
   const changed = await readRelink();
   expect(String(changed.rectificative_invoice?.id)).toBe(correctedId);
-  expect(changed.transactions).toEqual(expect.arrayContaining([first, { ...second, date: dueDate }]));
+  expect(changed.transactions).toEqual(expect.arrayContaining([
+    { ...first, date: paidDate, amount: 45 }, { ...second, date: dueDate, amount: 55 },
+  ]));
   await write("prepare_delete_document", { kind: "invoice", id: relinkId }, "deleted");
 
   const updateCustomer = await call("prepare_invoice_correction", {

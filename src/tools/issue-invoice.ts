@@ -70,7 +70,7 @@ export function registerIssueInvoice(
       if (!candidates.length) return reject(t("issueInvoice.noMatchingInvoiceDraftFound"));
       if (candidates.length > 1) {
         const choices = candidates.map(({ id, date, description, total }) =>
-          `• ${date} · ${euros.format(total)}${description ? ` · ${quotedRecordText(description)}` : ""} (ID ${id})`).join("\n");
+          `• ${date} · ${euros.format(total)}${description ? ` · ${quotedRecordText(description)}` : ""} (ID ${quotedRecordText(id)})`).join("\n");
         return result(t("issueInvoice.severalDraftsMatchChooseCorrect", { choices }), { status: "choose_document", candidates });
       }
       invoiceId = candidates[0].id;

@@ -466,7 +466,7 @@ test("заменяет график по ID, предупреждает об у�
     expect(invalid.structuredContent?.status).toBe("rejected");
   }
   const preview = await prepare({ changes: { payments } });
-  expect(text(preview)).toContain("Удаляется оплаченный платёж removed");
+  expect(text(preview)).toContain("Удаляется оплаченный платёж «removed»");
   expect(text(preview)).toContain("Меняется сумма оплаченного платежа");
   expect(put).not.toHaveBeenCalled();
   put.mockImplementationOnce(async options => {
