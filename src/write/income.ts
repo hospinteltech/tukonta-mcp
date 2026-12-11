@@ -213,7 +213,7 @@ function paymentRows(input: Pick<Changes, "payments" | "dueDate" | "charged">, d
       const matches = id ? existing.filter((row) => row.id === id) : existing.filter((row) =>
         !taken.has(row.id) && row.date === payment.date && cents(row.amount) === cents(payment.amount));
       if (matches.length > 1) return { error: t("income.matchingPaymentsChooseId", {
-        ids: matches.map(({ id }) => id).join(", "),
+        ids: matches.map(({ id }) => quotedRecordText(id)).join(", "),
       }) };
       const [current] = matches;
       if (current) taken.add(current.id);
@@ -319,7 +319,7 @@ export function buildIncome(
     ...pay.display.map(formatPayment),
     ...(previous && pay.rows ? previous.transactions.filter((payment) => payment.charged &&
       !pay.rows?.some((row) => row.id === payment.id)).map((payment) => t("income.removedPaidPayment", {
-      payment: formatPayment(payment), id: payment.id,
+      payment: formatPayment(payment), id: quotedRecordText(payment.id),
     })) : []),
     ...warnings, ...(!previous ? [t("income.incomePostedImmediatelyTukontaHas")] : []),
   ];

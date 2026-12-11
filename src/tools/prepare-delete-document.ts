@@ -124,7 +124,7 @@ export function registerDeleteDocument(
       if (!search.candidates.length) return reject(deleteMissing[kind]);
       if (search.candidates.length > 1) {
         const choices = search.candidates.map(({ id, date, description, total }, index) =>
-          `${index + 1}. ${date}${description ? ` · ${quotedRecordText(description)}` : ""} · ${euros.format(total)} (ID ${id})`).join("\n");
+          `${index + 1}. ${date}${description ? ` · ${quotedRecordText(description)}` : ""} · ${euros.format(total)} (ID ${quotedRecordText(id)})`).join("\n");
         return result(t("prepareDeleteDocument.severalDocumentsMatchChooseCorrect", { choices }),
           { status: "choose_document", kind, candidates: search.candidates });
       }
@@ -134,7 +134,7 @@ export function registerDeleteDocument(
     if (!documentId) return reject(deleteMissing[kind]);
 
     const target = {
-      document: `${kind === "invoice" ? t("prepareDeleteDocument.invoice") : kind === "expense" ? t("prepareDeleteDocument.expense") : t("prepareDeleteDocument.incomeLowercase")} ID ${documentId}`,
+      document: `${kind === "invoice" ? t("prepareDeleteDocument.invoice") : kind === "expense" ? t("prepareDeleteDocument.expense") : t("prepareDeleteDocument.incomeLowercase")} ID ${quotedRecordText(documentId)}`,
       tool: "delete_draft", key: businessKey("delete_draft", kind, documentId), targetId: documentId,
       reconcile: async (fresh: WriteCall, entry: PendingOperation) => reconcile({
         kind, documentId, operationId: entry.operationId, confirmation: fresh.confirmation,

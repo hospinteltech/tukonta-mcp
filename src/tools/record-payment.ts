@@ -1,3 +1,4 @@
+import { quotedRecordText } from "../write/document-language.js";
 import type { IncomeBody } from "../tukonta/client.js";
 import { t, formatDocumentNumber } from "../i18n/index.js";
 import { newCardRateLimit, type OperationPipeline, type Reconciliation, type WriteCall } from "../write/operation.js";
@@ -28,7 +29,7 @@ function recorded(event: PaymentEvent, { context }: CompanyCall, missingShares =
     ? t("recordPayment.unmarkedPaymentRemainingDue", {
       value: euros.format(amountCents / 100),
       label,
-      number: formatDocumentNumber(number),
+      number: formatDocumentNumber(quotedRecordText(number)),
       verified,
       value2: euros.format(remainingCents / 100),
     })
@@ -36,13 +37,13 @@ function recorded(event: PaymentEvent, { context }: CompanyCall, missingShares =
       ? t("recordPayment.markedPaymentRemainingDue", {
         value: euros.format(amountCents / 100),
         label,
-        number: formatDocumentNumber(number),
+        number: formatDocumentNumber(quotedRecordText(number)),
         verified,
         value2: euros.format(remainingCents / 100),
       })
       : t("recordPayment.paidFull", {
         value: event.kind === "expense" ? t("recordPayment.expenseLabel") : event.kind === "income" ? t("prepareDeleteDocument.income") : t("recordPayment.invoiceLabel"),
-        number: formatDocumentNumber(number),
+        number: formatDocumentNumber(quotedRecordText(number)),
         verified,
       });
   return writeResult(message + " " + confirmedBy(event) + missingShares, context, {
@@ -64,7 +65,7 @@ async function reconcile(target: PaymentTarget, call: WriteCall, entry: PendingO
   }
   const proof = entry.expected ?? pendingProof(entry);
   const verified = proof && verifyPaymentProof(value, target, proof);
-  if (verified) return { state: "done", reply: call.result(t("recordPayment.paymentsDocumentVerifiedReadingThem", { number: formatDocumentNumber(verified.number) }),
+  if (verified) return { state: "done", reply: call.result(t("recordPayment.paymentsDocumentVerifiedReadingThem", { number: formatDocumentNumber(quotedRecordText(verified.number)) }),
     { status: "recorded", id, number: verified.number, operationId: entry.operationId,
       reconciledByRead: true, remainingCents: verified.remaining }) };
   if (entry.before && paymentBeforeFingerprint(value, target) === entry.before) return { state: "not_found" };
@@ -107,9 +108,9 @@ export function registerRecordPayment(
         const description = "description" in item ? item.description : undefined;
         const label = number ? t("recordPayment.numberedDocument", {
           label: isIncome ? t("prepareDeleteDocument.income") : t("recordPayment.invoiceLabel"),
-          number: formatDocumentNumber(number),
+          number: formatDocumentNumber(quotedRecordText(number)),
         }) : undefined;
-        const details = [label, date, euros.format(total), description !== number ? description : undefined];
+        const details = [label, date, euros.format(total), description && description !== number ? quotedRecordText(description) : undefined];
         return `${index + 1}. ${details.filter(Boolean).join(" · ")}`;
       }).join("\n");
       return result(t("recordPayment.severalMatchChooseCorrectOne", {
@@ -181,13 +182,13 @@ export function registerRecordPayment(
     }
     if ("expense" in snapshot && snapshot.dua) {
       const numbers = snapshot.dua.flatMap(({ customs_vat, dua_number }) => customs_vat && dua_number ? [dua_number] : []);
-      plan.card += t("recordPayment.duaDetailsWillBeKept", { value: numbers.length ? ` ${numbers.map(formatDocumentNumber).join(", ")}` : "" });
+      plan.card += t("recordPayment.duaDetailsWillBeKept", { value: numbers.length ? ` ${numbers.map((number) => formatDocumentNumber(quotedRecordText(number))).join(", ")}` : "" });
     }
     const incomeBody = "income" in snapshot ? { ...fullIncomeBody(snapshot.income), transactions: plan.transactions } : undefined;
     client.checkWriteData({ plan, expenseBody, incomeBody });
     const { amountCents, remainingCents, originalIds, expectedFingerprint } = plan;
     return pipeline.preview(call, {
-      ...operation, document: t("recordPayment.paymentScheduleDocument", { number: formatDocumentNumber(snapshot.number) }), payload: { plan, expenseBody, incomeBody },
+      ...operation, document: t("recordPayment.paymentScheduleDocument", { number: formatDocumentNumber(quotedRecordText(snapshot.number)) }), payload: { plan, expenseBody, incomeBody },
       card: plan.card, action: plan.action, title: input.unmark ? t("recordPayment.unmarkThisPayment") : t("recordPayment.confirmPayment"),
       formPrompt: t("income.confirmActionDialog"), cancelled: t("recordPayment.paymentUpdateCanceled"),
       resultFields: { id, number: snapshot.number, amountCents, remainingCents,

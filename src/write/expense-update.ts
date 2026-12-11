@@ -172,7 +172,9 @@ export function expenseWithImputations(draft: Draft, imputations: z.output<typeo
 function missingImputations(lines: WritableLine[]) {
   const missing = lines.filter(({ imputation }) => imputation === undefined);
   if (!missing.length) return;
-  const rows = missing.map((line) => t("expenseUpdate.enterAccountingAllocationId", { concept: quotedRecordText(line.concept), id: line.id }));
+  const rows = missing.map(({ concept, id }) => t("expenseUpdate.enterAccountingAllocationId", {
+    concept: quotedRecordText(concept), id: id && quotedRecordText(id),
+  }));
   return t("expenseUpdate.example100Or50Tukonta", { value: rows.join("\n") });
 }
 
@@ -269,7 +271,7 @@ function applyLines(draft: Draft, changes: NonNullable<Changes["lines"]>) {
       (selector.amount === undefined || line.amount === selector.amount) &&
       (selector.concept === undefined || line.concept.trim().normalize() === selector.concept.normalize()));
     if (matches.length !== 1) {
-      const choices = matches.map((line) => `• ${lineDescription(line)} (ID ${line.id})`).join("\n");
+      const choices = matches.map((line) => `• ${lineDescription(line)} (ID ${quotedRecordText(line.id)})`).join("\n");
       return { error: choices ? t("expenseUpdate.severalLinesMatchChooseOne", { choices }) : t("expenseUpdate.noMatchingLineSpecifyIts") };
     }
     const before = matches[0];

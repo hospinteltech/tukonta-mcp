@@ -29,7 +29,7 @@ In production, a confirmation window is required for these actions.
 - Issue an invoice, undo issuance, edit an issued invoice or email an invoice.
 - Delete a customer, supplier or document.
 - Edit a confirmed expense, including its note or payment schedule, return it to draft, or attach or replace its PDF.
-- Mark or unmark any payment on an invoice, expense or income record. This includes editing a draft invoice schedule to change a paid flag or add or remove a paid row. It also includes income updates that change a paid flag or replace a schedule with paid rows.
+- Mark or unmark any payment on an invoice, expense or income record. This includes editing a draft invoice schedule to change a paid row (its paid flag, amount or date), add one or remove one. It also includes income updates that change a paid flag or replace a schedule with paid rows.
 - Create an invoice, expense or income record with any payment already marked as paid.
 
 Creating a new expense with a PDF follows the rules for creating an expense. When `requireElicitation` is enabled, every write requires a window. A client without a confirmation window directs the user to an app that supports it, such as Codex.

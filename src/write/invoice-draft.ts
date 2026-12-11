@@ -277,6 +277,6 @@ export function invoiceCard(
     ...(activity ? [t("invoiceDraft.activity", { activity })] : []),
     ...invoiceWarnings(body.invoice_lines, customer.hasSurcharge, body.footer),
     t("invoiceDraft.thisSavesDraftWithoutIssuing"),
-    ...(duplicates.length ? [t("invoiceDraft.matchingDraftOrInvoiceAlready", { value: duplicates.join(", ") })] : []),
+    ...(duplicates.length ? [t("invoiceDraft.matchingDraftOrInvoiceAlready", { value: duplicates.map(quotedRecordText).join(", ") })] : []),
   ].join("\n");
 }

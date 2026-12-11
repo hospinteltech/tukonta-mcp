@@ -1,3 +1,4 @@
+import { quotedRecordText } from "../write/document-language.js";
 import { t, formatDocumentNumber } from "../i18n/index.js";
 import { actionInput, withoutAction } from "./action-input.js";
 import { createExpenseInput, createExpensePreparation } from "./create-expense.js";
@@ -106,14 +107,14 @@ export function registerExpenseTool(server: StaticToolServer, pipeline: Operatio
       client.checkWriteData(input);
       const selection = await selectExpense(input, client, request);
       if (selection.candidates) {
-        const options = selection.candidates.map(({ id, date, total }) => `• ${date} — ${euros.format(total)} (ID ${id}).`).join("\n");
+        const options = selection.candidates.map(({ id, date, total }) => `• ${date} — ${euros.format(total)} (ID ${quotedRecordText(id)}).`).join("\n");
         return result(t("prepareExpense.severalExpensesMatchChooseCorrect", { options }),
           { status: "choose_expense", candidates: selection.candidates });
       }
       const { id } = selection;
       if (!id) return reject(selection.error ?? missingExpense());
       const target: OperationTarget = { tool: perform, key: businessKey("update_expense", id), targetId: id, reconcile: (call, entry) => reconcile(call, entry),
-        document: t("prepareExpense.expense", { value: "lookup" in input && input.lookup?.expenseNumber ? formatDocumentNumber(input.lookup.expenseNumber) : `ID ${id}` }) };
+        document: t("prepareExpense.expense", { value: "lookup" in input && input.lookup?.expenseNumber ? formatDocumentNumber(quotedRecordText(input.lookup.expenseNumber)) : `ID ${quotedRecordText(id)}` }) };
       const pending = await pipeline.checkPending(call, target);
       if (pending) return pending;
       const current = await readCurrent(client, id, request);

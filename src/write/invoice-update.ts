@@ -176,7 +176,7 @@ export function applyLines(draft: Pick<Draft, "invoice_lines">, changes: NonNull
       (selector.unitPrice === undefined || line.unit_price === selector.unitPrice) &&
       (selector.concept === undefined || line.concept.trim().normalize() === selector.concept.normalize()));
     if (matches.length !== 1) {
-      const choices = matches.map((line) => `• ${lineDescription(line)} (ID ${line.id})`).join("\n");
+      const choices = matches.map((line) => `• ${lineDescription(line)} (ID ${quotedRecordText(line.id)})`).join("\n");
       return { error: choices ? t("expenseUpdate.severalLinesMatchChooseOne", { choices }) : t("invoiceUpdate.noMatchingLineSpecifyIts") };
     }
     const before = matches[0];

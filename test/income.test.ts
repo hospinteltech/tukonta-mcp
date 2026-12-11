@@ -408,5 +408,5 @@ test("shows the ID of an explicitly removed paid income row", async () => {
     action: "update", ...target, changes: { payments: [{ date: "2026-12-12", amount: old.amount }] },
   });
   expect(result.structuredContent?.status).toBe("preview");
-  expect(render(result)).toMatch(new RegExp(`Оплаченный платёж.*будет удалён \\(ID ${old.id}\\)`));
+  expect(render(result)).toMatch(new RegExp(`Оплаченный платёж.*будет удалён \\(ID «${old.id}»\\)`));
 });

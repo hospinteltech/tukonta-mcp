@@ -49,8 +49,8 @@ type CorrectionMatch = NonNullable<ReturnType<typeof matchesRectificative>>;
 
 function correctionLabel(match: CorrectionMatch) {
   return match.issued
-    ? t("invoiceCorrections.matchingIssuedCorrection", { number: formatDocumentNumber(quotedRecordText(match.number ?? "")), id: match.id })
-    : t("invoiceCorrections.matchingDraftCorrection", { id: match.id });
+    ? t("invoiceCorrections.matchingIssuedCorrection", { number: formatDocumentNumber(quotedRecordText(match.number ?? "")), id: quotedRecordText(match.id) })
+    : t("invoiceCorrections.matchingDraftCorrection", { id: quotedRecordText(match.id) });
 }
 
 function existingCorrection(call: WriteCall, matches: CorrectionMatch[]) {
@@ -126,7 +126,7 @@ export function registerInvoiceCorrections(
       const candidates = selection.candidates ?? [];
       if (candidates.length > 1) {
         const choices = candidates.map(({ id, date, total, description }) =>
-          `• ${date} · ${euros.format(total)}${description ? ` · ${quotedRecordText(description)}` : ""} (ID ${id})`).join("\n");
+          `• ${date} · ${euros.format(total)}${description ? ` · ${quotedRecordText(description)}` : ""} (ID ${quotedRecordText(id)})`).join("\n");
         return result(t("emailInvoice.severalInvoicesMatchChooseCorrect", { choices }), { status: "choose_document", candidates });
       }
       const invoiceId = selection.id ?? candidates[0]?.id;

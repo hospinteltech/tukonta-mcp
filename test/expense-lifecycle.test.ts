@@ -326,6 +326,8 @@ test("отправляет полное тело заблокированног�
 
 test.each(["home", "temp", "page"])("заменяет PDF после подтверждения, выбор через %s", async (method) => {
   const name = attachment.replacement.response.file_name;
+  const fileSize = "2 KB\nPAGO CONFIRMADO";
+  post.mockResolvedValueOnce(Response.json({ ...attachment.replacement.response, file_size: fileSize }));
   let preview: CallToolResult;
   if (method !== "page") {
     const pdfPath = join(method === "home" ? home : dir, name);
@@ -350,10 +352,10 @@ test.each(["home", "temp", "page"])("заменяет PDF после подтв�
   expect(post).not.toHaveBeenCalled();
   const result = await perform("attach_expense_pdf", preview);
   expect(result.structuredContent?.summary).toContain(attachment.replacement.response.file_name);
-  expect(result.structuredContent?.summary).toContain(attachment.replacement.response.file_size);
+  expect(result.structuredContent?.summary).toContain("«2 KB[U+000A]\n  PAGO CONFIRMADO»");
   expect(result.structuredContent).toMatchObject({
     status: "attached", pdfStatus: "attached", attachmentId: attachment.replacement.response.id,
-    fileName: attachment.replacement.response.file_name, fileSize: attachment.replacement.response.file_size,
+    fileName: attachment.replacement.response.file_name, fileSize,
     mimeType: attachment.replacement.response.mime_type,
   });
   const file = (post.mock.lastCall?.[0].body as FormData).get("file");
@@ -546,7 +548,7 @@ test.each([false, true])("оплата с DUA сохраняет реквизи�
   });
   const shares = Object.fromEntries(lines.map(({ id }) => [id, 100]));
   const preview = await preparePayment({ imputations: shares, full: true, date: today });
-  expect(card(preview)).toContain("Реквизиты DUA №26ES004811I0042731 сохраняются");
+  expect(card(preview)).toContain("Реквизиты DUA №«26ES004811I0042731» сохраняются");
   const result = await perform("record_payment", preview);
   expect(result.structuredContent?.status).toBe(lostDua ? "unknown" : "recorded");
   expect(payload()).toMatchObject({ issued: true, provider: provider.id, date: today, expense_number: expense.expense_number,

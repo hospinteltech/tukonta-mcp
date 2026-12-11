@@ -4,7 +4,7 @@ import { type OperationPipeline, type Reconciliation, type WriteCall } from "../
 import { businessKey, createdCandidate, creationSnapshot, type PendingOperation } from "../write/pending.js";
 import { z } from "zod";
 import { resolveArticle } from "../tukonta/articles.js";
-import { invoiceLanguageIssue } from "../write/document-language.js";
+import { quotedRecordText, invoiceLanguageIssue } from "../write/document-language.js";
 import {
   createInvoiceResponse, findInvoiceCandidates, findInvoiceDuplicates, invoiceBody, invoiceCard, invoiceInput,
   invoiceDraftContentFingerprint, invoiceLinesFingerprint, invoiceTotals, matchInvoiceLines, readInvoiceDraftContent,
@@ -147,7 +147,7 @@ export function prepareCreateInvoice(
             if (!found) return reject(noCompleteList());
             const { duplicates, draftDuplicates } = found;
             if (JSON.stringify(duplicates) !== JSON.stringify(matches) || (duplicates.length && !input.allowDuplicate)) {
-              return reject(t("createInvoiceDraft.matchesChangedRequestNewPreview", { value: duplicates.length ? t("createInvoiceDraft.matchingIds", { value: duplicates.join(", ") }) : "" }),
+              return reject(t("createInvoiceDraft.matchesChangedRequestNewPreview", { value: duplicates.length ? t("createInvoiceDraft.matchingIds", { value: duplicates.map(quotedRecordText).join(", ") }) : "" }),
                 { matches: duplicates });
             }
             client.checkWriteData(body);

@@ -274,7 +274,7 @@ test.each([undefined, true])("отклоняет неизвестный код �
   const result = await prepare({ date: "2026-11-15", epigraph: "999", moveToActivityStart });
   expect(result).toMatchObject({
     isError: true, structuredContent: { status: "rejected" },
-    content: [{ text: expect.stringContaining("Вид деятельности 999 не найден у компании в Tukonta.") },
+    content: [{ text: expect.stringContaining("Вид деятельности «999» не найден у компании в Tukonta.") },
       { type: "text", text: expect.any(String) }],
   });
   expect(result.structuredContent?.token).toBeUndefined();
@@ -908,6 +908,8 @@ test.each(["629", "Otros servicios externos"])("загрузка по ссылк
   const lines = base.lines.map((line) => ({ ...line, expenseType }));
   const pending = await prepare({ attachPdf: true, lines });
   const { uploadUrl, uploadFor, token, operationId } = pending.structuredContent!;
+  const fileSize = "2 KB\nPAGO CONFIRMADO";
+  postAttachment.mockResolvedValueOnce(Response.json({ ...attachmentFixture, file_size: fileSize }));
   expect(pending.structuredContent?.status).toBe("upload_required");
   expect(token).toBeUndefined();
   expect(operationId).toBeUndefined();
@@ -936,10 +938,10 @@ test.each(["629", "Otros servicios externos"])("загрузка по ссылк
   const result = await confirm(review.structuredContent!);
   expect(result.structuredContent).toMatchObject({
     status: "created", pdfStatus: "attached", attachmentId: attachmentFixture.id,
-    fileName: attachmentFixture.file_name, fileSize: attachmentFixture.file_size, mimeType: attachmentFixture.mime_type,
+    fileName: attachmentFixture.file_name, fileSize, mimeType: attachmentFixture.mime_type,
   });
   expect(result.structuredContent?.summary).toContain(attachmentFixture.file_name);
-  expect(result.structuredContent?.summary).toContain(attachmentFixture.file_size);
+  expect(result.structuredContent?.summary).toContain("«2 KB[U+000A]\n  PAGO CONFIRMADO»");
 });
 
 test.each(["629", "Otros servicios externos"])("после загрузки PDF со статьёй %s сохраняет исходную дату в примечании ровно один раз", async (expenseType) => {

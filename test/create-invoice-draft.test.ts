@@ -252,7 +252,7 @@ test("находит черновик и выпущенный счёт, игно
   invoices = [differentLines("different"), listed, { ...listed, id: "issued-invoice", issued: true }];
   const result = await prepare({ lines: [...input.lines].reverse() });
   expect(result.structuredContent).toMatchObject({ status: "duplicate", matches: [listed.id, "issued-invoice"] });
-  expect(card(result)).toContain(`Найденные ID — ${listed.id}, issued-invoice`);
+  expect(card(result)).toContain(`Найденные ID — «${listed.id}», «issued-invoice»`);
   expect(result.structuredContent?.token).toBeUndefined();
   const override = await prepare({ allowDuplicate: true });
   expect(card(override)).toContain("Вы разрешаете создать ещё один такой счёт.");
@@ -446,7 +446,7 @@ test("при нескольких видах показывает основно
   ];
   await connect();
   expect(card(await prepare())).toContain("Вид деятельности — «Consultoría» («101»)");
-  expect(card(await prepare({ epigraph: "999" }))).toContain("Вид деятельности 999 не найден");
+  expect(card(await prepare({ epigraph: "999" }))).toContain("Вид деятельности «999» не найден");
   expect(card(await prepare({ epigraph: "202" }))).toContain("вне периода регистрации деятельности «202»");
   expect(card(await prepare({ epigraph: "202", date: "2026-02-28" }))).toContain("вне периода регистрации");
   expect(postInvoice).not.toHaveBeenCalled();
