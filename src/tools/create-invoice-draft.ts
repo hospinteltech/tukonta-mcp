@@ -4,7 +4,8 @@ import { type OperationPipeline, type Reconciliation, type WriteCall } from "../
 import { businessKey, createdCandidate, creationSnapshot, type PendingOperation } from "../write/pending.js";
 import { z } from "zod";
 import { resolveArticle } from "../tukonta/articles.js";
-import { invoiceLanguageIssue } from "../write/document-language.js";
+import { companyActivities } from "../tukonta/company.js";
+import { quotedRecordText, invoiceLanguageIssue } from "../write/document-language.js";
 import {
   createInvoiceResponse, findInvoiceCandidates, findInvoiceDuplicates, invoiceBody, invoiceCard, invoiceInput,
   invoiceDraftContentFingerprint, invoiceLinesFingerprint, invoiceTotals, matchInvoiceLines, readInvoiceDraftContent,
@@ -102,7 +103,11 @@ export function prepareCreateInvoice(
         const actual = await readInvoiceDraftContent(next.client, found.item, observed, next.request);
         if (actual?.content !== entry.evidence.content) return { state: "unknown" };
         if (entry.evidence.epigraph) {
-          if (businessKey("epigraph", actual.epigraph) !== entry.evidence.epigraph) return { state: "unknown" };
+          const omittedForSingleActivity = actual.epigraph == null &&
+            companyActivities.safeParse(next.company.activities).data?.length === 1;
+          if (!omittedForSingleActivity && businessKey("epigraph", actual.epigraph) !== entry.evidence.epigraph) {
+            return { state: "unknown" };
+          }
         } else if (actual.epigraph && actual.epigraph !==
           invoiceActivity(next.company.activities, body.date, undefined, undefined, false).effectiveEpigraph) {
           return { state: "unknown" };
@@ -149,7 +154,7 @@ export function prepareCreateInvoice(
             if (!found) return reject(noCompleteList());
             const { duplicates, draftDuplicates } = found;
             if (JSON.stringify(duplicates) !== JSON.stringify(matches) || (duplicates.length && !input.allowDuplicate)) {
-              return reject(t("createInvoiceDraft.matchesChangedRequestNewPreview", { value: duplicates.length ? t("createInvoiceDraft.matchingIds", { value: duplicates.join(", ") }) : "" }),
+              return reject(t("createInvoiceDraft.matchesChangedRequestNewPreview", { value: duplicates.length ? t("createInvoiceDraft.matchingIds", { value: duplicates.map(quotedRecordText).join(", ") }) : "" }),
                 { matches: duplicates });
             }
             client.checkWriteData(body);

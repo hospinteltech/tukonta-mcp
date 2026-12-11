@@ -1,10 +1,9 @@
 import { t } from "../i18n/index.js";
-import { unlinkSync } from "node:fs";
 import { companyName, matchingProfiles } from "../config/company-management.js";
 import {
   ConfigError, defaultDocumentLanguage, keyEnvironment, parseProfileConfig, profileWithKey, type CompanyProfile, type Config,
 } from "../config/index.js";
-import { newKeyRef, type KeyStore, writePrivateFile } from "../config/key-store.js";
+import { newKeyRef, type KeyStore } from "../config/key-store.js";
 import { lockProfileFile, writeProfileFile } from "../config/profile-file.js";
 import { createDeadline } from "../tukonta/client.js";
 import { CompanyError, getCompany, verifyCompany } from "../tukonta/company.js";
@@ -36,7 +35,8 @@ function uniqueName(companies: Config["companies"], base: string) {
 async function prepareMigration(path: string, { config, variables }: LegacyKeys, store: KeyStore, source: Config | undefined,
   lookup: typeof getCompany, verify: typeof verifyCompany) {
   const next = { ...config, companies: { ...config.companies } };
-  const writes = new Map<string, { key: string; ref: string; newEntry: boolean }>();
+  const writes = new Map<string, { key: string; ref: string }>();
+  const retired = new Set<string>();
   const touched = new Set<string>();
   const companyKeys = new Map<string, { variable: string; key: string }>();
   const context = createDeadline();
@@ -50,22 +50,22 @@ async function prepareMigration(path: string, { config, variables }: LegacyKeys,
     companyKeys.set(company, earlier ?? { variable, key });
   }
 
-  async function hasMatchingStoredKey(name: string, profile: CompanyProfile, variable: string, key: string) {
-    if (!profile.keyRef) return false;
+  async function matchingStoredRef(name: string, profile: CompanyProfile, variable: string, key: string) {
+    if (!profile.keyRef) return;
     let stored: string | undefined;
     try {
       stored = await store.get(profile.keyRef);
     } catch (error) {
       throw new SetupError("read-key", t("migrate.couldNotReadSavedCompany"), [path], error);
     }
-    if (!stored) return false;
-    if (stored === key) return true;
+    if (!stored) return;
+    if (stored === key) return profile.keyRef;
     try {
       await verify(profileWithKey({ ...profile, name }, stored), context, { fresh: true });
     } catch (error) {
       if ((error instanceof ConfigError && error.code === "key_environment_mismatch") ||
         (error instanceof CompanyError && (error.status === 403 || ["unauthorized", "company_mismatch", "forbidden"].includes(error.code)))) {
-        return false;
+        return;
       }
       throw error;
     }
@@ -73,29 +73,30 @@ async function prepareMigration(path: string, { config, variables }: LegacyKeys,
     throw conflictingKeys(path, variable, t("errors.savedConnectionKey", { name: connection }));
   }
 
-  function save(name: string, profile: CompanyProfile, key: string) {
-    const ref = profile.keyRef ?? newKeyRef();
-    if (Object.entries(next.companies).some(([other, p]) => other !== name && ref === p.keyRef)) {
-      throw new SetupError("compare-key-refs", t("migrate.severalProfilesReferSameEntry"), [path]);
+  function save(name: string, profile: CompanyProfile, key: string, existingRef?: string) {
+    const ref = existingRef ?? newKeyRef();
+    if (!existingRef) {
+      writes.set(name, { ref, key });
+      if (profile.keyRef) retired.add(profile.keyRef);
     }
     const updated = { ...profile, keyRef: ref };
     delete updated.keyEnv;
     next.companies[name] = updated;
-    writes.set(name, { ref, key, newEntry: !Object.hasOwn(config.companies, name) || config.companies[name].keyRef === undefined });
   }
 
   for (const { variable, key, bound } of variables) {
     if (bound.length) {
       for (const [name, profile] of bound) {
+        let existingRef: string | undefined;
         try {
           const { company } = await verify(profileWithKey({ ...profile, name }, key), context, { fresh: true });
           checkCompanyKey(profile.env, company.id, variable, key);
-          await hasMatchingStoredKey(name, profile, variable, key);
+          existingRef = await matchingStoredRef(name, profile, variable, key);
         } catch (error) {
           if (error instanceof SetupError) throw error;
           throw companyKeyError(name, error, path);
         }
-        save(name, next.companies[name], key);
+        save(name, next.companies[name], key, existingRef);
         touched.add(name);
       }
       continue;
@@ -111,7 +112,7 @@ async function prepareMigration(path: string, { config, variables }: LegacyKeys,
       let name = matches[0]?.[0];
       let working = false;
       for (const [candidate, profile] of matches) {
-        if (writes.has(candidate) || await hasMatchingStoredKey(candidate, profile, variable, key)) {
+        if (writes.has(candidate) || await matchingStoredRef(candidate, profile, variable, key)) {
           name = candidate;
           working = true;
           break;
@@ -138,7 +139,7 @@ async function prepareMigration(path: string, { config, variables }: LegacyKeys,
     }
   }
   next.default ??= sourceDefault ?? firstProduction ?? [...touched][0];
-  return { next, writes, touched };
+  return { next, writes, retired, touched };
 }
 
 export function scrubCodexKeys(before: string, codex: string, legacy: LegacyKeys) {
@@ -168,16 +169,16 @@ export async function migrateCodexKeys(
   return lockProfileFile(path, async (assertOwner) => {
     unchanged();
     const scrubbed = scrubCodexKeys(before, codex, legacy);
-    const { next, touched, writes } = await prepareMigration(path, legacy, store, source, lookup, verify);
-    const previousKeys = new Map<string, string | undefined>();
-    let saved: string | undefined;
+    const { next, touched, writes, retired } = await prepareMigration(path, legacy, store, source, lookup, verify);
+    const installed: string[] = [];
+    const profilesChanged = JSON.stringify(next) !== JSON.stringify(legacy.config);
     try {
       unchanged();
-      for (const { ref, key, newEntry } of writes.values()) {
+      for (const { ref, key } of writes.values()) {
         try {
-          previousKeys.set(ref, newEntry ? undefined : await store.get(ref));
           assertOwner();
-          await store.set(ref, key, { newEntry });
+          installed.push(ref);
+          await store.set(ref, key);
         } catch (error) {
           throw storageError(error, path);
         }
@@ -188,37 +189,41 @@ export async function migrateCodexKeys(
         }
       }
       unchanged();
-      if (writes.size || next.default !== legacy.config.default) {
-        writeProfileFile(path, next, assertOwner);
-        saved = JSON.stringify(next, null, 2) + "\n";
-      }
-      register({ before, scrubbed });
+      if (profilesChanged) writeProfileFile(path, next, assertOwner);
     } catch (error) {
       const failure = setupError(error, "migrate-keys", t("migrate.couldNotSaveCompanyProfiles"), path);
-      if (saved !== undefined) {
+      for (const ref of installed) {
         try {
           assertOwner();
-          if (readText(path) !== saved) throw settingsChanged(path);
-          if (profilesBefore === undefined) unlinkSync(path);
-          else writePrivateFile(path, profilesBefore);
+          await store.delete(ref);
         } catch (restoreError) {
-          failure.rollback.push(new SetupError("restore-profiles",
-            t("migrate.couldNotRestoreCompanyProfiles"), [path], restoreError));
-          throw failure;
-        }
-      }
-      for (const [ref, key] of previousKeys) {
-        try {
-          assertOwner();
-          if (key === undefined) await store.delete(ref);
-          else if (await store.get(ref) !== key) await store.set(ref, key);
-        } catch (restoreError) {
-          failure.rollback.push(new SetupError("restore-key", t("migrate.couldNotRestorePreviousKey"),
+          failure.rollback.push(new SetupError("remove-unpublished-key", t("migrate.couldNotRemoveUnpublishedKey"),
             [path], restoreError));
         }
       }
       throw failure;
     }
-    return [...touched].map((name) => ({ name, env: next.companies[name].env, allowWrite: next.companies[name].allowWrite }));
+    let registrationError: SetupError | undefined;
+    try {
+      assertOwner();
+      register({ before, scrubbed });
+    } catch (error) {
+      registrationError = setupError(error, "register-client", t("clients.couldNotUpdateCodexSettings"), codex);
+    }
+
+    let keyCleanupFailed = false;
+    const used = new Set(Object.values(next.companies).map(({ keyRef }) => keyRef));
+    for (const ref of retired) {
+      if (used.has(ref)) continue;
+      try {
+        assertOwner();
+        await store.delete(ref);
+      } catch {
+        keyCleanupFailed = true;
+      }
+    }
+
+    const profiles = [...touched].map((name) => ({ name, env: next.companies[name].env, allowWrite: next.companies[name].allowWrite }));
+    return { profiles, profilesChanged, keyCleanupFailed, registrationError };
   });
 }

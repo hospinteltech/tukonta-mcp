@@ -20,7 +20,7 @@ type Candidate = NonNullable<Awaited<ReturnType<typeof searchIncomes>>>[number];
 
 function candidatesText(candidates: Candidate[]) {
   return candidates.map(({ id, number, date, total }) =>
-    t("income.datedId", { number: formatDocumentNumber(quotedRecordText(number)), date: formatDate(date), value: euros.format(total), id })).join("\n");
+    t("income.datedId", { number: formatDocumentNumber(quotedRecordText(number)), date: formatDate(date), value: euros.format(total), id: quotedRecordText(id) })).join("\n");
 }
 
 type CheckPending = (target: OperationTarget) => Promise<ReturnType<WriteCall["result"]> | undefined>;

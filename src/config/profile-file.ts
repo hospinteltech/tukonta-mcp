@@ -16,8 +16,9 @@ export function writeProfileFile(path: string, data: unknown, assertOwner: () =>
     }
     assertOwner();
     renameSync(temp, path);
-  } finally {
+  } catch (error) {
     rmSync(temp, { force: true });
+    throw error;
   }
 }
 

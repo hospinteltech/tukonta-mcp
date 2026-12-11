@@ -357,7 +357,7 @@ export function expenseCard(
   return [
     t("expense.dated", {
       value: input.confirm ? t("attachExpensePdf.confirmedExpense") : t("attachExpensePdf.expenseDraft"),
-      expenseNumber: formatDocumentNumber(input.expenseNumber),
+      expenseNumber: formatDocumentNumber(quotedRecordText(input.expenseNumber)),
       date: formatDate(input.date),
     }),
     ...(dateText ? [dateText] : []),
@@ -371,7 +371,7 @@ export function expenseCard(
     ...(paymentText ? [t("expense.payment", { paymentText })] : []),
     ...(input.note ? [t("expenseUpdate.currentNote", { note: quotedRecordText(input.note) })] : input.confirm
       ? input.lines.filter((line) => line.vatRate === 0).map((line) => t("expenseUpdate.unexplained0VatCheckBasis", { concept: quotedRecordText(line.concept) })) : []),
-    ...(input.epigraph ? [t("expense.accountingSection", { epigraph: input.epigraph })] : []),
+    ...(input.epigraph ? [t("expense.accountingSection", { epigraph: quotedRecordText(input.epigraph) })] : []),
     ...(!matches ? [] : [matches.length ? t("expense.matchesFoundTukonta", { value: matches.length }) : t("expense.noMatchesTukonta")]),
     pdf ? t("expense.pdfBytes", {
       name: quotedRecordText(pdf.name),

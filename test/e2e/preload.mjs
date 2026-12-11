@@ -8,7 +8,7 @@ const fault = JSON.parse(process.env.E2E_FAULT ?? "null");
 const log = process.env.E2E_REQUEST_LOG;
 const fetch = globalThis.fetch;
 let triggered = false;
-let priorInvoice;
+const priorReads = new Map();
 
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : input);
@@ -22,8 +22,9 @@ globalThis.fetch = async (input, init) => {
   // Until restart the server sees the exact GET it had before the lost reply.
   // Independent assertions and the restarted server read Tukonta normally.
   if (targetRead && triggered) {
-    if (!priorInvoice) throw new Error("E2E: отсутствует состояние счёта до записи.");
-    return priorInvoice.clone();
+    const prior = priorReads.get(url.href);
+    if (!prior) throw new Error("E2E: отсутствует ответ GET до записи.");
+    return prior.clone();
   }
   const inject = fault && !triggered && method === fault.method &&
     (fault.mode === "after" ? versionlessPath === fault.path : versionlessPath.startsWith(fault.path));
@@ -52,8 +53,8 @@ globalThis.fetch = async (input, init) => {
     if (attachment?.id != null) appendFileSync(log, `attachment=${decodeURIComponent(expense[1])}:${attachment.id}\n`);
   }
   if (targetRead && response.ok) {
-    void priorInvoice?.body?.cancel().catch(() => undefined);
-    priorInvoice = response.clone();
+    void priorReads.get(url.href)?.body?.cancel().catch(() => undefined);
+    priorReads.set(url.href, response.clone());
   }
   if (inject && response.ok) {
     triggered = true;

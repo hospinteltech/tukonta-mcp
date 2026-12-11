@@ -172,7 +172,8 @@ async function runSetup(mode: "setup" | "check" | "uninstall", options: Options,
     const connected: string[] = [];
     const failures: SetupError[] = [];
     let activeProfile = profile.path;
-    let migrated: Awaited<ReturnType<typeof migrateCodexKeys>> = [];
+    let migrated: Awaited<ReturnType<typeof migrateCodexKeys>>["profiles"] = [];
+    let migrationPublished = false;
     let createdProfiles: string | undefined;
     let undoInstall: (() => void) | undefined;
     let previousConnection = false;
@@ -234,8 +235,12 @@ async function runSetup(mode: "setup" | "check" | "uninstall", options: Options,
             }
             if (legacy && codexBefore !== undefined) {
               if (migrate) {
-                migrated = await migrateCodexKeys(activeProfile, client.path, codexBefore, profilesBefore, migrate,
+                const result = await migrateCodexKeys(activeProfile, client.path, codexBefore, profilesBefore, migrate,
                   storeFor(activeProfile), register, sourceProfiles, settings.lookup, verify);
+                migrated = result.profiles;
+                migrationPublished = result.profilesChanged;
+                if (result.keyCleanupFailed) output(t("keyStore.couldNotRemoveOldEntry"));
+                if (result.registrationError) throw result.registrationError;
               } else {
                 const scrubbed = scrubCodexKeys(codexBefore, client.path, legacy);
                 register({ before: codexBefore, scrubbed, keepKeys: true });
@@ -265,7 +270,7 @@ async function runSetup(mode: "setup" | "check" | "uninstall", options: Options,
     const ok = failures.length === 0;
     if (!ok) {
       const [failure] = failures;
-      if (connected.length === 0) {
+      if (connected.length === 0 && !migrationPublished) {
         if (createdProfiles !== undefined) {
           try {
             await lockProfileFile(activeProfile, async (assertOwner) => {
@@ -284,13 +289,14 @@ async function runSetup(mode: "setup" | "check" | "uninstall", options: Options,
         }
       }
       failures.forEach(report);
+      if (migrationPublished && connected.length === 0) output(t("migrate.profilesSavedCodexUpdateFailed"));
       if (failures.some(({ rollback }) => rollback.length > 0)) {
         output(t("index.rollbackIncompleteCheckYourConnection", { value: npxCommand() }));
-      } else if (connected.length === 0) {
+      } else if (connected.length === 0 && !migrationPublished) {
         output(previousConnection && !failures.some(({ step }) => step === "compare-settings" || step === "parse-codex")
           ? t("index.noChangesWereMadePrevious")
           : t("index.setupMadeNoChanges"));
-      } else {
+      } else if (connected.length > 0) {
         output(t("index.tukontaApplicationInstalledSuccessfulConnections"));
       }
     }

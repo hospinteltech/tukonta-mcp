@@ -93,15 +93,18 @@ export function editInvoiceSchedule(changes: PaymentInput, total: number, before
   if (JSON.stringify(invoiceScheduleKey(before, originalIds)) === JSON.stringify(invoiceScheduleKey(expected, originalIds))) return {};
   const transactions = expected.map(({ id, date, amount, charged }) => ({ ...(id && { id }), date, amount, charged }));
   const retained = new Map(expected.map(row => [row.id, row]));
-  const changesPaidStatus = before.some((row) => row.charged && !retained.get(row.id)?.charged) ||
-    expected.some((row) => row.charged && !(row.id && existing.get(row.id)?.charged));
+  const changesPaidStatus = before.some((row) => {
+    const next = retained.get(row.id);
+    return (row.charged || next?.charged) &&
+      (!next || row.charged !== next.charged || cents(row.amount) !== cents(next.amount) || row.date !== next.date);
+  }) || expected.some((row) => row.charged && (row.id === undefined || !existing.has(row.id)));
   const warnings = before.flatMap(old => {
     if (!old.charged) return [];
     const next = retained.get(old.id);
     const payment = paymentScheduleText([old]);
-    if (!next) return [t("invoiceUpdate.removePaidPayment", { payment, id: old.id })];
+    if (!next) return [t("invoiceUpdate.removePaidPayment", { payment, id: quotedRecordText(old.id) })];
     if (cents(next.amount) !== cents(old.amount)) {
-      return [t("invoiceUpdate.changePaidAmount", { payment, id: old.id, amount: euros.format(next.amount) })];
+      return [t("invoiceUpdate.changePaidAmount", { payment, id: quotedRecordText(old.id), amount: euros.format(next.amount) })];
     }
     return [];
   });
@@ -118,7 +121,7 @@ export function invoiceActivity(value: unknown, date: string, requested?: string
   const only = activities.length === 1 ? activities[0] : undefined;
   const epigraph = requested ?? current;
   const activity = only ?? (epigraph ? activities.find((item) => item.epigraph === epigraph) : activities.find((item) => item.default));
-  if (requested && !activity) return { error: t("invoiceFields.activityWasNotFoundCompany", { requested }) };
+  if (requested && !activity) return { error: t("invoiceFields.activityWasNotFoundCompany", { requested: quotedRecordText(requested) }) };
   if (!activity) return {};
   if (validateDate && activityPeriodIssue(activity, date)) {
     return { error: t("invoiceFields.dateOutsideRegistrationPeriodActivity", {
@@ -132,7 +135,7 @@ export function invoiceActivity(value: unknown, date: string, requested?: string
 export function changedDocumentActivity(activities: unknown, date: string, requested: string, document: string) {
   const entries = companyActivities.safeParse(activities).data;
   if (entries?.length === 1) {
-    if (entries[0].epigraph !== requested) return { error: t("invoiceFields.activityWasNotFoundCompany", { requested }) };
+    if (entries[0].epigraph !== requested) return { error: t("invoiceFields.activityWasNotFoundCompany", { requested: quotedRecordText(requested) }) };
     return { error: t("invoiceFields.companyHasOneActivityTukonta") };
   }
   return invoiceActivity(entries, date, requested, undefined, true, document);

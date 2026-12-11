@@ -252,7 +252,7 @@ test("находит черновик и выпущенный счёт, игно
   invoices = [differentLines("different"), listed, { ...listed, id: "issued-invoice", issued: true }];
   const result = await prepare({ lines: [...input.lines].reverse() });
   expect(result.structuredContent).toMatchObject({ status: "duplicate", matches: [listed.id, "issued-invoice"] });
-  expect(card(result)).toContain(`Найденные ID — ${listed.id}, issued-invoice`);
+  expect(card(result)).toContain(`Найденные ID — «${listed.id}», «issued-invoice»`);
   expect(result.structuredContent?.token).toBeUndefined();
   const override = await prepare({ allowDuplicate: true });
   expect(card(override)).toContain("Вы разрешаете создать ещё один такой счёт.");
@@ -446,7 +446,7 @@ test("при нескольких видах показывает основно
   ];
   await connect();
   expect(card(await prepare())).toContain("Вид деятельности — «Consultoría» («101»)");
-  expect(card(await prepare({ epigraph: "999" }))).toContain("Вид деятельности 999 не найден");
+  expect(card(await prepare({ epigraph: "999" }))).toContain("Вид деятельности «999» не найден");
   expect(card(await prepare({ epigraph: "202" }))).toContain("вне периода регистрации деятельности «202»");
   expect(card(await prepare({ epigraph: "202", date: "2026-02-28" }))).toContain("вне периода регистрации");
   expect(postInvoice).not.toHaveBeenCalled();
@@ -565,8 +565,10 @@ test.each([
   postInvoice.mockRejectedValueOnce(new TypeError("response lost"));
   expect((await confirm(preview.structuredContent)).structuredContent?.status).toBe("unknown");
   const variant = { ...listed, epigraph: wrong };
-  invoices = [variant];
+  invoices = [listed];
   await connect();
+  expect((await prepare(args)).structuredContent?.status).toBe("unknown");
+  invoices = [variant];
   expect((await prepare(args)).structuredContent?.status).toBe("unknown");
   expect(postInvoice).toHaveBeenCalledOnce();
   invoices = [{ ...variant, epigraph: expected }];
@@ -604,7 +606,7 @@ test.each(["current", "legacy"])("a single activity constrains draft recovery wi
   invoices = [{ ...listed, epigraph: "202" }];
   await connect();
   expect((await prepare()).structuredContent?.status).toBe("unknown");
-  invoices[0].epigraph = "101";
+  invoices = [listed];
   expect((await prepare()).structuredContent).toMatchObject({ status: "created", id: listed.id, recovered: true });
   expect(postInvoice).toHaveBeenCalledOnce();
 });

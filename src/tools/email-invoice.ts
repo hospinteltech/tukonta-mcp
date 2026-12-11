@@ -47,7 +47,7 @@ export function registerEmailInvoice(
     const selection = await selectInvoiceForEmail(input, client, request);
     if (selection.candidates) {
       const choices = selection.candidates.map(({ id, date, total, description }) =>
-        `• ${date} · ${euros.format(total)}${description ? ` · ${quotedRecordText(description)}` : ""} (ID ${id})`).join("\n");
+        `• ${date} · ${euros.format(total)}${description ? ` · ${quotedRecordText(description)}` : ""} (ID ${quotedRecordText(id)})`).join("\n");
       return result(t("emailInvoice.severalInvoicesMatchChooseCorrect", { choices }), {
         status: "choose_document", candidates: selection.candidates,
       });

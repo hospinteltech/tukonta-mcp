@@ -136,6 +136,12 @@ function expectFormRefusal(reply: CallToolResult) {
 const invoice = invoiceFixture.body;
 const [originalPayment] = invoice.transactions;
 const movedPayment = { ...originalPayment, date: "2026-12-15" };
+const splitBalance = [
+  { ...originalPayment, amount: 50 }, { ...originalPayment, id: "paid", amount: 22.6, charged: true },
+];
+const settledBalance = [
+  { ...originalPayment, amount: 0 }, { ...originalPayment, id: "paid", amount: 72.6, charged: true },
+];
 const expense = expenseFixture;
 const customer = { ...invoice.customer, cif: "B00000101" };
 
@@ -148,13 +154,21 @@ test.each([
   { scenario: "удаление оплаченной строки", current: [{ ...originalPayment, charged: true }], proposed: [
     { date: invoice.date, amount: invoice.total_amount, charged: false },
   ], formRequired: true },
+  { scenario: "погашение остатка изменением суммы оплаченной строки с тем же ID",
+    current: splitBalance, proposed: settledBalance, formRequired: true, warnsAboutAmount: true },
+  { scenario: "возврат долга изменением суммы оплаченной строки с тем же ID",
+    current: settledBalance, proposed: splitBalance, formRequired: true, warnsAboutAmount: true },
+  { scenario: "перенос оплаченной строки с тем же ID",
+    current: [{ ...originalPayment, charged: true }], proposed: [{ ...movedPayment, charged: true }], formRequired: true },
+  { scenario: "перенос единственной оплаченной строки через dueDate", dueDate: movedPayment.date,
+    current: [{ ...originalPayment, charged: true }], proposed: [{ ...movedPayment, charged: true }], formRequired: true },
   { scenario: "перенос неоплаченной строки", current: [originalPayment], proposed: [movedPayment], formRequired: false },
   { scenario: "перенос неоплаченной строки при сохранении оплаченной", current: [
     { ...originalPayment, amount: 50 }, { id: "paid", date: invoice.date, amount: 22.6, charged: true, company_payment_method: "bank" },
   ], proposed: [
     { ...movedPayment, amount: 50 }, { id: "paid", date: invoice.date, amount: 22.6, charged: true },
   ], formRequired: false },
-])("график черновика счёта в Production: $scenario", async ({ current, proposed, formRequired }) => {
+])("график черновика счёта в Production: $scenario", async ({ current, proposed, formRequired, dueDate, warnsAboutAmount }) => {
   let draft = { ...invoice, transactions: current };
   const path = "/v1/invoices/" + draft.id;
   const put = vi.fn<(options: RequestInit) => void>();
@@ -182,7 +196,7 @@ test.each([
     return Response.json(draft);
   });
 
-  const args = { action: "update", invoiceId: draft.id, changes: { payments } };
+  const args = { action: "update", invoiceId: draft.id, changes: dueDate ? { dueDate } : { payments } };
   let preview = await call("prepare_invoice", args);
   if (formRequired) {
     expectFormRefusal(preview);
@@ -192,6 +206,7 @@ test.each([
     preview = await call("prepare_invoice", args);
   }
   expect(preview.structuredContent).toMatchObject({ status: "preview", confirmation: formRequired ? "elicitation" : "chat" });
+  if (warnsAboutAmount) expect(preview.structuredContent?.summary).toContain("сумма оплаченного платежа");
   expect(put).not.toHaveBeenCalled();
   const result = await confirm(preview);
   expect(result.structuredContent).toMatchObject({ status: "updated", confirmation: formRequired ? "elicitation" : "chat" });
@@ -260,6 +275,41 @@ test.each([
   expect(JSON.parse(String(post.mock.calls[0][0].body))).toMatchObject({
     transactions: [{ date: invoice.date, amount: 100, [paidField]: true }],
   });
+});
+
+test.each(["preview", "upload_required"])("отказ в Production отзывает прежний расход: %s", async (status) => {
+  const post = vi.fn();
+  fetchMock.mockImplementation(async (url, options) => {
+    const { pathname } = new URL(String(url));
+    if (options?.method === "POST") {
+      post();
+      return Response.json({ id: "new-expense", issued: false });
+    }
+    expect(options?.method).toBe("GET");
+    if (pathname === "/v1/company/") return Response.json({
+      ...company, activities: [{ epigraph: "184500", registration_date: "2026-12-01", default: true }],
+    });
+    if (pathname === "/v1/providers/" + expense.provider.id) return Response.json(expense.provider);
+    expect(pathname).toBe("/v1/expenses/");
+    return Response.json({ data: [], pagination: { offset: 0, limit: 20, count: 0, total: 0, hasMore: false } });
+  });
+
+  const args = {
+    action: "create", providerId: expense.provider.id, expenseNumber: "E-OLD", date: "2026-11-15",
+    lines: [{ concept: "Servicio", amount: 100, vatRate: 0, expenseType: "6290000000" }], total: 100,
+    ...(status === "upload_required" && { attachPdf: true }),
+  };
+  const old = await call("prepare_expense", { ...args, moveToActivityStart: true });
+  expect(old.structuredContent, String(old.structuredContent?.summary)).toMatchObject(status === "preview"
+    ? { status, confirmation: "chat", token: expect.any(String) }
+    : { status, uploadFor: expect.any(String) });
+  expectFormRefusal(await call("prepare_expense", { ...args, moveToActivityStart: false, paid: true }));
+  const rejected = status === "preview" ? await confirm(old)
+    : await call("prepare_expense", { action: "create", uploadFor: old.structuredContent?.uploadFor });
+  expect(rejected.isError).toBe(true);
+  expect(rejected.structuredContent?.summary).toContain(status === "preview"
+    ? "Эту карточку уже нельзя подтвердить" : "Срок ссылки истёк или карточка уже обновлена");
+  expect(post).not.toHaveBeenCalled();
 });
 
 test("цитирует многострочный номер расхода в карточке примечания", async () => {

@@ -1,3 +1,4 @@
+import { quotedRecordText } from "../write/document-language.js";
 import { t } from "../i18n/index.js";
 import { actionInput, withoutAction } from "./action-input.js";
 import { createPartyInput, prepareCreateParty } from "./create-party.js";
@@ -65,7 +66,7 @@ export function registerPartyTool(
     if (!id) {
       const matches = await searchExactNif(client, nif, request, [kind]);
       if (!matches) return reject(t("prepareParty.couldNotCheckEntireContact"));
-      if (matches.length > 1) return reject(t("prepareParty.severalContactsMatchThisNif", { value: matches.map((match) => match.id).join(", ") }));
+      if (matches.length > 1) return reject(t("prepareParty.severalContactsMatchThisNif", { value: matches.map(({ id }) => quotedRecordText(id)).join(", ") }));
       id = matches[0]?.id;
     }
     if (!id) return reject(missing());

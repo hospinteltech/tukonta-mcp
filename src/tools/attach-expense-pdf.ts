@@ -81,7 +81,7 @@ export function registerAttachExpensePdf(
     if (pdf) checkUploadFile(call, pdf);
     const selection = upload ? { id: upload.details.expenseId } : await selectExpense(fields, client, request);
     if (selection.candidates) {
-      const choices = selection.candidates.map(({ id, date, total }) => `• ${date} — ${euros.format(total)} (ID ${id}).`).join("\n");
+      const choices = selection.candidates.map(({ id, date, total }) => `• ${date} — ${euros.format(total)} (ID ${quotedRecordText(id)}).`).join("\n");
       return result(t("attachExpensePdf.severalExpensesMatchChooseCorrect", { choices }), { status: "choose_expense", candidates: selection.candidates });
     }
     const { id } = selection;
@@ -139,7 +139,7 @@ export function registerAttachExpensePdf(
             result(value) {
               const attachment = expenseAttachment(value);
               const summary = t("attachExpensePdf.pdfAttachedExpense", { fresh: confirmedBy(fresh) });
-              return result(`${summary} ${quotedRecordText(attachment.fileName)} (${attachment.fileSize}).`,
+              return result(`${summary} ${quotedRecordText(attachment.fileName)} (${quotedRecordText(attachment.fileSize)}).`,
                 { status: "attached", pdfStatus: "attached", operationId, id, ...attachment });
             },
           });

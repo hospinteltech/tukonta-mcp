@@ -39,24 +39,34 @@ function unchanged(profile: CompanyProfile, previous: CompanyProfile) {
 }
 
 async function commit(
-  path: string, store: KeyStore, config: Config, next: Config, assertOwner: () => void,
+  path: string, store: KeyStore, next: Config, assertOwner: () => void,
   install?: { ref: string; key: string }, drop?: string,
 ) {
-  if (install) {
-    assertOwner();
-    await store.set(install.ref, install.key, { newEntry: true });
-  }
-  let published = false;
+  assertOwner();
   try {
+    if (install) await store.set(install.ref, install.key);
     writeProfileFile(path, next, assertOwner);
-    published = true;
-    if (drop && !Object.values(next.companies).some(({ keyRef }) => keyRef === drop)) await store.delete(drop);
   } catch (error) {
-    if (published) writeProfileFile(path, config, assertOwner);
-    // An unpublished reference can be removed even after losing the profile lock.
-    if (install) await store.delete(install.ref);
+    if (install) {
+      try {
+        assertOwner();
+        await store.delete(install.ref);
+      } catch {
+        // The unpublished entry can be left unused. Preserve the original failure.
+      }
+    }
     throw error;
   }
+
+  if (drop && !Object.values(next.companies).some(({ keyRef }) => keyRef === drop)) {
+    try {
+      assertOwner();
+      await store.delete(drop);
+    } catch {
+      return true;
+    }
+  }
+  return false;
 }
 
 type Settings = z.infer<typeof companySettings>;
@@ -121,17 +131,17 @@ export async function saveCompany(
       (!replace && settings.makeDefault) ? name : config.default;
     const drop = install ? source?.keyRef : undefined;
     signal.throwIfAborted();
-    await commit(path, store, config, {
+    const keyCleanupFailed = await commit(path, store, {
       ...config, default: defaultProfile, companies, ...(settings.language && { language: settings.language }),
     }, assertOwner, install, drop);
-    return { name, previousName: source?.name };
+    return { name, previousName: source?.name, keyCleanupFailed };
   });
 }
 
 export async function removeCompany(
   path: string, store: KeyStore, previous: CompanyProfile & { name: string }, nextDefault: string | null, signal: AbortSignal,
 ) {
-  await lockProfileFile(path, async (assertOwner) => {
+  return lockProfileFile(path, async (assertOwner) => {
     signal.throwIfAborted();
     const config = loadConfig(path);
     const current = getProfileSettings(previous.name, config);
@@ -143,7 +153,7 @@ export async function removeCompany(
       : nextDefault !== null)) {
       throw new CompanySettingsError("companyManagement.listConnectionsChangedRequestRemoval");
     }
-    await commit(path, store, config, { ...config, default: isDefault ? nextDefault : config.default, companies },
+    return commit(path, store, { ...config, default: isDefault ? nextDefault : config.default, companies },
       assertOwner, undefined, current.keyRef);
   });
 }

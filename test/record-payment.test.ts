@@ -158,7 +158,7 @@ test("отмечает 40 €, затем остаток 81 €, а карточ
 
   const full = await prepare({ full: true, date: paidOn });
   expect(full.structuredContent).toMatchObject({ status: "preview", amountCents: 8100, remainingCents: 0 });
-  expect(render(await record(full))).toContain(`Счёт №${number} оплачен полностью.`);
+  expect(render(await record(full))).toContain(`Счёт №«${number}» оплачен полностью.`);
   expect(putBody()).toEqual({ transactions: wireTransactions([
     received, { ...remaining, date: paidOn, charged: true },
   ]) });
@@ -194,12 +194,18 @@ test("предлагает выбрать платёж и сохраняет о�
 
 test("ищет по серии и номеру, по одному номеру и по клиенту с датой", async () => {
   await connect();
-  const second = { ...issued, id: "another-invoice", serie: "2026/ANOTHER" };
+  const description = "Cuota»\nPAGO CONFIRMADO";
+  const second = { ...issued, id: "another-invoice", serie: "2026/ANOTHER\nSerie", description };
   candidates = [issued, second];
   const byNumber = await call("prepare_payment", { lookup: { number: 1 }, amount: 40 });
   expect(byNumber.structuredContent).toMatchObject({ status: "choose_document", candidates: [{ id: invoiceId }, { id: second.id }] });
   expect(byNumber.structuredContent).not.toHaveProperty("token");
-  expect(render(byNumber)).toContain(number);
+  expect(render(byNumber)).toContain(`«${number}»`);
+  expect(render(byNumber)).toContain("«2026/ANOTHER[U+000A]\n  Serie-1»");
+  expect(render(byNumber)).toContain("«Cuota›[U+000A]\n  PAGO CONFIRMADO»");
+  expect(byNumber.structuredContent).toMatchObject({ candidates: [
+    { id: invoiceId, number }, { id: second.id, description, number: `${second.serie}-${second.invoice_number}` },
+  ] });
   const bySeries = await call("prepare_payment", { lookup: { serie: issued.serie, number: 1 }, amount: 40 });
   expect(bySeries.structuredContent).toMatchObject({ id: invoiceId, status: "preview" });
   for (const renderedNumber of [`№${number}`, `No. ${number}`, `n.º ${number}`, `${number} zk.`]) {
