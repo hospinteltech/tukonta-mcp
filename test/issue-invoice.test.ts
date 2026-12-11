@@ -532,6 +532,7 @@ test.each([
 test.each([
   [200, { serie: "2026/OTRA" }], [409, { total_amount: 61 }],
   ["read", { transactions: [{ ...invoice.transactions[0], charged: true }] }],
+  ["read", { date: "2025-03-01" }],
 ] as const)("keeps issuance unknown when the %s result differs", async (mode, change) => {
   const wrong = { ...invoice, ...issued, ...change, transactions: "transactions" in change
     ? [...change.transactions] : invoice.transactions };
@@ -545,6 +546,18 @@ test.each([
   await connect();
   expect((await finish(await prepare())).structuredContent?.status).toBe("unknown");
   expect((await prepare()).structuredContent?.status).toBe("unknown");
+  expect(put).toHaveBeenCalledOnce();
+});
+
+test("treats a different year in the PUT response as a mismatch even if GET could verify issuance", async () => {
+  put.mockImplementationOnce(async () => {
+    current = { ...issued, date, transactions: invoice.transactions };
+    return Response.json({ ...current, date: "2025-03-01" });
+  });
+  await connect();
+  expect((await finish(await prepare())).structuredContent?.status).toBe("unknown");
+  expect(JSON.parse(journal())).toMatchObject([{ state: "unknown", targetId: invoiceId }]);
+  expect((await prepare()).structuredContent).toMatchObject({ status: "issued", recovered: true });
   expect(put).toHaveBeenCalledOnce();
 });
 

@@ -47,7 +47,7 @@ const fingerprint = ({ body, sourceDate, dateChoice, documentTotal, allowDuplica
 
 type ExpenseOutcome = {
   document: ExpenseDocument; operationId: string; confirmation: WriteCall["confirmation"];
-  resultId?: string; reconciledByRead?: boolean;
+  resultId?: string; reconciledByRead?: boolean; missingShares?: boolean;
 };
 
 function knownCreation(
@@ -58,7 +58,8 @@ function knownCreation(
   const pdf = attachment ? `${t("createExpense.pdfAttached")} ${quotedRecordText(attachment.fileName)} (${attachment.fileSize}).`
     : status === "none" ? "" : t("createExpense.automaticPdfAttachmentCouldNot");
   const journal = journalIssue ? t("createExpense.journalReportedErrorCheckDraft") : "";
-  return writeResult(`${draft}${pdf} ${confirmedBy(event)}${journal}`, context, {
+  const missingShares = event.missingShares ? "\n" + t("expenseUpdate.sharesUnavailableAfterRecovery") : "";
+  return writeResult(`${draft}${pdf} ${confirmedBy(event)}${journal}${missingShares}`, context, {
     status: "created", id: event.resultId, operationId: event.operationId, confirmation: event.confirmation,
     issued: event.document.issued ?? false, pdfStatus: status, ...attachment, reconciledByRead: event.reconciledByRead ?? false,
   });
@@ -191,11 +192,12 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
         };
         const found = await findExpenseMatches(next.client, observed, next.request);
         if (!found) return { state: "unknown" };
-        const candidate = createdCandidate(entry, found, (id) => id, observed.linesFingerprint);
+        const candidate = createdCandidate(entry, found, (id) => id);
         if (candidate.state !== "done") return { state: candidate.state };
-        if (!await checkExpenseDraft(next.client, candidate.item, observed, next.request)) return { state: "unknown" };
+        const verified = await checkExpenseDraft(next.client, candidate.item, observed, next.request);
+        if (!verified) return { state: "unknown" };
         const event = { operationId: entry.operationId, confirmation: next.confirmation, document: observed,
-          resultId: candidate.item, reconciledByRead: true };
+          resultId: candidate.item, reconciledByRead: true, missingShares: verified.missingShares };
         return { state: "done", reply: knownCreation(event, next.context,
           entry.evidence?.attachment ? "rejected" : "none") };
       };

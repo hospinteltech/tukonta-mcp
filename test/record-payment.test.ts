@@ -11,6 +11,7 @@ import { registerDocumentTools } from "../src/tools/documents.js";
 import { registerRecordPayment } from "../src/tools/record-payment.js";
 import { OperationPipeline } from "../src/write/operation.js";
 import { PendingJournal } from "../src/write/pending.js";
+import { pendingEntries } from "./pending-entries.js";
 import evidence from "./fixtures/invoices/live-payment-sandbox.json" with { type: "json" };
 import refunds from "./fixtures/invoices/live-t54-refunds.json" with { type: "json" };
 
@@ -318,6 +319,23 @@ test("неповторимый результат хранится после п
   expect(next.structuredContent).not.toHaveProperty("token");
   expect(render(next)).toContain("Новая просьба не выполнена");
   expect((await prepare({ full: true })).structuredContent).toMatchObject({ status: "preview", amountCents: 8100 });
+});
+
+test("a payment journal entry with only suffix evidence stays unknown", async () => {
+  await connect();
+  const preview = await prepare({ amount: 40, date: paidOn });
+  put.mockRejectedValueOnce(new TypeError("response lost"));
+  expect((await record(preview)).structuredContent?.status).toBe("unknown");
+  const path = join(directory, "pending.json");
+  const [entry] = pendingEntries(path);
+  entry.businessKey += ":" + entry.expected;
+  delete entry.before;
+  delete entry.expected;
+  writeFileSync(path, JSON.stringify([entry]));
+  invoice = structuredClone(partial);
+  expect((await prepare({ amount: 40, date: paidOn })).structuredContent?.status).toBe("unknown");
+  expect(pendingEntries(path)).toEqual([entry]);
+  expect(put).toHaveBeenCalledOnce();
 });
 
 test("после переименования сверяет запись журнала, а для записи требует новый предпросмотр", async () => {

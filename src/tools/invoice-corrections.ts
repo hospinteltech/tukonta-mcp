@@ -89,7 +89,7 @@ async function reconcile(call: WriteCall, entry: PendingOperation, attempt?: { r
     const response = createInvoiceResponse.safeParse(attempt?.response).data;
     const matches = await rectificativeCandidates(client, id, { date, contentHash, range }, request);
     if (!matches) return { state: "unknown" };
-    const found = createdCandidate(entry, matches, ({ id }) => id, contentHash);
+    const found = createdCandidate(entry, matches, ({ id }) => id);
     if (found.state !== "done") return { state: found.state };
     if (response?.id && response.id !== found.item.id) return { state: "unknown" };
     return { state: "done", reply: saved(entry, call, found.item.id, found.item) };

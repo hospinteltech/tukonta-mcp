@@ -1,4 +1,5 @@
 import { formatDate, translate, withLanguage } from "../../src/i18n/index.js";
+import { businessKey } from "../../src/write/pending.js";
 import { createHash, randomInt, randomUUID } from "node:crypto";
 import { readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
@@ -221,7 +222,10 @@ test("14. POST не дошёл: выдержка после перезапуск
   await restart({ fault: { mode: "before", method: "POST", path: "/providers/" } });
   const fields = temporaryParty(14);
   const result = expectStatus(await finish(await call("prepare_party", fields)), "unknown", true);
-  expect(await pending()).toMatchObject([{ operationId: result.operationId, state: "unknown" }]);
+  expect(await pending()).toMatchObject([{
+    operationId: result.operationId, state: "unknown", businessKey: expect.stringMatching(/^[a-f0-9]{64}$/u),
+    before: expect.stringMatching(/^[a-f0-9]{64}$/u), expected: businessKey("party-kind", "provider"),
+  }]);
   expect(await countProviders(fields.trade_name)).toBe(0);
 
   await restart({ clockOffsetMs: threeMinutes });
@@ -324,7 +328,15 @@ test("11. Расход до начала деятельности предлаг
   config.companies[config.default].documentLanguage = "fi-FI";
   await writeFile(path, JSON.stringify(config));
   try {
-    const created = await write("prepare_expense", { ...args, epigraph: activity.epigraph, moveToActivityStart: true, paid: true }, "created");
+    const create = { ...args, epigraph: activity.epigraph, moveToActivityStart: true, paid: true };
+    await restart({ fault: { mode: "before", method: "POST", path: "/expenses/" } });
+    const interrupted = expectStatus(await finish(await call("prepare_expense", create)), "unknown", true);
+    expect(await pending()).toMatchObject([{
+      operationId: interrupted.operationId, evidence: { shares: [expect.stringMatching(/^[a-f0-9]{64}$/u)] },
+    }]);
+    await restart({ clockOffsetMs: threeMinutes });
+    const created = await write("prepare_expense", create, "created");
+    expect(await pending()).toHaveLength(0);
     expect(created.confirmation).toBe("chat");
     const expense = await api.detail<Document>("expenses", id(created));
     expect(expense).toMatchObject({
@@ -333,6 +345,7 @@ test("11. Расход до начала деятельности предлаг
     expect(expense.note).toBe(`${marker} Fecha del documento: ${originalDate}.`);
   } finally {
     await writeFile(path, before);
+    await restart();
   }
 });
 
@@ -361,17 +374,26 @@ test("12. Доход с IVA и IRPF: 212 € оплачено, правка и �
 
 test("4. Черновик счёта в чате: удержание 150 €, итог 1060 €, срок, пометка и фильтры", async () => {
   const { run, api } = fixture();
-  const preview = await call("prepare_invoice", {
+  const args = {
     action: "create", customerId, date: today, dueDate, footer, note: marker, description: `${marker} factura`,
     lines: [invoiceLine],
     total: 1060,
-  });
+  };
+  await restart({ fault: { mode: "before", method: "POST", path: "/invoices/" } });
+  const preview = await call("prepare_invoice", args);
   const fields = expectStatus(preview, "preview");
   expect(fields).toMatchObject({ confirmation: "chat", shortCode: expect.stringMatching(/^[A-F0-9]{6}$/u),
     retentionCents: 15000, totalCents: 106000 });
-  const activity = run.company.activities.length > 1 && run.company.activities.find((item) => item.default);
-  if (activity) expect(preview.text).toContain(`(«${activity.epigraph}»)`);
-  invoiceId = id(expectStatus(await finish(preview), "created"));
+  const activity = run.company.activities.length === 1 ? run.company.activities[0] : run.company.activities.find((item) => item.default);
+  if (activity && run.company.activities.length > 1) expect(preview.text).toContain(`(«${activity.epigraph}»)`);
+  const interrupted = expectStatus(await finish(preview), "unknown", true);
+  expect(await pending()).toMatchObject([{ operationId: interrupted.operationId, state: "unknown",
+    ...(activity && { evidence: { epigraph: businessKey("epigraph", activity.epigraph) } }),
+  }]);
+  await restart({ clockOffsetMs: threeMinutes });
+  invoiceId = id(await write("prepare_invoice", args, "created"));
+  expect(await pending()).toHaveLength(0);
+  await restart();
   const invoice = await api.detail<Document>("invoices", invoiceId);
   expect(String(invoice.customer.id)).toBe(customerId);
   expect(invoice).toMatchObject({ issued: false, total_retention_quota: 150, total_amount: 1060, footer, date: today,
@@ -528,6 +550,7 @@ test("13. Выпуск отдельного черновика: потерянн
   expect(resultAfterRestart.data).not.toHaveProperty("token");
   const issued = await api.detail<Document>("invoices", recoveryId);
   expectIssued(issued, recoveryNumber);
+  expect(issued.date.slice(0, 4)).toBe(today.slice(0, 4));
   expect(resultAfterRestart.text).toContain(translate("en", "issueInvoice.invoiceIssued", {
     number: `No. «${issued.serie}-${recoveryNumber}»`, value: translate("en", "issueInvoice.verifiedReadingBack"),
   }));

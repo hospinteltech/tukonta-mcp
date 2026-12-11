@@ -126,7 +126,7 @@ function createTarget(lookup: { customerId: string; documentNumber: string }): O
     async reconcile(call, entry) {
       const matches = await searchIncomes(call.client, lookup, call.request);
       if (!matches) return { state: "unknown" };
-      const found = createdCandidate(entry, matches, ({ id }) => id, undefined);
+      const found = createdCandidate(entry, matches, ({ id }) => id);
       return found.state === "done" ? reconcile(call, entry, found.item.id) : { state: found.state };
     },
   };

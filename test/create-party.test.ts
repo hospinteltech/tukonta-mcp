@@ -13,7 +13,7 @@ import { registerCompanyTools } from "../src/tools/companies.js";
 import { createCompanyScope } from "../src/tools/context.js";
 import { registerPartyTool } from "../src/tools/prepare-party.js";
 import { OperationPipeline } from "../src/write/operation.js";
-import { PendingJournal } from "../src/write/pending.js";
+import { businessKey, PendingJournal } from "../src/write/pending.js";
 import { spanishProvince } from "../src/write/spain.js";
 
 vi.mock("node:fs", async (importOriginal) => {
@@ -493,6 +493,22 @@ test.each(["connection", "timeout", "invalid"])("восстанавливает 
   expect(records()).toEqual([]);
   expect(post).toHaveBeenCalledTimes(1);
   expect(readFileSync(journalPath, "utf8")).not.toContain(key);
+});
+
+test("a contact journal entry with only suffix evidence stays unknown", async () => {
+  await connect();
+  const fields = (await preview()).structuredContent!;
+  post.mockRejectedValueOnce(new TypeError("response lost"));
+  expect((await confirm(fields)).structuredContent?.status).toBe("unknown");
+  const [entry] = records();
+  entry.businessKey += ":" + businessKey("existing", "customer", []);
+  delete entry.before;
+  delete entry.expected;
+  writeFileSync(journalPath, JSON.stringify([entry]));
+  customers = [{ id: "found-1", cif: base.cif }];
+  expect((await preview()).structuredContent?.status).toBe("unknown");
+  expect(records()).toEqual([entry]);
+  expect(post).toHaveBeenCalledOnce();
 });
 
 test("отклоняет ключ в полях и прерывает запись при нечитаемом журнале", async () => {
