@@ -12,6 +12,7 @@ import { resolveProfile } from "../config/index.js";
 import { verifyCompany } from "../tukonta/company.js";
 import { businessKey, PendingJournal, sameBusinessKey, type PendingChanges, type PendingOperation } from "./pending.js";
 import { upstreamRejection } from "./rejection.js";
+import { quotedRecordText } from "./document-language.js";
 
 type Confirmation = ReturnType<typeof checkWrite>;
 export type WriteCall = CompanyCall & Pick<Confirmation, "confirmation" | "result"> & {
@@ -101,7 +102,7 @@ type Stored = {
   expiresAt: number;
   tokenHash?: Buffer;
   awaitingForm?: boolean;
-  formResponse?: Promise<unknown>;
+  formResponse?: Promise<void>;
   language: Language;
   decision: string;
   requestHash?: string;
@@ -198,7 +199,9 @@ export class OperationPipeline {
             return call.result(t("operation.checkTukontaWhetherEmailWent"), { status: "unknown", operationId: entry.operationId }, true);
           }
           const label = Object.hasOwn(tools, entry.tool) ? t(tools[entry.tool as Tool].label) : entry.tool;
-          const card = t("operation.tukontaCheckConfirmThatYou", { label, value: entry.targetId ? ` (ID ${entry.targetId})` : "" });
+          const card = t("operation.tukontaCheckConfirmThatYou", {
+            label, value: entry.targetId ? ` (ID ${quotedRecordText(entry.targetId)})` : "",
+          });
           const checked = checkWrite(server.clientCapabilities(extra), call.profile, call.context,
             call.profile.env === "production" && pendingRequiresForm(entry));
           if (checked.error) return checked.error;
@@ -287,7 +290,7 @@ export class OperationPipeline {
         }
       }, operation);
       if (formResponse) {
-        formResponse.formResponse = formResponse.formResponse ? Promise.allSettled([formResponse.formResponse, reply]) : reply;
+        formResponse.formResponse = Promise.allSettled([formResponse.formResponse, reply]).then(() => undefined);
       }
       return reply;
     });
@@ -358,7 +361,7 @@ export class OperationPipeline {
     };
     setTimeout(() => {
       // Keep an on-time response visible to invalidate() until it settles.
-      if (stored.formResponse) void stored.formResponse.then(expire, expire);
+      if (stored.formResponse) void stored.formResponse.then(expire);
       else expire();
     }, tokenLifetime).unref();
     const shortCode = call.confirmation === "chat" ? operationId.slice(0, 6).toUpperCase() : undefined;

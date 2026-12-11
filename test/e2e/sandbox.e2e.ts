@@ -307,7 +307,7 @@ test("11. Расход до начала деятельности предлаг
     "В Sandbox нужна деятельность с registration_date.").toBe(true);
   const originalDate = daysFrom(activity.registration_date, -1);
   const args = {
-    action: "create", providerId, date: originalDate,
+    action: "create", providerId, date: originalDate, epigraph: activity.epigraph,
     expenseNumber: `${marker} fecha anterior`, note: marker,
     lines: [{ concept: "Otros servicios", amount: 10, vatRate: 0, expenseType: "6290000000" }], total: 10,
   };
@@ -330,7 +330,7 @@ test("11. Расход до начала деятельности предлаг
   config.companies[config.default].documentLanguage = "fi-FI";
   await writeFile(path, JSON.stringify(config));
   try {
-    const created = await write("prepare_expense", { ...args, epigraph: activity.epigraph, moveToActivityStart: true, paid: true }, "created");
+    const created = await write("prepare_expense", { ...args, moveToActivityStart: true, paid: true }, "created");
     expect(created.confirmation).toBe("chat");
     const expense = await api.detail<Document>("expenses", id(created));
     expect(expense).toMatchObject({

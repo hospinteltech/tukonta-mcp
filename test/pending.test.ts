@@ -72,7 +72,7 @@ test("мигрирует последнюю квитанцию и рекомен
   expect(existsSync(file("write-journal.jsonl"))).toBe(false);
   expect(existsSync(file("write-journal.lock"))).toBe(false);
   const warning = journal.takeWarning();
-  expect(warning).toContain("issue_invoice (ID invoice)");
+  expect(warning).toContain("issue_invoice (ID «invoice»)");
   expect(warning).not.toContain("finished-invoice");
   expect(warning).not.toContain(active.note);
   await new PendingJournal(dir).locked(createDeadline(), ({ entries }) => expect(entries).toEqual([]));

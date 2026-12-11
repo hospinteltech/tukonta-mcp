@@ -86,7 +86,7 @@ export function registerCompanyManagementTools(
     scope.forget(saved.name);
     const context = companyContext({ name: saved.name, env: saved.env }, saved.company);
     const action = saved.previousName ? t("companyManagement.updated") : t("companyManagement.added");
-    const warning = "keyCleanupFailed" in saved && saved.keyCleanupFailed
+    const warning = saved.keyCleanupFailed
       ? "\n" + t("keyStore.couldNotRemoveOldEntry") : "";
     return toolResult(t("companyManagement.company", { name: saved.name, action, env: environmentName(saved.env) }) +
       t("companyManagement.tukontaVerifiedNif", { business_name: quotedRecordText(saved.company.business_name), cif: quotedRecordText(saved.company.cif) }) +
