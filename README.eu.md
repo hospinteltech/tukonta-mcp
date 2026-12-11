@@ -35,6 +35,8 @@ Aukeratu konektatu nahi dituzun aplikazioak eta berrabiarazi. Codexen Tukontako 
 
 ## Lehen urratsak
 
+Hasi Sandboxekin, Tukontaren proba-ingurunearekin. Erabili lehen konexioa egiteko, eskaerak probatzeko eta aurrebista-txartelek eta berrespenek nola funtzionatzen duten ikasteko. Sandbox zure enpresaren, bezeroen, hornitzaileen eta produktuen kopiarekin hasten da, fakturarik, gasturik eta diru-sarrerarik gabe. Sandboxeko fakturak proba-dokumentu gisa markatzen dira. Ez da ezer bidaltzen Ogasunera, eta fakturen mezuak Tukontako zure kontuaren helbide elektronikora bakarrik bidaltzen dira. Sandboxek hilean 100 faktura onartzen ditu, eta egunean 20 mezu fakturak posta elektronikoz bidaltzeko. Sandboxeko gako bat lortzeko, enpresaren titularrak **Configuración → Claves de API** irekitzen du Tukontan eta **Crear entorno de pruebas** aukeratzen du. Sandboxeko gakoak `tuk_test_` aurrizkiarekin hasten dira. Eroso sentitzen zarenean, gehitu Produkzioko konexio bat zure benetako erregistroetarako. Bi konexioak mantendu ditzakezu eta enpresa txatean aukeratu. [Tukontaren Sandbox](https://developers.tukonta.com/empezar/entorno-de-pruebas/)
+
 1. Ireki txat berri bat eta idatzi **«Gehitu enpresa bat»**.
 2. Jarraitu estekari zure ordenagailuko konfigurazio-orrira. Sartu han Tukontaren API gakoa eta hautatu **Egiaztatu**.
 3. Egiaztatu enpresaren izena, identifikazio fiskaleko zenbakia (NIF) eta ingurunea. Hautatu **Gorde** eta itzuli txatera.
@@ -111,6 +113,7 @@ Desinstalatzaileak bereiz galdetzen du enpresen konexioak eta gordetako gakoak e
 
 ## Arazoak konpontzea
 
+- **Tukontak edo konfigurazioak huts egiten du futbol-partidetan (Espainian).** Epailearen aginduz, Movistarrek, O2k, Vodafonek, MásOrangek, Digik eta haien azpimarkek IP helbideak blokeatzen dituzte LaLigak eskatuta, partidak jokatzen ari direnean, gehienetan asteburuetan. Blokeoek Cloudflareko IP helbide partekatuei ere eragiten diete. Tukontaren APIak, npm-k eta nodejs.org-ek Cloudflare erabiltzen dute. Horregatik, txateko eskaerek, instalazio-komandoak edo eguneratze batek huts egin dezakete, nahiz eta beste webgune batzuk ondo ibili. Txatean «Ezin izan da api.tukonta.com ostalariarekin konektatu…» bezalako errore bat agertzen da. Itxaron partida amaitu arte eta saiatu berriro, edo erabili beste konexio bat, adibidez, beste operadore baten datu mugikorrak edo VPN bat. VPN helbide batzuk ere blokeatuta daude. [Egiaztatu blokeorik dagoen une honetan](https://hayahora.futbol/) · [Blokeoei buruz (bandaancha.eu)](https://bandaancha.eu/bloqueos-futbol)
 - **Konexio- edo Cloudflare-errorea.** Egiaztatu Interneteko konexioa eta saiatu Tukonta nabigatzailean irekitzen. Cloudflarek sarbidea blokeatzen badu, jarri harremanetan Tukontaren laguntza-zerbitzuarekin edo sareko administratzailearekin.
 - **Terminaleko komandoa gelditu egiten da edo errorea ematen du.** Eguneratu Node.js eta npm, eta exekutatu berriro komandoa.
 - **Codex Windowsen.** Codex WSL moduan badago, exekutatu konfigurazioa WSL barruan. Windows native moduan badago, exekutatu PowerShellen. Berrabiarazi Codex instalatu ondoren.
