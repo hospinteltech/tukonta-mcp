@@ -353,20 +353,21 @@ test("Codex получает ссылку даже при объявленном
   expect(request).not.toHaveBeenCalled();
 });
 
-test("при отказе хранилища удалить ключ профиль остаётся подключён", async () => {
+test("при отказе хранилища удалить ключ отключение профиля завершается с предупреждением", async () => {
   const ref = "tukonta-mcp/sandbox";
   memory.set(ref, key);
   writeFileSync(path, JSON.stringify({
     ...fixture, companies: { ...fixture.companies, sandbox: { ...fixture.companies.sandbox, keyRef: ref } },
   }));
-  const before = loadConfig(path);
   store.delete.mockRejectedValueOnce(new Error(key));
   await connect();
   const requested = await call("remove_company", { profile: "sandbox", nextDefault: "other" });
   const result = await call("remove_company", { profile: "sandbox", confirmation: `да ${String(requested.structuredContent?.code)}` });
-  expect(result.isError).toBe(true);
+  expect(result.isError).toBeFalsy();
+  expect(responseText(result)).toContain(translate("ru", "keyStore.couldNotRemoveOldEntry"));
   expect(JSON.stringify(result)).not.toContain(key);
-  expect(loadConfig(path)).toEqual(before);
+  expect(loadConfig(path).default).toBe("other");
+  expect(loadConfig(path).companies.sandbox).toBeUndefined();
   expect(memory.get(ref)).toBe(key);
 });
 
@@ -437,26 +438,65 @@ test.each([{ allowWrite: true }, { requireElicitation: false }])(
   },
 );
 
-test("утрата блокировки при замене ключа сохраняет прежний профиль и ключ", async () => {
+async function fileKeyStore() {
+  vi.stubEnv("HOME", dir);
+  vi.stubEnv("USERPROFILE", dir);
+  const { systemKeyStore } = await vi.importActual<typeof import("../src/config/key-store.js")>("../src/config/key-store.js");
+  return systemKeyStore(path, async () => ({}));
+}
+
+test("сбой после удаления старой записи оставляет новый ключ и возвращает предупреждение в MCP", async () => {
+  const fileStore = await fileKeyStore();
   const ref = "tukonta-mcp/sandbox";
   const sandbox = { ...fixture.companies.sandbox, keyEnv: undefined, keyRef: ref };
-  const before = JSON.stringify({ ...fixture, companies: { ...fixture.companies, sandbox } });
+  writeFileSync(path, JSON.stringify({ ...fixture, companies: { ...fixture.companies, sandbox } }));
+  await fileStore.set(ref, legacyKey);
+  store.set.mockImplementationOnce(async (newRef, value) => { await fileStore.set(newRef, value); });
+  store.delete.mockImplementationOnce(async (oldRef) => {
+    await fileStore.delete(oldRef);
+    throw new Error(legacyKey);
+  });
+  await connect();
+  const { url, requestId } = await start("update_company", { profile: "sandbox" });
+  const checkId = await checkCompany(url, key);
+  const saved = await post(url, { action: "save", checkId, settings: { ...settings, name: "sandbox" } });
+  expect(saved.status).toBe(200);
+  const newRef = loadConfig(path).companies.sandbox.keyRef!;
+  expect(newRef).not.toBe(ref);
+  expect(await fileStore.get(newRef)).toBe(key);
+  expect(await fileStore.get(ref)).toBeUndefined();
+  const result = await call("update_company", { requestId });
+  expect(result.isError).toBeFalsy();
+  expect(responseText(result)).toContain(translate("ru", "keyStore.couldNotRemoveOldEntry"));
+  expect(JSON.stringify(result)).not.toContain(legacyKey);
+}, 15_000);
+
+test("утрата блокировки до публикации оставляет новый ключ и прежние записи в файловом хранилище", async () => {
+  const fileStore = await fileKeyStore();
+  const ref = "tukonta-mcp/sandbox";
+  const otherRef = "tukonta-mcp/other";
+  const sandbox = { ...fixture.companies.sandbox, keyEnv: undefined, keyRef: ref };
+  const other = { ...fixture.companies.other, keyEnv: undefined, keyRef: otherRef };
+  const before = JSON.stringify({ ...fixture, companies: { sandbox, other } });
   writeFileSync(path, before);
-  memory.set(ref, legacyKey);
+  await fileStore.set(ref, legacyKey);
+  await fileStore.set(otherRef, wrongKey);
   await connect();
   const { url } = await start("update_company", { profile: "sandbox" });
   const checkId = await checkCompany(url, key);
   store.set.mockImplementationOnce(async (newRef, value) => {
-    memory.set(newRef, value);
+    await fileStore.set(newRef, value);
     renameSync(path + ".lock", path + ".replaced");
     writeFileSync(path + ".lock", "{}");
   });
   const saved = await post(url, { action: "save", checkId, settings: { ...settings, name: "sandbox" } });
   expect(saved.status).toBe(400);
   expect(readProfileFile()).toBe(before);
-  expect(await store.get(loadConfig(path).companies.sandbox.keyRef!)).toBe(legacyKey);
-  expect(memory.size).toBe(1);
-});
+  expect(await fileStore.get(ref)).toBe(legacyKey);
+  expect(await fileStore.get(otherRef)).toBe(wrongKey);
+  expect(await fileStore.get(store.set.mock.calls[0][0])).toBe(key);
+  expect(store.delete).not.toHaveBeenCalled();
+}, 15_000);
 
 test("замена ключа сохраняет прежнюю запись, пока на неё ссылается другой профиль", async () => {
   const ref = "tukonta-mcp/sandbox";

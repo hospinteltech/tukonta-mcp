@@ -72,7 +72,7 @@ async function checkStorage(path: string, store: KeyStore, output: (message: str
       let written: KeyStoreBackend | void = undefined;
       let failure: SetupError | undefined;
       try {
-        written = await store.set(ref, value, { newEntry: true });
+        written = await store.set(ref, value);
         if (await store.get(ref) !== value) throw storageError(undefined, path, "read-test-key");
       } catch (error) {
         failure = setupError(error, "probe-storage", t("check.couldNotWriteTestEntry"), path);

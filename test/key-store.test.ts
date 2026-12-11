@@ -2,7 +2,7 @@ import { chmodSync, mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test, vi } from "vitest";
-import { saveCompany } from "../src/config/company-management.js";
+import { removeCompany, saveCompany } from "../src/config/company-management.js";
 import { getProfileSettings, loadConfig } from "../src/config/index.js";
 import { systemKeyStore } from "../src/config/key-store.js";
 
@@ -48,7 +48,7 @@ test("файловое хранилище поддерживает добавл�
   vi.stubEnv("TUKONTA_MCP_CONFIG", join(dir, "profiles.json"));
   const path = join(dir, "profiles.json");
   const key = "tuk_test_synthetic_first_company";
-  const native = vi.fn(async () => { throw new Error("keyring unavailable"); });
+  const native = vi.fn(unavailable);
   const store = systemKeyStore(path, native);
   try {
     await saveCompany(path, store, { env: "sandbox", companyId: 11, key, replaceKey: true, matches: [] },
@@ -82,3 +82,54 @@ test("файловое хранилище поддерживает добавл�
     rmSync(dir, { recursive: true, force: true });
   }
 }, 15_000);
+
+test("запись в системное хранилище с последующим исключением не оставляет файловую копию", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "t64-key-store-"));
+  vi.stubEnv("HOME", dir);
+  vi.stubEnv("USERPROFILE", dir);
+  const path = join(dir, "profiles.json");
+  const key = "tuk_test_synthetic_system";
+  let value: string | null = null;
+  const native = vi.fn(async (_service: string, _ref: string, action: string, secret?: string) => {
+    if (action === "set") {
+      value = secret!;
+      throw new Error();
+    }
+    if (action === "delete") value = null;
+    return { value };
+  });
+  const store = systemKeyStore(path, native);
+  const set = vi.spyOn(store, "set");
+  const signal = new AbortController().signal;
+  try {
+    await saveCompany(path, store, { env: "sandbox", companyId: 11, key, replaceKey: true, matches: [] },
+      { name: "demo", allowWrite: false, documentLanguage: "es", makeDefault: true }, undefined, signal);
+    await expect(set.mock.results[0].value).resolves.toBe("system");
+    const profile = getProfileSettings("demo", loadConfig(path));
+    const ref = profile.keyRef!;
+    expect(await store.get(ref)).toBe(key);
+    expect(readdirSync(dir, { recursive: true }).filter((name) => String(name).includes("keys-"))).toEqual([]);
+    await removeCompany(path, store, profile, null, signal);
+    expect(await store.get(ref)).toBeUndefined();
+    expect(native.mock.calls.map((call) => call[2])).toEqual(["set", "get", "get", "delete", "get"]);
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("отказ в доступе к открытому системному хранилищу не создаёт файловую копию", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "t64-key-denied-"));
+  vi.stubEnv("HOME", dir);
+  vi.stubEnv("USERPROFILE", dir);
+  const native = vi.fn(async () => { throw new Error("Access denied"); });
+  try {
+    const store = systemKeyStore(join(dir, "config.json"), native);
+    await expect(store.set("tukonta-mcp/demo", "tuk_test_synthetic_denied")).rejects.toThrow("Не удалось открыть хранилище ключей");
+    expect(native).toHaveBeenCalledTimes(2);
+    expect(readdirSync(dir)).toEqual([]);
+  } finally {
+    vi.unstubAllEnvs();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

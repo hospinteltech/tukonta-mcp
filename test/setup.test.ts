@@ -347,6 +347,59 @@ command = "other"
     expect(log.join(" ")).not.toMatch(/tuk_test_/u);
   });
 
+  it.each(["same", "replace", "shared", "cleanup throws"] as const)(
+    "publishes the migrated profile before cleaning up its old file entry (%s)", async (state) => {
+      vi.stubEnv("HOME", home);
+      vi.stubEnv("USERPROFILE", home);
+      const before = legacy();
+      const ref = "tukonta-mcp/existing";
+      const oldKey = "tuk_test_synthetic_prior";
+      const config = JSON.parse(before.profileText);
+      config.companies.one.keyRef = ref;
+      if (state === "shared") config.companies.neighbor = { ...config.companies.one, keyEnv: undefined };
+      write(profiles, JSON.stringify(config));
+      const fileStore = systemKeyStore(profiles, async () => ({}));
+      await fileStore.set(ref, state === "same" ? keyA : oldKey);
+      const set = vi.spyOn(fileStore, "set");
+      const originalDelete = fileStore.delete;
+      let refAtRemoval: string | undefined;
+      const remove = vi.spyOn(fileStore, "delete").mockImplementation(async (oldRef) => {
+        refAtRemoval = JSON.parse(text(profiles)).companies.one.keyRef;
+        await originalDelete(oldRef);
+        if (state === "cleanup throws") throw new Error(oldKey);
+      });
+      vi.stubGlobal("fetch", (_url: string, init?: RequestInit) => {
+        const key = new Headers(init?.headers).get("x-api-key");
+        return Promise.resolve(key === oldKey ? new Response(null, { status: 401 })
+          : Response.json({ id: key === keyA ? 11 : 22, business_name: "Synthetic company", cif: "X" }));
+      });
+      expect(await execute("setup", vi.fn(async () => true), { storeFor: () => fileStore })).toBe(true);
+      const saved = JSON.parse(text(profiles)).companies;
+      expect(saved.one).not.toHaveProperty("keyEnv");
+      expect(await fileStore.get(saved.one.keyRef)).toBe(keyA);
+      expect(await fileStore.get(saved.two.keyRef)).toBe(keyB);
+      if (state === "same") {
+        expect(saved.one.keyRef).toBe(ref);
+        expect(set).toHaveBeenCalledExactlyOnceWith(saved.two.keyRef, keyB);
+      } else {
+        expect(saved.one.keyRef).not.toBe(ref);
+        expect(set).toHaveBeenCalledWith(saved.one.keyRef, keyA);
+      }
+      if (state === "shared") {
+        expect(saved.neighbor.keyRef).toBe(ref);
+        expect(await fileStore.get(ref)).toBe(oldKey);
+      }
+      if (state === "replace" || state === "cleanup throws") {
+        expect(remove).toHaveBeenCalledExactlyOnceWith(ref);
+        expect(refAtRemoval).toBe(saved.one.keyRef);
+        expect(await fileStore.get(ref)).toBeUndefined();
+      } else {
+        expect(remove).not.toHaveBeenCalled();
+      }
+      expect(log.includes(translate("ru", "keyStore.couldNotRemoveOldEntry"))).toBe(state === "cleanup throws");
+      expect(log.join(" ")).not.toContain(oldKey);
+    }, 20_000);
+
   it("keeps the original files and skips store writes when the second company ID is wrong", async () => {
     const before = legacy();
     mockTukonta(999);
@@ -435,7 +488,7 @@ command = "other"
     store.get = async () => undefined;
     store.delete = async () => { throw new Error(keyA); };
     expect(await execute("setup", vi.fn(async () => true), {}, true)).toBe(false);
-    expect(log).toContain("Не удалось восстановить прежнее состояние записи в хранилище ключей.");
+    expect(log).toContain(translate("ru", "migrate.couldNotRemoveUnpublishedKey"));
     expect(log).toContain(`Откат выполнен частично. Проверьте подключение командой npx -y @hospinteltech/tukonta-mcp@${manifest.version} setup --check`);
     expect(log.join("\n")).not.toContain(keyA);
     expect(text(codex)).toBe(before.config);
@@ -493,21 +546,23 @@ command = "other"
     expect(existsSync(profiles)).toBe(false);
   });
 
-  it("restores keys and profiles when migration reaches a configuration that cannot be registered", async () => {
+  it("keeps the published profiles and their keys if the Codex registration fails", async () => {
     const before = legacy();
     const remoteConfig = before.config.replace('command = "node"', 'url = "https://example.test/mcp"');
     write(codex, remoteConfig);
     write(codex + ".bak", "# backup before migration\n");
     mockTukonta(22);
     expect(await execute("setup", vi.fn(async () => true))).toBe(false);
-    expect(log).toContain("Ничего не изменено, прежнее подключение работает.");
+    expect(log).toContain(translate("ru", "migrate.profilesSavedCodexUpdateFailed"));
     expect(text(codex)).toBe(remoteConfig);
     expect(text(codex + ".bak")).toBe("# backup before migration\n");
-    expect(text(profiles)).toBe(before.profileText);
-    expect(keys.size).toBe(0);
+    const saved = JSON.parse(text(profiles)).companies;
+    expect([...keys]).toEqual([[saved.one.keyRef, keyA], [saved.two.keyRef, keyB]]);
+    expect(saved.one).not.toHaveProperty("keyEnv");
+    expect(saved.two).not.toHaveProperty("keyEnv");
   });
 
-  it.runIf(process.platform === "linux")("uses the private file when the available native store rejects writes", async () => {
+  it.runIf(process.platform === "linux")("uses the private file when native write verification finds no entry", async () => {
     legacy();
     mockTukonta(22);
     const native = vi.fn(async (_service: string, _ref: string, action: string) => {
@@ -528,7 +583,7 @@ command = "other"
     expect(text(path)).toBe(storageBefore);
     expect(log.join("\n")).not.toContain(keyA);
     expect(log.join("\n")).not.toContain(keyB);
-    expect(native.mock.calls.map((call) => call[2])).toEqual(["set", "set", "set"]);
+    expect(native.mock.calls.map((call) => call[2])).toEqual(["set", "get", "set", "get", "set", "get"]);
   });
 
   it.runIf(process.platform === "linux")("times out a native write blocked by an unlock prompt and uses the private file", async () => {
@@ -537,6 +592,7 @@ command = "other"
     write(binding, `
       const { writeFileSync } = require("node:fs");
       exports.AsyncEntry = class {
+        getPassword() { return null; }
         setPassword() {
           writeFileSync(${JSON.stringify(started)}, "");
           return new Promise(() => setInterval(() => {}, 1000));
@@ -546,7 +602,7 @@ command = "other"
     vi.stubEnv("NAPI_RS_NATIVE_LIBRARY_PATH", binding);
     const nativeStore = systemKeyStore(profiles);
     const ref = "tukonta-mcp/blocked-test";
-    expect(await nativeStore.set(ref, keyA, { newEntry: true })).toBe("file");
+    expect(await nativeStore.set(ref, keyA)).toBe("file");
     expect(existsSync(started)).toBe(true);
     expect(await nativeStore.get(ref)).toBe(keyA);
     await nativeStore.delete(ref);

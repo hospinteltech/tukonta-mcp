@@ -9,7 +9,7 @@ import type { AsyncEntry } from "@napi-rs/keyring";
 
 export interface KeyStore {
   get(ref: string): Promise<string | undefined>;
-  set(ref: string, key: string, options?: { newEntry?: boolean }): Promise<KeyStoreBackend | void>;
+  set(ref: string, key: string): Promise<KeyStoreBackend | void>;
   delete(ref: string): Promise<void>;
 }
 
@@ -180,18 +180,16 @@ export function systemKeyStore(configPath: string, native: NativeAction = access
         throw new KeyStoreError(error);
       }
     },
-    async set(ref, key, { newEntry = false } = {}) {
+    async set(ref, key) {
       try {
         if (!readKeys(path).has(ref)) {
           try {
             if ((await native(service, ref, "set", key)).value === null) return "system";
           } catch (error) {
-            if (!newEntry) {
-              // An older system entry would reappear if a file entry shadowed it and was later removed.
-              const { value } = await native(service, ref, "get");
-              if (value === key) return "system";
-              if (value != null) throw error;
-            }
+            // Confirm the write's outcome before using the fallback file.
+            const { value } = await native(service, ref, "get");
+            if (value === key) return "system";
+            if (value !== null) throw error;
           }
         }
         const keys = readKeys(path);
