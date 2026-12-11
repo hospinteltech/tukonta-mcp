@@ -86,8 +86,11 @@ export function registerCompanyManagementTools(
     scope.forget(saved.name);
     const context = companyContext({ name: saved.name, env: saved.env }, saved.company);
     const action = saved.previousName ? t("companyManagement.updated") : t("companyManagement.added");
+    const warning = "keyCleanupFailed" in saved && saved.keyCleanupFailed
+      ? "\n" + t("keyStore.couldNotRemoveOldEntry") : "";
     return toolResult(t("companyManagement.company", { name: saved.name, action, env: environmentName(saved.env) }) +
-      t("companyManagement.tukontaVerifiedNif", { business_name: quotedRecordText(saved.company.business_name), cif: quotedRecordText(saved.company.cif) }), { context });
+      t("companyManagement.tukontaVerifiedNif", { business_name: quotedRecordText(saved.company.business_name), cif: quotedRecordText(saved.company.cif) }) +
+      warning, { context });
   }
 
   function pageLink(requestId: string, session: PageSession): CallToolResult {
@@ -227,13 +230,13 @@ export function registerCompanyManagementTools(
   async function finishRemoval(removal: Removal, signal: AbortSignal) {
     const { path, profile, nextDefault, context } = removal;
     if (Date.now() >= removal.expiresAt) throw new CompanySettingsError("companyManagement.confirmationExpiredRequestRemovalAgain");
-    await removeCompany(path, keyStore(path), profile, nextDefault, signal);
+    const keyCleanupFailed = await removeCompany(path, keyStore(path), profile, nextDefault, signal);
     scope.forget(profile.name);
     const change = nextDefault ? t("companyManagement.nowDefaultCompany", { nextDefault }) : "";
     return toolResult(withContext(t("companyManagement.connectionRemovedTukontaDataUnaffected", {
       name: profile.name,
       change,
-    }), context), { context });
+    }) + (keyCleanupFailed ? "\n" + t("keyStore.couldNotRemoveOldEntry") : ""), context), { context });
   }
 
   server.addTool("remove_company", {

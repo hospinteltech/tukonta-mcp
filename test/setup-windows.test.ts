@@ -384,7 +384,12 @@ describe("Windows setup", () => {
     const saved = JSON.parse(text(profiles));
     expect(saved.default).toBe("hit");
     expect(Object.keys(saved.companies)).toEqual(["hit", "preserved", "hit-2", "main"]);
-    expect(keys.get(ref)).toBe(synthetic[0]);
+    expect(keys.get(saved.companies.preserved.keyRef)).toBe(synthetic[0]);
+    if (state === "same") expect(saved.companies.preserved.keyRef).toBe(ref);
+    else {
+      expect(saved.companies.preserved.keyRef).not.toBe(ref);
+      expect(keys.has(ref)).toBe(false);
+    }
     expect(text(codex + ".bak")).not.toContain(synthetic[0]);
   });
 
@@ -436,7 +441,7 @@ describe("Windows setup", () => {
     expect(output.at(-1)).toBe("Ключи остались в настройках Codex. Перенести их можно, запустив установку снова.");
   });
 
-  it("keeps a missing profile file absent during verification and after a registration error", async () => {
+  it("creates profiles after verification and keeps them after a registration error", async () => {
     write(codex, text(codex).replace('command = "wsl.exe"', 'url = "https://example.test/mcp"'));
     const before = text(codex);
     settings.lookup = async (p) => {
@@ -446,8 +451,10 @@ describe("Windows setup", () => {
     };
     expect(await run()).toBe(false);
     expect(text(codex)).toBe(before);
-    expect(existsSync(profiles)).toBe(false);
-    expect(keys.size).toBe(0);
+    const saved = Object.values(JSON.parse(text(profiles)).companies) as { keyRef: string }[];
+    expect(saved).toHaveLength(3);
+    expect(saved.map(({ keyRef }) => keys.get(keyRef))).toEqual(synthetic);
+    expect(output).toContain(translate("ru", "migrate.profilesSavedCodexUpdateFailed"));
   });
 
   it("reports the WSL path in --check without launching Codex or creating a misplaced profile", async () => {
