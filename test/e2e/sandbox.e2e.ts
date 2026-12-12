@@ -720,7 +720,9 @@ test("8. Оплата выпущенного счёта сохраняет сп�
   const { api } = fixture();
   const before = await api.detail<Document>("invoices", invoiceId);
   expect(before.transactions).toMatchObject([{ amount: 1166, charged: false }]);
+  const earlier = await call("prepare_payment", { invoiceId, amount: 40, date: today });
   const result = await write("prepare_payment", { invoiceId, full: true, date: today }, "recorded");
+  expect((await finish(earlier)).text).toContain(translate("en", "writeConfirmation.thisPreviewCanNoLonger"));
   expect(result).toMatchObject({ amountCents: 116600, remainingCents: 0 });
   const after = await api.detail<Document>("invoices", invoiceId);
   expect(after.transactions).toMatchObject([{ amount: 1166, charged: true }]);

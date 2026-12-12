@@ -582,7 +582,8 @@ test("updates a negative schedule on a rectificativa", async () => {
   expect(JSON.parse(String(put.mock.calls[0][0].body)).transactions).toMatchObject([payment]);
 });
 
-test("REL-2: поздний ответ GET первой правки не выдаёт токен после второй правки", async () => {
+test.each(["company", "invoice"])("REL-2: поздний GET %s первой правки не выдаёт токен после второй правки", async (step) => {
+  const path = step === "company" ? "/v1/company/" : `/v1/invoices/${current.id}`;
   await connect(() => accept);
   let entered!: () => void;
   let release!: () => void;
@@ -590,7 +591,7 @@ test("REL-2: поздний ответ GET первой правки не выд
   const blocked = new Promise<void>((resolve) => { release = resolve; });
   const originalFetch = fetch;
   vi.stubGlobal("fetch", async (url: string, options: RequestInit) => {
-    if (new URL(url).pathname === `/v1/invoices/${current.id}`) {
+    if (new URL(url).pathname === path) {
       vi.stubGlobal("fetch", originalFetch);
       entered();
       await blocked;

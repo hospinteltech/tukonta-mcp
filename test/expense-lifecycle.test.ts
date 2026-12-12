@@ -348,7 +348,33 @@ test.each(["home", "temp", "page"])("заменяет PDF после подтв�
       body: bytes,
     });
     expect(uploaded.status).toBe(200);
-    preview = await call("prepare_attach_expense_pdf", { uploadFor: pending.structuredContent?.uploadFor });
+    const resume = () => call("prepare_attach_expense_pdf", { uploadFor: pending.structuredContent?.uploadFor });
+    let entered!: () => void;
+    let release!: () => void;
+    const started = new Promise<void>((resolve) => { entered = resolve; });
+    const both = new Promise<void>((resolve) => { release = resolve; });
+    const original = fetchMock.getMockImplementation()!;
+    // Both calls must reach the expense GET, then the stale one finishes first.
+    let reads = 0;
+    fetchMock.mockImplementation(async (url, options) => {
+      if (new URL(String(url)).pathname === path) {
+        if (++reads === 1) {
+          entered();
+          await both;
+        } else {
+          fetchMock.mockImplementation(original);
+          release();
+          await first;
+        }
+      }
+      return original(url, options);
+    });
+    const first = resume();
+    await started;
+    const second = resume();
+    expect(card(await first)).toContain("Эту карточку уже нельзя подтвердить");
+    preview = await second;
+    expect(preview.structuredContent?.status).toBe("preview");
   }
   expect(card(preview)).toContain("Если у расхода уже есть PDF, он будет заменён");
   expect(post).not.toHaveBeenCalled();
