@@ -6,12 +6,18 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { StaticToolServer } from "../src/tools/static-server.js";
 import { CallToolResultSchema, ElicitRequestSchema, type ElicitResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { withLanguage, translate } from "../src/i18n/index.js";
+import { deleteMissing } from "../src/write/delete-draft.js";
 import { createCompanyScope } from "../src/tools/context.js";
 import { registerDeleteDocument } from "../src/tools/prepare-delete-document.js";
 import { OperationPipeline } from "../src/write/operation.js";
 import { PendingJournal } from "../src/write/pending.js";
 import expenseEvidence from "./fixtures/expenses/live-delete-draft.json" with { type: "json" };
 import invoiceEvidence from "./fixtures/invoices/live-delete-draft.json" with { type: "json" };
+
+test.each(["en", "ru", "es", "eu"] as const)("localizes missing income at call time (%s)", (language) => {
+  expect(withLanguage(language, () => deleteMissing.income)).toBe(translate(language, "incomes.incomeRecordNotFoundThis"));
+});
 
 const sandboxKey = "tuk_test_T19_fixture";
 const productionKey = "tuk_T19_production_fixture";
@@ -347,6 +353,7 @@ test.each(["absent", "present", "read failed"] as const)("потерянный �
     expect(card(result)).toContain("сверено по чтению");
   } else {
     expect(result.structuredContent?.status).toBe("unknown");
+    expect(card(result)).toMatch(/prepare_delete_document.*kind.*id.*operationId.*resolvePending/u);
     expect(card(result)).toContain("Результат операции «Удалить документ» неизвестен. Проверьте расход ID");
   }
   expect((await confirm(preview)).isError).toBe(true);

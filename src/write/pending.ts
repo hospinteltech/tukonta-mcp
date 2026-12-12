@@ -1,15 +1,14 @@
 import { t } from "../i18n/index.js";
 import { createHash, randomUUID } from "node:crypto";
 import {
-  closeSync, fsyncSync, lstatSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync,
+  closeSync, fsyncSync, mkdirSync, openSync, readFileSync, renameSync, unlinkSync, writeFileSync,
 } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
 import { lockFile } from "../config/file-lock.js";
 import { environmentSchema } from "../config/index.js";
-import { createDeadline, timeRemaining, TukontaError, type RequestContext } from "../tukonta/client.js";
-import { quotedRecordText } from "./document-language.js";
+import { timeRemaining, TukontaError, type RequestContext } from "../tukonta/client.js";
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/u);
 const pendingSchema = z.strictObject({
@@ -107,39 +106,6 @@ function loadReceipts(directory: string): Record<string, Receipt> {
   return raw === undefined ? {} : z.record(digest, receiptSchema).parse(JSON.parse(raw));
 }
 
-const legacySchema = z.object({
-  operationId: z.uuid(), tool: z.string(), profile: z.string(), env: environmentSchema, companyId: z.string(),
-  time: z.iso.datetime(), state: z.enum(["prepared", "sent", "unknown", "confirmed"]), step: z.string(),
-}).loose();
-type Legacy = z.infer<typeof legacySchema>;
-
-function migrate(raw: string) {
-  const latest = new Map<string, Legacy>();
-  for (const line of raw.split("\n")) {
-    if (!line.trim()) continue;
-    const event = legacySchema.parse(JSON.parse(line));
-    latest.set(`${event.operationId}:${event.step}`, event);
-  }
-  const receipts: Record<string, Receipt> = {};
-  const unresolved: string[] = [];
-  for (const event of latest.values()) {
-    if (event.tool === "email_invoice" && event.state === "confirmed" && event.outcome === "emailed") {
-      const id = z.string().parse(event.invoiceId);
-      const key = receiptKey(event.env, event.companyId, id);
-      if (!receipts[key] || receipts[key].time <= event.time) {
-        receipts[key] = receiptSchema.parse({ time: event.time, recipientHash: event.recipientHash });
-      }
-    }
-    if (event.state === "sent" || event.state === "unknown") {
-      const id = event.documentId ?? event.invoiceId ?? event.expenseId ?? event.incomeId ?? event.partyId ?? event.resultId;
-      unresolved.push(typeof id === "string" ? `${event.tool} (ID ${quotedRecordText(id)})` : event.tool);
-    }
-  }
-  return { receipts, warning: unresolved.length
-    ? () => t("pending.checkPendingOperationsOldJournal", { value: unresolved.join(", ") })
-    : undefined };
-}
-
 export type PendingChanges = {
   entries: readonly PendingOperation[];
   save(entry: PendingOperation): void;
@@ -153,14 +119,6 @@ export class PendingJournal {
 
   constructor(private readonly directory = join(homedir(), ".local", "state", "tukonta-mcp")) {}
 
-  async initialize(): Promise<void> {
-    const legacy = ignoreMissing(() => lstatSync(join(this.directory, "write-journal.jsonl")));
-    // If a pending journal exists, let the first operation surface any corruption.
-    if (legacy && !ignoreMissing(() => lstatSync(join(this.directory, "pending.json")))) {
-      await this.locked(createDeadline(1000), () => {});
-    }
-  }
-
   generation(): string | undefined {
     return storage(() => readIfPresent(join(this.directory, "pending-generation.json")));
   }
@@ -169,17 +127,6 @@ export class PendingJournal {
     const warning = this.#warning;
     this.#warning = undefined;
     return warning?.();
-  }
-
-  #archiveLegacy(legacy: string, assertOwner: () => void): void {
-    assertOwner();
-    renameSync(legacy, join(this.directory, "write-journal.old.jsonl"));
-    const oldLock = join(this.directory, "write-journal.lock");
-    const stat = ignoreMissing(() => lstatSync(oldLock));
-    if (stat?.isFile()) {
-      ignoreMissing(() => unlinkSync(oldLock));
-    }
-    syncDirectory(this.directory);
   }
 
   #load(path: string, assertOwner: () => void): PendingOperation[] {
@@ -211,25 +158,6 @@ export class PendingJournal {
       }
     }
 
-    const legacy = join(this.directory, "write-journal.jsonl");
-    if (ignoreMissing(() => lstatSync(legacy)) === undefined) return entries;
-    let imported: ReturnType<typeof migrate>;
-    try { imported = migrate(readIfPresent(legacy) ?? ""); } catch {
-      imported = { receipts: {}, warning: () => t("pending.couldNotReadOldJournal") };
-    }
-    const { receipts, warning } = imported;
-    if (Object.keys(receipts).length) {
-      const current = loadReceipts(this.directory);
-      for (const [key, receipt] of Object.entries(receipts)) {
-        if (!current[key] || current[key].time < receipt.time) current[key] = receipt;
-      }
-      save(this.directory, join(this.directory, receiptFile), current, assertOwner);
-    }
-    this.#archiveLegacy(legacy, assertOwner);
-    if (warning) {
-      const earlier = this.#warning;
-      this.#warning = earlier ? () => `${earlier()}\n${warning()}` : warning;
-    }
     return entries;
   }
 

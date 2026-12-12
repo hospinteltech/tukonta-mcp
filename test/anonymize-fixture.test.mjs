@@ -28,3 +28,8 @@ test("обезличивание заменяет данные, сохраняя
   });
   expect(source.document.id).toBe("real-record-id");
 });
+
+test.each(["size", "list_changed", "duplicate_ids", "count_mismatch"])("preserves %s and anonymizes summary and activity fields", (stopReason) => {
+  expect(anonymizeFixture({ stopReason, summary: "Private", epigraph: "101", vat_regime: "general", income_type: "service" }))
+    .toEqual({ stopReason, summary: "fixture", epigraph: "12345", vat_regime: "fixture", income_type: "fixture" });
+});

@@ -474,19 +474,20 @@ describe("Windows setup", () => {
     expect(JSON.parse(text(claude)).mcpServers.tukonta.env.TUKONTA_MCP_CONFIG).toBe(old);
   });
 
-  it("removes only an exactly empty profile and empty parents up to home", async () => {
+  it("removes only an exactly empty profile and leaves its parent directories", async () => {
     // The cleanup deliberately refuses symlink ancestors, including /var on macOS.
     const root = resolve(realpathSync.native(dir), "old-drive", "home");
     const target = join(root, "u", ".config", "tukonta-mcp", "config.json");
     for (const contents of ['{"default":"a","companies":{"a":{}}}', '{"default":null,"companies":{},"keep":true}']) {
       write(target, contents);
-      await cleanDisplacedProfile(target, root, () => []);
+      await cleanDisplacedProfile(target, () => []);
       expect(text(target)).toBe(contents);
     }
     write(target, empty);
-    await cleanDisplacedProfile(target, root, () => []);
+    await cleanDisplacedProfile(target, () => []);
     expect(existsSync(target + ".lock")).toBe(false);
-    expect(existsSync(root)).toBe(false);
+    expect(existsSync(target)).toBe(false);
+    expect(existsSync(dirname(target))).toBe(true);
     expect(existsSync(dirname(root))).toBe(true);
   });
 });

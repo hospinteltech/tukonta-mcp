@@ -404,7 +404,7 @@ test.each([
   expect(fetchMock).not.toHaveBeenCalled();
 });
 
-test.each([false, true])("timely form consent survives expiry unless the preview is replaced (replaced: %s)", async (replaced) => {
+test.each([false, true])("timely form consent cannot authorize an expired or replaced card (replaced: %s)", async (replaced) => {
   vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
 
   let startGet!: () => void;
@@ -429,8 +429,7 @@ test.each([false, true])("timely form consent survives expiry unless the preview
   let replacement: ReturnType<typeof prepare> | undefined;
   try {
     expect(await Promise.race([getStarted, confirmation])).toBeUndefined();
-    // Run the preview cleanup timer while the accepted response still waits for the GET.
-    await vi.advanceTimersByTimeAsync(2);
+    if (!replaced) await vi.advanceTimersByTimeAsync(2);
     if (replaced) {
       const providerRead = new Promise<void>((resolve) => {
         fetchMock.mockImplementation((...args) => {
@@ -454,12 +453,10 @@ test.each([false, true])("timely form consent survives expiry unless the preview
     // Let the replacement retry the journal lock after the first request releases it.
     await vi.advanceTimersByTimeAsync(25);
     expect((await replacement).structuredContent?.status).toBe("preview");
-    expect(result.isError).toBe(true);
-    expect(result.structuredContent?.summary).toContain("Эту карточку уже нельзя подтвердить");
-  } else {
-    expect(result.structuredContent?.status).toBe("created");
   }
-  expect(postExpense).toHaveBeenCalledTimes(replaced ? 0 : 1);
+  expect(result.isError).toBe(true);
+  expect(result.structuredContent?.summary).toContain("Эту карточку уже нельзя подтвердить");
+  expect(postExpense).not.toHaveBeenCalled();
 });
 
 test("отзыв согласия на перенос делает прежний токен непригодным", async () => {
@@ -1211,17 +1208,16 @@ test("сверяет график до цента, аннулирует стар
   expect(postExpense).toHaveBeenCalledOnce();
 });
 
-test("изменение графика совпавшего расхода требует пересмотреть разрешение на дубль", async () => {
+test("сохраняет разрешение на дубль при тех же ID без чтения графика совпадения", async () => {
   await connect();
   const payment = { date: base.date, amount: base.total, paid: false };
   expenses = [{ ...detailFixture, transactions: [payment] }];
   const preview = await prepare({ allowDuplicate: true, paid: true });
   expect(preview.structuredContent).toMatchObject({ status: "preview", matches: [detailFixture.id] });
   expenses = [{ ...detailFixture, transactions: [{ ...payment, paid: true }] }];
-  expect(await confirm(preview.structuredContent!)).toMatchObject({
-    isError: true, content: [{ text: expect.stringContaining("Совпадения изменились") }, { type: "text", text: expect.any(String) }],
-  });
-  expect(postExpense).not.toHaveBeenCalled();
+  expect((await confirm(preview.structuredContent!)).structuredContent?.status).toBe("created");
+  expect(postExpense).toHaveBeenCalledOnce();
+  expect(fetchMock.mock.calls.some(([url]) => String(url).endsWith("/expenses/" + detailFixture.id))).toBe(false);
 });
 
 test("создаёт подтверждённый расход только по согласованной карточке", async () => {

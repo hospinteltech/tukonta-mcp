@@ -1,6 +1,6 @@
 import { t } from "../i18n/index.js";
-import { lstatSync, realpathSync, rmdirSync, unlinkSync } from "node:fs";
-import { dirname, isAbsolute, relative, sep } from "node:path";
+import { lstatSync, realpathSync, unlinkSync } from "node:fs";
+import { dirname, relative } from "node:path";
 import { lockProfileFile } from "../config/profile-file.js";
 import { readText } from "./files.js";
 
@@ -24,7 +24,7 @@ function regularFile(path: string) {
   return true;
 }
 
-export async function cleanDisplacedProfile(path: string, pruneRoot: string, references: () => string[],
+export async function cleanDisplacedProfile(path: string, references: () => string[],
   output?: (line: string) => void) {
   try {
     const stat = lstatSync(path, { throwIfNoEntry: false });
@@ -51,12 +51,6 @@ export async function cleanDisplacedProfile(path: string, pruneRoot: string, ref
       assertOwner();
       unlinkSync(path);
     });
-    for (let dir = dirname(path); ; dir = dirname(dir)) {
-      const inside = relative(pruneRoot, dir);
-      if (inside === ".." || inside.startsWith(".." + sep) || isAbsolute(inside)) break;
-      try { rmdirSync(dir); } catch { break; } // Only empty directories, through the old drive's home folder.
-      if (!inside) break;
-    }
   } catch {
     output?.(t("cleanup.couldNotSafelyFinishCleaning", { path }));
   }

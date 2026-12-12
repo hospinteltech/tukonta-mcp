@@ -10,7 +10,7 @@ import { TukontaClient, TukontaError } from "../tukonta/client.js";
 import { hasSurchargeActivity, resolveProvider } from "../write/expense.js";
 import { expenseActivityIssue } from "../write/expense-activity.js";
 import {
-  buildExpenseUpdate, expenseConfirmInput, expenseShareCard, expenseStateFingerprint, expenseUpdateInput, expenseWithImputations,
+  buildExpenseUpdate, expenseSurchargeWarning, expenseConfirmInput, expenseShareCard, expenseStateFingerprint, expenseUpdateInput, expenseWithImputations,
   missingExpense, parseExpenseDraft, protectedExpense, readExpenseDraft, selectExpense, unverifiedExpenseShares,
 } from "../write/expense-update.js";
 import { changedDocumentActivity } from "../write/invoice-fields.js";
@@ -190,8 +190,8 @@ export function registerExpenseTool(server: StaticToolServer, pipeline: Operatio
           const { client, company: latest, request, result } = fresh;
           const reject = (message: string) => result(message, { status: "rejected", id }, true);
           const { body } = update;
-          const surchargeWarning = "expense_lines" in body && body.expense_lines.some((line) => line.surcharge_rate !== undefined) &&
-            !hasSurchargeActivity(latest.activities);
+          const surchargeWarning = "expense_lines" in body &&
+            expenseSurchargeWarning(body.expense_lines, hasSurchargeActivity(latest.activities));
           if (surchargeWarning !== update.surchargeWarning) return reject(t("prepareExpense.companySVatSchemeChanged"));
           if (changes.provider) {
             const { provider } = await resolveProvider(changes.provider, client, request);

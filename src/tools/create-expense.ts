@@ -8,7 +8,7 @@ import { z } from "zod";
 import { normalizeNif } from "../tukonta/read/parties.js";
 import {
   attachedPdfSchema, expenseAttachment, checkExpenseDraft, createdExpenseSchema, expenseBody, expenseCard, expenseInput,
-  expenseMatchesFingerprint, expensePaymentPlan, expenseSurchargeHint, expenseTotals, expenseWriteFingerprints,
+  expensePaymentPlan, expenseSurchargeHint, expenseTotals, expenseWriteFingerprints,
   findExpenseMatches, hasSurchargeActivity, resolveProvider, type ExpenseInput, type ExpenseDocument,
 } from "../write/expense.js";
 import { expenseActivityIssue } from "../write/expense-activity.js";
@@ -28,10 +28,7 @@ type Prepared = {
   dateChoice: DateChoice;
   selection: Pick<ExpenseInput, "providerId" | "providerNif">;
   supplier: { name: string; nif?: string; country?: string };
-  matchesFingerprint: string;
   surchargeWarning: boolean;
-  documentTotal: number;
-  allowDuplicate: boolean;
   pdfInfo?: PdfInfo;
   pdfPath?: string;
   uploaded?: ExpensePdf;
@@ -41,17 +38,13 @@ type PdfStatus = "attached" | "rejected" | "unknown" | "none";
 const noCompleteList = () => t("createExpense.couldNotCheckAllExpenses");
 const oldUpload = () => t("createExpense.linkExpiredOrPreviewWas");
 const hash = (value: string) => createHash("sha256").update(value).digest("hex");
-const fingerprint = ({ body, sourceDate, dateChoice, documentTotal, allowDuplicate, pdfInfo, matchesFingerprint, surchargeWarning }: Prepared) =>
-  hash(JSON.stringify({ body, sourceDate, moveToActivityStart: dateChoice.move, documentTotal, allowDuplicate,
-    pdfInfo, matchesFingerprint, surchargeWarning }));
-
 type ExpenseOutcome = {
   document: ExpenseDocument; operationId: string; confirmation: WriteCall["confirmation"];
   resultId?: string; reconciledByRead?: boolean; missingShares?: boolean;
 };
 
 function knownCreation(
-  event: ExpenseOutcome, context: CompanyContext, status: PdfStatus, attachment?: ReturnType<typeof expenseAttachment>, journalIssue = false,
+  event: ExpenseOutcome, context: CompanyContext, status: PdfStatus, attachment?: ReturnType<typeof expenseAttachment>,
 ) {
   const label = event.document.issued ? t("attachExpensePdf.confirmedExpense") : t("attachExpensePdf.expenseDraft");
   const draft = event.reconciledByRead ? t("createExpense.foundTukontaVerifiedReadingBack", { label }) : t("createExpense.createdTukonta", { label });
@@ -59,9 +52,8 @@ function knownCreation(
     : status === "unknown" ? " " + t("attachExpensePdf.pdfUploadResultUnknown", {
       direction: t("attachExpensePdf.checkExpenseAndAttachmentTukonta"),
     }) : status === "none" ? "" : t("createExpense.automaticPdfAttachmentCouldNot");
-  const journal = journalIssue ? t("createExpense.journalReportedErrorCheckDraft") : "";
   const missingShares = event.missingShares ? "\n" + t("expenseUpdate.sharesUnavailableAfterRecovery") : "";
-  return writeResult(`${draft}${pdf} ${confirmedBy(event)}${journal}${missingShares}`, context, {
+  return writeResult(`${draft}${pdf} ${confirmedBy(event)}${missingShares}`, context, {
     status: "created", id: event.resultId, operationId: event.operationId, confirmation: event.confirmation,
     issued: event.document.issued ?? false, pdfStatus: status, ...attachment, reconciledByRead: event.reconciledByRead ?? false,
   });
@@ -233,18 +225,15 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
             return result(t("createExpense.couldNotOpenPdfUpload"), {}, true);
           }
         }
-        const matchesFingerprint = await expenseMatchesFingerprint(client, matches, request);
-        if (!matchesFingerprint) return result(noCompleteList(), {}, true);
         const warning = matches.length ? t("createExpense.youAreAuthorizingAnotherExpense") : "";
         const prepared: Prepared = {
-          body, sourceDate: source.date, requestedEpigraph: source.epigraph, dateChoice, matchesFingerprint, surchargeWarning,
-          documentTotal: input.total, allowDuplicate: input.allowDuplicate ?? false,
+          body, sourceDate: source.date, requestedEpigraph: source.epigraph, dateChoice, surchargeWarning,
           selection: { providerId: input.providerId, providerNif: input.providerNif }, supplier: provider,
           card: card + warning, pdfInfo: file?.info, pdfPath: input.pdfPath, uploaded: upload?.pdf,
         };
         if (uploadFor) uploads.close(uploadFor);
         return pipeline.preview(call, {
-          ...target, formRequired, payload: fingerprint(prepared), card: prepared.card,
+          ...target, formRequired, payload: body, card: prepared.card,
           replacement: { key: dateChoice.key, value: JSON.stringify([dateChoice.move, dateChoice.expenseFields]) },
           title: body.issued ? t("createExpense.createConfirmedExpense") : t("createExpense.createExpenseDraft"),
           action: body.issued ? t("createExpense.createConfirmedExpenseAction") : t("createExpense.create"),
@@ -277,14 +266,14 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
             }
             const before = await findExpenseMatches(client, document, request);
             if (!before) return reject(noCompleteList());
-            if (JSON.stringify(before) !== JSON.stringify(matches) ||
-              await expenseMatchesFingerprint(client, before, request) !== prepared.matchesFingerprint) {
+            if (JSON.stringify(before) !== JSON.stringify(matches)) {
               return reject(t("createExpense.matchesChangedRequestNewPreview"), { matches: before });
             }
             let pdf = prepared.uploaded;
             if (prepared.pdfPath) {
               pdf = await readExpensePdf(prepared.pdfPath).catch(() => undefined);
-              if (!pdf || fingerprint({ ...prepared, pdfInfo: pdf.info }) !== fingerprint(prepared)) {
+              if (!pdf || pdf.info.name !== prepared.pdfInfo?.name || pdf.info.size !== prepared.pdfInfo.size ||
+                pdf.info.sha256 !== prepared.pdfInfo.sha256) {
                 return reject(t("createExpense.pdfChangedOrUnavailableRequest"));
               }
             }

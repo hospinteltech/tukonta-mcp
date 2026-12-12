@@ -9,7 +9,7 @@ import { documentText, quotedRecordText, expenseLanguageWarning } from "./docume
 import { calculateExpenseTotals, expenseLineTotals, expenseInput, investmentLabel, isInvestment, resolveProvider, surchargeActivityWarning } from "./expense.js";
 import { decimalVatRate } from "./invoice-draft.js";
 import { hash } from "./invoice-update.js";
-import { cents, euros } from "./money.js";
+import { paymentPlan, cents, euros } from "./money.js";
 
 const { providerId, providerNif, expenseNumber, date, note, foreignPurchase, epigraph, dueDate } = expenseInput.shape;
 const { concept, conceptTranslation, amount, expenseType, vatRate, retentionRate, surchargeRate, imputation } = expenseInput.shape.lines.element.shape;
@@ -210,6 +210,11 @@ export function expenseShareCard(lines: readonly ExpenseShareLine[], original: E
 export function unverifiedExpenseShares(sent: readonly ExpenseShareLine[], actual: ExpenseSnapshot) {
   return sent.flatMap(({ id, concept, imputation }, index) => {
     const recorded = (id ? actual.expense_lines.find((line) => line.id === id) : actual.expense_lines[index])?.imputation;
+    if (id && imputation !== undefined && recorded !== undefined && imputation !== recorded) {
+      return ["\n• " + quotedRecordText(concept) + " · " + t("expenseUpdate.shareMismatch", {
+        share: percent(imputation), actual: percent(recorded),
+      })];
+    }
     return imputation !== undefined && recorded === undefined ? [
       "\n• " + quotedRecordText(concept) + " · " + t("expenseUpdate.shareUnavailableAfterWrite", { share: percent(imputation) }),
     ] : [];
@@ -310,27 +315,6 @@ function applyLines(draft: Draft, changes: NonNullable<Changes["lines"]>) {
   return { lines, diff };
 }
 
-function paymentPlan(draft: Draft, newTotal: number) {
-  const { transactions } = draft;
-  const scheduled = transactions.reduce((sum, item) => sum + cents(item.amount), 0);
-  if (!transactions.length || scheduled === newTotal) return { transactions };
-  const [before] = transactions;
-  if (transactions.length === 1 && !before.paid && newTotal > 0 && before.amount > 0 &&
-    newTotal !== cents(draft.total_amount)) {
-    const after = { ...before, amount: newTotal / 100 };
-    return {
-      transactions: [after],
-      adjustment: { id: after.id, date: after.date, amount: after.amount, paid: false as const },
-      text: t("expenseUpdate.paymentDated", {
-        date: formatDate(before.date),
-        amount: euros.format(before.amount),
-        amount2: euros.format(after.amount),
-      }),
-    };
-  }
-  return { error: t("expenseUpdate.paymentScheduleDoesNotMatch") };
-}
-
 type ScheduleRow = Omit<Draft["transactions"][number], "id"> & { id?: string };
 
 function replacementSchedule(draft: Draft, { payments, dueDate }: Changes, newTotal: number) {
@@ -385,20 +369,27 @@ function validateCustomsLines(lines: WritableLine[], confirmed: boolean) {
   }
 }
 
+export function expenseSurchargeWarning(lines: { surcharge_rate?: number }[], hasActivity: boolean) {
+  return lines.some((line) => (line.surcharge_rate ?? 0) > 0) && !hasActivity;
+}
+
 export function buildExpenseUpdate(draft: Draft, changes: Changes, language: string, hasSurchargeActivity: boolean, nextProvider?: Provider, mode: "update" | "confirm" | "unconfirm" | "note" | "locked_schedule" = "update") {
   if (mode === "note") {
     const invalid = validateCustomsLines(draft.expense_lines, draft.issued);
     if (invalid) return { error: invalid };
     if (changes.note === undefined || changes.note === draft.note) return { error: t("expenseUpdate.enterNewExpenseNote") };
     const originalLineIds = draft.expense_lines.map((line) => line.id);
+    const body = { ...fullExpenseBody(draft), note: changes.note };
+    const surchargeWarning = expenseSurchargeWarning(body.expense_lines, hasSurchargeActivity);
     return {
       card: t("expenseUpdate.noteExpense", { value: draft.expense_number ? formatDocumentNumber(quotedRecordText(draft.expense_number)) : t("attachExpensePdf.noNumber") }) +
-        t("expenseUpdate.note", { value: draft.note ? quotedRecordText(draft.note) : t("expenseUpdate.empty"), value2: changes.note ? quotedRecordText(changes.note) : t("expenseUpdate.empty") }),
-      action: t("expenseUpdate.saveNote"), scheduleOriginalIds: undefined, body: { ...fullExpenseBody(draft), note: changes.note }, noteOnly: true as const,
+        t("expenseUpdate.note", { value: draft.note ? quotedRecordText(draft.note) : t("expenseUpdate.empty"), value2: changes.note ? quotedRecordText(changes.note) : t("expenseUpdate.empty") }) +
+        (surchargeWarning ? "\n" + surchargeActivityWarning() : ""),
+      action: t("expenseUpdate.saveNote"), scheduleOriginalIds: undefined, body, noteOnly: true as const,
       fingerprint: expenseStateFingerprint({ ...draft, note: changes.note }, originalLineIds),
       imputationHashes: draft.expense_lines.map((line) => hash(String(line.imputation))),
       observableChange: true, adjustsPayment: false, beforeCents: cents(draft.total_amount), afterCents: cents(draft.total_amount),
-      surchargeWarning: false, foreignPurchase: draft.is_purchased_in_foreign_provider_country, partialFingerprints: [],
+      surchargeWarning, foreignPurchase: draft.is_purchased_in_foreign_provider_country, partialFingerprints: [],
     };
   }
   if (mode === "locked_schedule") {
@@ -498,7 +489,7 @@ export function buildExpenseUpdate(draft: Draft, changes: Changes, language: str
     })] : []),
   ];
   const hasSurcharge = [...draft.expense_lines, ...lines].some((line) => line.surcharge_rate > 0);
-  const surchargeWarning = lines.some((line) => line.surcharge_rate > 0) && !hasSurchargeActivity;
+  const surchargeWarning = expenseSurchargeWarning(body.expense_lines, hasSurchargeActivity);
   const card = [
     mode === "confirm" ? t("expenseUpdate.confirmingExpense", { number: formatDocumentNumber(quotedRecordText(number)) }) : mode === "unconfirm" ? t("expenseUpdate.revertingExpenseDraft", { number: formatDocumentNumber(quotedRecordText(number)) })
       : draft.issued ? t("expenseUpdate.editConfirmedExpense") : t("expenseUpdate.editExpenseDraft"),

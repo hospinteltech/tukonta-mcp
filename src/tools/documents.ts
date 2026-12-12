@@ -53,9 +53,10 @@ export function registerDocumentTools(server: StaticToolServer, { withCompany }:
           value2: result.total ?? t("documents.unknownTotal"),
         }),
         result.complete ? t("documents.retrievalComplete") : t("documents.partialResult"),
-        listIntegritySummary(result.stopReason) ?? (sizeLimited ? sizeLimitSummary(result.nextOffset!)
-          : options.all === false && !result.error ? t("documents.returnedOnePage") : t("documents.stopped", { stopReason: result.stopReason })),
       ];
+      const detail = listIntegritySummary(result.stopReason) ?? (sizeLimited ? sizeLimitSummary(result.nextOffset!)
+        : options.all === false && !result.error ? t("documents.returnedOnePage") : undefined);
+      if (detail) summary.push(detail);
       if (options.epigraph && Array.isArray(company.activities) && company.activities.length === 1) {
         summary.push(t("documents.thisCompanyHasOneActivity"));
       }
@@ -128,7 +129,7 @@ export function registerDocumentTools(server: StaticToolServer, { withCompany }:
   server.addTool("get_invoice_pdf", {
     title: "Download an invoice PDF",
     description: "Save the invoice PDF and return a link.",
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: true },
     inputSchema: z.strictObject({ id: z.string().min(1), profile: profileSchema }),
   }, ({ id, profile: name }, { mcpReq: { signal } }) => withCompany(name, signal, async ({ profile, request, context }) => {
     const result = await getInvoicePdf(profile, id, request);

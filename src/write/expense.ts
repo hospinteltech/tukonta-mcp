@@ -270,17 +270,6 @@ export function expenseWriteFingerprints(body: ReturnType<typeof expenseBody>, e
   };
 }
 
-export async function expenseMatchesFingerprint(client: TukontaClient, matches: string[], request: RequestContext) {
-  const snapshots = [];
-  for (const id of matches) {
-    const record = await client.get(`/expenses/${encodeURIComponent(id)}`, {}, request,
-      expenseRecord.extend(comparisonFields.shape)).catch(() => undefined);
-    if (!record || record.id !== id) return;
-    snapshots.push([id, fieldFingerprints(record)]);
-  }
-  return digest(snapshots);
-}
-
 const draftRecord = expenseRecord.extend({
   issued: z.boolean(), note: z.string().nullish(), epigraph: z.string().trim().min(1).nullish(), ...comparisonFields.shape,
 });

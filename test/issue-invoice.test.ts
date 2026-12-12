@@ -455,6 +455,7 @@ test.each(["issued", "draft", "unavailable"] as const)("потерянный о�
   const result = await finish(preview);
   const completed = state === "issued";
   expect(result.structuredContent).toMatchObject({ status: completed ? "issued" : "unknown" });
+  if (!completed) expect(rendered(result)).toMatch(/prepare_issue_invoice.*invoiceId.*operationId.*resolvePending/u);
   expect(rendered(result)).toContain(completed ? "выпущен (сверено по чтению)" : `Проверьте счёт ID «${invoiceId}» в Tukonta`);
   expect((await finish(preview)).isError).toBe(true);
   expect(rendered(await finish(anotherPreview))).toContain(completed ? "Счёт уже выпущен"

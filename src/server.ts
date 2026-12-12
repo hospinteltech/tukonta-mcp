@@ -90,6 +90,4 @@ class TukontaStdioTransport extends StdioServerTransport {
   }
 }
 
-// If another process is migrating, the first write call will check the journal again.
-await journal.initialize().catch(() => undefined);
 serveStdio(buildServer, { transport: new TukontaStdioTransport() });

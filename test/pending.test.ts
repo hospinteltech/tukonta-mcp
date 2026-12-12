@@ -51,38 +51,11 @@ test("изолирует повреждённый pending.json и сообщае
   await journal.locked(createDeadline(), (changes) => expect(changes.entries).toEqual([pending]));
 });
 
-test("мигрирует последнюю квитанцию и рекомендует проверить только незавершённые действия", async () => {
-  const legacy = (state: PendingOperation["state"] | "prepared" | "confirmed", tool = "issue_invoice") => ({
-    ...row(), tool, step: tool === "email_invoice" ? "email" : "issue", state,
-    invoiceId: "invoice", note: "Конфиденциальное поле старого формата",
-  });
-  const active = legacy("sent");
-  const finished = { ...legacy("sent"), invoiceId: "finished-invoice" };
-  const emailed = { ...legacy("confirmed", "email_invoice"), outcome: "emailed", recipientHash: businessKey("recipient", "example") };
-  const log = [legacy("prepared"), active, { ...active, state: "unknown" }, finished, { ...finished, state: "confirmed" }, emailed]
-    .map((entry) => JSON.stringify(entry)).join("\n") + "\n";
-  writeFileSync(file("write-journal.jsonl"), log, { mode: 0o600 });
-  writeFileSync(file("write-journal.lock"), "", { mode: 0o600 });
-  await journal.locked(createDeadline(), (changes) => {
-    expect(changes.entries).toEqual([]);
-    expect(changes.receipt("sandbox", "company", "invoice")).toEqual({ time: emailed.time, recipientHash: emailed.recipientHash });
-    expect(existsSync(file())).toBe(false);
-  });
-  expect(readFileSync(file("write-journal.old.jsonl"), "utf8")).toBe(log);
-  expect(existsSync(file("write-journal.jsonl"))).toBe(false);
-  expect(existsSync(file("write-journal.lock"))).toBe(false);
-  const warning = journal.takeWarning();
-  expect(warning).toContain("issue_invoice (ID «invoice»)");
-  expect(warning).not.toContain("finished-invoice");
-  expect(warning).not.toContain(active.note);
-  await new PendingJournal(dir).locked(createDeadline(), ({ entries }) => expect(entries).toEqual([]));
-});
-
-test("архивирует нечитаемый старый журнал и продолжает", async () => {
+test("оставляет старый JSONL нетронутым", async () => {
   writeFileSync(file("write-journal.jsonl"), "broken", { mode: 0o600 });
-  await journal.locked(createDeadline(), ({ entries }) => expect(entries).toEqual([]));
-  expect(readFileSync(file("write-journal.old.jsonl"), "utf8")).toBe("broken");
-  expect(journal.takeWarning()).toBeTruthy();
+  await journal.locked(createDeadline(), (changes) => expect(changes.entries).toEqual([]));
+  expect(readFileSync(file("write-journal.jsonl"), "utf8")).toBe("broken");
+  expect(journal.takeWarning()).toBeUndefined();
 });
 
 test("второй процесс ждёт pending.lock и читает запись первого", async () => {

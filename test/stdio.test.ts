@@ -178,7 +178,7 @@ test.each([
       { name: "find_party", annotations }, { name: "get_party", annotations },
       { name: "list_documents", annotations }, { name: "get_document", annotations },
       { name: "get_invoice_pdf", annotations: {
-        readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true,
+        readOnlyHint: false, idempotentHint: true, openWorldHint: true,
       } },
       { name: "confirm_operation", annotations: {
         readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true,
@@ -193,13 +193,16 @@ test.each([
       { name: "prepare_income", annotations },
       { name: "prepare_delete_document", annotations },
       { name: "prepare_payment", annotations },
-      { name: "add_company", annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true } },
-      { name: "update_company", annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true } },
+      { name: "add_company", annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: true } },
+      { name: "update_company", annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: true } },
       { name: "set_default_company", annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } },
       { name: "remove_company", annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false } },
     ];
     const tools = ListToolsResultSchema.parse(listing).tools;
     expect(tools.map(({ name }) => name).sort()).toEqual(expectedTools.map(({ name }) => name).sort());
+    for (const name of ["get_invoice_pdf", "add_company", "update_company"]) {
+      expect(tools.find((tool) => tool.name === name)?.annotations).not.toHaveProperty("destructiveHint");
+    }
     for (const expected of expectedTools) expect(tools.find(({ name }) => name === expected.name)).toMatchObject(expected);
     expect(tools.length).toBeLessThanOrEqual(25);
     expect(Buffer.byteLength(JSON.stringify(listing))).toBeLessThanOrEqual(30_000);

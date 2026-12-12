@@ -33,7 +33,7 @@ type Document = {
   rectificative_invoice?: { id: string | number; invoice_number: number };
   invoice_lines: { id: string; concept: string; unit_price: number; vat_rate: number; retention_rate: number }[];
   epigraph?: string | null;
-  expense_lines: { id: string | number; amount: number; vat_rate: number; retention_rate: number }[];
+  expense_lines: { id: string | number; imputation?: number | null; amount: number; vat_rate: number; retention_rate: number }[];
   transactions: Payment[];
 };
 
@@ -285,6 +285,9 @@ test("10. Расход: подтверждение, оплата, снятие �
   const marked = await write("prepare_payment", { ...payment, full: true, date: today }, "recorded");
   expect(marked).toMatchObject({ remainingCents: 0, amountCents: 8674 });
   const markedExpense = await read();
+  for (const line of markedExpense.expense_lines) {
+    if (line.imputation != null) expect(line.imputation).toBe(imputations[line.id] / 100);
+  }
   expect(markedExpense.transactions).toMatchObject([{ amount: 86.74, paid: true }]);
 
   const unmarked = await write("prepare_payment", {
@@ -558,6 +561,7 @@ test("13. Выпуск отдельного черновика: потерянн
   const waiting = await call("prepare_issue_invoice", args);
   expectStatus(waiting, "unknown", true);
   expect(waiting.text).toContain(translate("en", "operation.tukontaMayStillBeProcessing"));
+  expect(waiting.text).toMatch(/prepare_issue_invoice.*invoiceId.*operationId.*resolvePending/u);
   const beforeRestart = await api.detail<Document>("invoices", recoveryId);
   recoveryNumber = Number(beforeRestart.invoice_number);
   expect(Number.isSafeInteger(recoveryNumber) && recoveryNumber > 0).toBe(true);
