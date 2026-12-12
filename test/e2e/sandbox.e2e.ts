@@ -311,7 +311,7 @@ test("11. Расход до начала деятельности предлаг
     "В Sandbox нужна деятельность с registration_date.").toBe(true);
   const originalDate = daysFrom(activity.registration_date, -1);
   const args = {
-    action: "create", providerId, date: originalDate,
+    action: "create", providerId, date: originalDate, epigraph: activity.epigraph,
     expenseNumber: `${marker} fecha anterior`, note: marker,
     lines: [{ concept: "Otros servicios", amount: 10, vatRate: 0, expenseType: "6290000000" }], total: 10,
   };
@@ -334,7 +334,7 @@ test("11. Расход до начала деятельности предлаг
   config.companies[config.default].documentLanguage = "fi-FI";
   await writeFile(path, JSON.stringify(config));
   try {
-    const create = { ...args, epigraph: activity.epigraph, moveToActivityStart: true, paid: true };
+    const create = { ...args, moveToActivityStart: true, paid: true };
     await restart({ fault: { mode: "before", method: "POST", path: "/expenses/" } });
     const interrupted = expectStatus(await finish(await call("prepare_expense", create)), "unknown", true);
     expect(await pending()).toMatchObject([{

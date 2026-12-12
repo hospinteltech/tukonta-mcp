@@ -107,7 +107,7 @@ export async function searchIncomes(client: TukontaClient, lookup: { documentNum
   const page = await client.listAll("/incomes/", {
     filter: documentNumber, customer_id: customerId, minDate: date, maxDate: date, order: "asc",
   }, { ...request, maxItems: Number.MAX_SAFE_INTEGER }, incomeListing);
-  if (!page.complete || page.returned !== page.total || !unique(page.items)) return;
+  if (!page.complete) return;
   return page.items.filter((row) => (!customerId || row.customer.id === customerId) &&
     (!documentNumber || row.document_number === documentNumber) && (!date || row.date === date))
     .map(({ id, date, total_amount, document_number }) => ({ id, date, total: total_amount, number: document_number, description: document_number }));

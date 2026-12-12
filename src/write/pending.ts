@@ -9,6 +9,7 @@ import { z } from "zod";
 import { lockFile } from "../config/file-lock.js";
 import { environmentSchema } from "../config/index.js";
 import { createDeadline, timeRemaining, TukontaError, type RequestContext } from "../tukonta/client.js";
+import { quotedRecordText } from "./document-language.js";
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/u);
 const pendingSchema = z.strictObject({
@@ -131,7 +132,7 @@ function migrate(raw: string) {
     }
     if (event.state === "sent" || event.state === "unknown") {
       const id = event.documentId ?? event.invoiceId ?? event.expenseId ?? event.incomeId ?? event.partyId ?? event.resultId;
-      unresolved.push(typeof id === "string" ? `${event.tool} (ID ${id})` : event.tool);
+      unresolved.push(typeof id === "string" ? `${event.tool} (ID ${quotedRecordText(id)})` : event.tool);
     }
   }
   return { receipts, warning: unresolved.length

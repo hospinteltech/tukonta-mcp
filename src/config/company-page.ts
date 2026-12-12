@@ -19,6 +19,7 @@ type SavedCompany = {
   previousName?: string;
   company: Awaited<ReturnType<typeof getCompany>>;
   env: CompanyProfile["env"];
+  keyCleanupFailed: boolean;
 };
 export type CompanyPageResult = { saved: SavedCompany } | { cancelled: true };
 

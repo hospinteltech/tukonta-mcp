@@ -208,7 +208,7 @@ function documentMatch(record: z.infer<typeof expenseRecord>, document: ExpenseD
 export async function findExpenseMatches(client: TukontaClient, document: ExpenseDocument, request: RequestContext) {
   const page = await client.listAll("/expenses/", { minDate: document.date, maxDate: document.date, order: "asc" },
     { ...request, maxItems: Number.MAX_SAFE_INTEGER }, expenseRecord);
-  if (!page.complete || page.returned !== page.total) return;
+  if (!page.complete) return;
   const matches: string[] = [];
   for (const record of page.items) {
     const matchesDocument = documentMatch(record, document);

@@ -351,21 +351,13 @@ test("only summary changes for the same expense preview in EN, RU, ES and EU", a
   expect(created).toMatchObject({ status: "created", operation: "create_expense", id: createFixture.id });
 });
 
-test.each([60_000, 299_999, 300_000])("confirmation form accepts consent only before the five-minute expiry (%i ms)", async (elapsed) => {
+test.each([60_000, 300_000])("confirmation form accepts consent only before the five-minute expiry (%i ms)", async (elapsed) => {
   vi.useFakeTimers({ toFake: ["Date"] });
   const start = Date.now();
   const request = vi.spyOn(Server.prototype, "request");
   try {
     await connect(() => {
       vi.setSystemTime(start + elapsed);
-      if (elapsed === 299_999) {
-        // The fresh company GET can finish after the preview's consent deadline.
-        fetchMock.mockImplementationOnce(async (url) => {
-          expect(new URL(String(url)).pathname).toBe("/v1/company/");
-          vi.setSystemTime(start + 301_000);
-          return Response.json({ id: "sandbox-company", business_name: "Sandbox SL", cif: "B00000101" });
-        });
-      }
       return accept;
     });
     const preview = (await prepare()).structuredContent!;
@@ -378,6 +370,64 @@ test.each([60_000, 299_999, 300_000])("confirmation form accepts consent only be
     expect(result.structuredContent?.status).toBe(elapsed < 300_000 ? "created" : "cancelled");
     expect(postExpense).toHaveBeenCalledTimes(elapsed < 300_000 ? 1 : 0);
   } finally { request.mockRestore(); }
+});
+
+test.each([false, true])("timely form consent survives expiry unless the preview is replaced (replaced: %s)", async (replaced) => {
+  vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+
+  let startGet!: () => void;
+  let finishGet!: () => void;
+  const getStarted = new Promise<void>((resolve) => { startGet = resolve; });
+  const getBlocked = new Promise<void>((resolve) => { finishGet = resolve; });
+  const fetch = fetchMock.getMockImplementation()!;
+  await connect(() => {
+    fetchMock.mockImplementationOnce(async (...args) => {
+      expect(new URL(String(args[0])).pathname).toBe("/v1/company/");
+      startGet();
+      await getBlocked;
+      return fetch(...args);
+    });
+    return accept;
+  });
+
+  const preview = await prepare();
+  expect(preview.structuredContent?.status).toBe("preview");
+  await vi.advanceTimersByTimeAsync(299_999);
+  const confirmation = confirm(preview.structuredContent!);
+  let replacement: ReturnType<typeof prepare> | undefined;
+  try {
+    expect(await Promise.race([getStarted, confirmation])).toBeUndefined();
+    // Run the preview cleanup timer while the accepted response still waits for the GET.
+    await vi.advanceTimersByTimeAsync(2);
+    if (replaced) {
+      const providerRead = new Promise<void>((resolve) => {
+        fetchMock.mockImplementation((...args) => {
+          if (new URL(String(args[0])).pathname === "/v1/providers/" + provider.id) {
+            resolve();
+          }
+          return fetch(...args);
+        });
+      });
+      replacement = prepare({ note: "Factura corregida" });
+      // Replacement invalidates the first card before reading the provider and waiting for the journal lock.
+      expect(await Promise.race([providerRead, replacement])).toBeUndefined();
+    }
+    expect(postExpense).not.toHaveBeenCalled();
+  } finally {
+    finishGet();
+  }
+
+  const result = await confirmation;
+  if (replacement) {
+    // Let the replacement retry the journal lock after the first request releases it.
+    await vi.advanceTimersByTimeAsync(25);
+    expect((await replacement).structuredContent?.status).toBe("preview");
+    expect(result.isError).toBe(true);
+    expect(result.structuredContent?.summary).toContain("Эту карточку уже нельзя подтвердить");
+  } else {
+    expect(result.structuredContent?.status).toBe("created");
+  }
+  expect(postExpense).toHaveBeenCalledTimes(replaced ? 0 : 1);
 });
 
 test("отзыв согласия на перенос делает прежний токен непригодным", async () => {
