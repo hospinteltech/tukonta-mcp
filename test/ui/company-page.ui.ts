@@ -29,14 +29,14 @@ const expectStatus = async (language: Language, key: MessageKey) => {
   await expect.poll(() => field("status").textContent()).toBe(translate(language, key));
 };
 
-async function open(original?: Parameters<typeof openCompanyPage>[0]["original"]) {
+async function open(original?: Parameters<typeof openCompanyPage>[0]["original"], proposedName?: string) {
   const keys = new Map<string, string>();
   const store: KeyStore = {
     async get(ref) { return keys.get(ref); },
     async set(ref, key) { keys.set(ref, key); },
     async delete(ref) { keys.delete(ref); },
   };
-  const handle = await openCompanyPage({ path, store, expiresAt: Date.now() + 60_000, original, complete: vi.fn() });
+  const handle = await openCompanyPage({ path, store, expiresAt: Date.now() + 60_000, original, proposedName, complete: vi.fn() });
   handles.push(handle);
   await page.goto(handle.url);
   return handle;
@@ -282,4 +282,21 @@ test("checking an empty key during a new connection clears the previous check", 
   }, checkId);
   expect(status).toBe(400);
   expect(JSON.parse(readConfig())).toEqual(fixture);
+});
+
+test.each([
+  { change: "company", id: 102, key: sandboxKey + "_other", reset: true },
+  { change: "environment", id: demo.id, key: "tuk_synthetic_ui_production", reset: true },
+  { change: "same key", id: String(demo.id), key: sandboxKey, reset: false },
+])("scopes new connection settings to the last verified company ($change)", async ({ id, key, reset }) => {
+  await open(undefined, "Proposed");
+  await check();
+  expect(await field("name").inputValue()).toBe("Proposed");
+  await field("name").fill("Custom");
+  const flags = ["allowWrite", "requireElicitation", "makeDefault"];
+  for (const flag of flags) await field(flag).check();
+  api.mockResolvedValueOnce(Response.json({ ...demo, id, business_name: "Verified" }));
+  await check(key);
+  expect(await field("name").inputValue()).toBe(reset ? "Verified" : "Custom");
+  for (const flag of flags) expect(await field(flag).isChecked()).toBe(!reset);
 });

@@ -48,6 +48,7 @@ function companyPage(nonce: string, original: Original, proposedName?: string): 
   const languageOptions = languages.map((language) =>
     `<option value="${language}" lang="${language}"${language === currentLanguage() ? " selected" : ""}>${languageName(language)}</option>`).join("");
   const initial = pageJson({
+    adding: !original,
     name: original && !looksLikeKey.test(original.name) ? original.name : proposedName ?? "",
     allowWrite: original?.allowWrite ?? false,
     requireElicitation: original?.requireElicitation ?? false,
@@ -154,6 +155,7 @@ ${localized("p", help, ' id="help"')}
   name.value = initial.name;
   let hasMatches = false;
   let checkId;
+  let lastCompany;
   function applyLanguage(language) {
     document.documentElement.lang = language;
     for (const element of document.querySelectorAll("[data-t]")) {
@@ -233,7 +235,14 @@ ${localized("p", help, ' id="help"')}
       setText(companyEnvironment, result.env === "sandbox"
         ? ${pageJson(pageKey("companyPage.sandbox"))} : ${pageJson(pageKey("companyPage.production"))});
       company.hidden = false;
-      if (!name.value) name.value = result.name;
+      const identity = result.env + ":" + String(result.companyId);
+      if (initial.adding && lastCompany !== undefined && lastCompany !== identity) {
+        name.value = result.name;
+        get("allowWrite").checked = false;
+        get("requireElicitation").checked = initial.requireElicitation;
+        get("makeDefault").checked = false;
+      } else if (!name.value) name.value = result.name;
+      lastCompany = identity;
       get("production").hidden = result.env !== "production";
       hasMatches = result.matches.length > 0;
       get("duplicateBlock").hidden = !hasMatches;
@@ -355,7 +364,7 @@ export async function openCompanyPage({
           }
           const checkId = randomUUID();
           verified = { checkId, company, env, key, replaceKey, matches };
-          return json({ checkId, name: company.business_name, nif: company.cif, env, matches: matches.map(([name]) => name) }, true);
+          return json({ checkId, companyId: company.id, name: company.business_name, nif: company.cif, env, matches: matches.map(([name]) => name) }, true);
         }
         if (verified?.checkId !== input.data.checkId) return invalid("companyPage.clickCheckFirst");
         if (Object.values(input.data.settings).some((value) =>

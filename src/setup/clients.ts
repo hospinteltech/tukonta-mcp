@@ -1,7 +1,8 @@
 import { t } from "../i18n/index.js";
 import { spawnSync } from "node:child_process";
 import { accessSync, constants, existsSync, readdirSync, rmSync } from "node:fs";
-import { delimiter, dirname, isAbsolute, join, resolve } from "node:path";
+import { delimiter, dirname, isAbsolute, join, resolve, win32 } from "node:path";
+import { resolveProfilePath } from "../config/profile-path.js";
 import { writePrivateFile } from "../config/key-store.js";
 import { codexEntry, editCodex } from "./codex-config.js";
 import { editDesktopConfig } from "./desktop-config.js";
@@ -245,8 +246,9 @@ function editWithCli(client: Client, before: string | undefined, run: Run, add?:
 
 export type CodexUpdate = { before: string; scrubbed: string; keepKeys?: boolean };
 
-export function registerClient(client: Client, launch: Launch, explicitProfile: string | undefined, platform: NodeJS.Platform, run: Run,
-  codexUpdate?: CodexUpdate) {
+export function registerClient(client: Client, launch: Launch,
+  profile: { path?: string; explicit: boolean; wslPath?: string; home: string; protectCodex: boolean },
+  platform: NodeJS.Platform, run: Run, codexUpdate?: CodexUpdate) {
   const before = codexUpdate?.before ?? readText(client.path);
   const data = codexUpdate?.keepKeys ? before : codexUpdate?.scrubbed ?? before;
   const previous = clientEntry(client, data);
@@ -258,6 +260,12 @@ export function registerClient(client: Client, launch: Launch, explicitProfile: 
     [client.path]);
   const next = configuredLaunch(entry, launch);
   const env = stringMap(entry.env);
+  let explicitProfile = profile.path;
+  if (client.kind !== "codex" && !profile.explicit && env.TUKONTA_MCP_CONFIG) {
+    const current = resolveProfilePath(platform, profile.home, env.TUKONTA_MCP_CONFIG, typeof entry.cwd === "string" ? entry.cwd : undefined);
+    const displaced = profile.wslPath && !win32.relative(current.path, win32.resolve(profile.home, profile.wslPath));
+    if (!current.wslPath && !displaced && !(profile.protectCodex && current.isDefault)) explicitProfile = env.TUKONTA_MCP_CONFIG;
+  }
   if (explicitProfile !== undefined) env.TUKONTA_MCP_CONFIG = explicitProfile;
   else delete env.TUKONTA_MCP_CONFIG;
   if (platform === "win32" && env.WSLENV !== undefined) {

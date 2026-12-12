@@ -183,7 +183,7 @@ async function runSetup(mode: "setup" | "check" | "uninstall", options: Options,
       const codexServer = codex && clientEntry(codex, codexBefore);
       previousConnection = codexServer !== undefined;
       const codexEnv = stringMap(record(codexServer).env);
-      const chosen = resolveProfilePath(platform, home, codexEnv.TUKONTA_MCP_CONFIG ?? env.TUKONTA_MCP_CONFIG);
+      const chosen = resolveProfilePath(platform, home, env.TUKONTA_MCP_CONFIG ?? codexEnv.TUKONTA_MCP_CONFIG);
       activeProfile = chosen.path;
       const registrations = () => discoverClients(home, env, platform, find).flatMap((client) => {
         const entry = clientEntry(client);
@@ -202,11 +202,16 @@ async function runSetup(mode: "setup" | "check" | "uninstall", options: Options,
       const wslClient = previous.find(({ wslPath }) => wslPath);
       const wslPath = chosen.wslPath ?? wslClient?.wslPath;
       if (wslPath) {
-        const origin = chosen.wslPath && !codexEnv.TUKONTA_MCP_CONFIG ? t("index.environment") : t("index.settings", { value: wslClient?.client ?? "Codex" });
+        const origin = chosen.wslPath && env.TUKONTA_MCP_CONFIG !== undefined ? t("index.environment") : t("index.settings", { value: wslClient?.client ?? "Codex" });
         output(t("index.specifiesWslProfilePathWindows", { origin, value: verbose ? ` (${wslPath})` : "" }) +
           (verbose ? activeProfile + "." : t("index.windowsProfileFile")));
       }
       const selectCodex = codex && (yes || await confirm(t("index.connectYN", { name: codex.name })));
+      const skipped = !selectCodex && codex && codexServer !== undefined
+        ? clientProfile(codex, record(codexServer), env, platform, home).profilesEnv : undefined;
+      const protectCodex = !!skipped?.TUKONTA_API_KEY && skipped.TUKONTA_MCP_CONFIG === undefined &&
+        chosen.isDefault && readText(activeProfile) === undefined;
+      if (protectCodex) activeProfile = (platform === "win32" ? win32.join : join)(home, ".config", "tukonta-mcp", "claude.json");
       const originalProfiles = readText(activeProfile);
       const legacy = selectCodex ? legacyKeys(codexEnv, originalProfiles) : undefined;
       keepCodexKeys = !!legacy && !await confirm(t("index.foundCompanyKeysCodexSettings", { value: legacy.variables.length }) +
@@ -228,7 +233,10 @@ async function runSetup(mode: "setup" | "check" | "uninstall", options: Options,
         try {
           const launch = { command: node, args: [join(app, "dist", "server.js")] };
           const register = (codexUpdate?: CodexUpdate) =>
-            registerClient(client, launch, chosen.isDefault ? undefined : activeProfile, platform, run, codexUpdate);
+            registerClient(client, launch, {
+              path: chosen.isDefault && !protectCodex ? undefined : activeProfile,
+              explicit: env.TUKONTA_MCP_CONFIG !== undefined, wslPath, home, protectCodex,
+            }, platform, run, codexUpdate);
           if (client.kind === "codex") {
             if (readText(client.path) !== codexBefore || readText(activeProfile) !== profilesBefore) {
               throw settingsChanged(client.path, activeProfile);
@@ -239,7 +247,6 @@ async function runSetup(mode: "setup" | "check" | "uninstall", options: Options,
                   storeFor(activeProfile), register, sourceProfiles, settings.lookup, verify);
                 migrated = result.profiles;
                 migrationPublished = result.profilesChanged;
-                if (result.keyCleanupFailed) output(t("keyStore.couldNotRemoveOldEntry"));
                 if (result.registrationError) throw result.registrationError;
               } else {
                 const scrubbed = scrubCodexKeys(codexBefore, client.path, legacy);

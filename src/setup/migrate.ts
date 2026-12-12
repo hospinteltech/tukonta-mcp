@@ -1,7 +1,7 @@
 import { t } from "../i18n/index.js";
 import { companyName, matchingProfiles } from "../config/company-management.js";
 import {
-  ConfigError, defaultDocumentLanguage, keyEnvironment, parseProfileConfig, profileWithKey, type CompanyProfile, type Config,
+  ConfigError, defaultDocumentLanguage, keyEnvironment, loadEnvironmentConfig, parseProfileConfig, profileWithKey, type CompanyProfile, type Config,
 } from "../config/index.js";
 import { newKeyRef, type KeyStore } from "../config/key-store.js";
 import { lockProfileFile, writeProfileFile } from "../config/profile-file.js";
@@ -18,7 +18,7 @@ export function legacyKeys(env: Record<string, string>, profiles: string | undef
   const variables = candidates.map(([variable, key]) => ({
     variable, key, bound: Object.entries(config.companies).filter(([, profile]) => profile.keyEnv === variable),
   })).filter(({ key, bound }) => bound.length || /^tuk_(?:test_.+|(?!test_).+)/u.test(key));
-  if (variables.length) return { config, variables, env };
+  if (variables.length) return { config, variables, env, envOnly: profiles === undefined };
 }
 
 type LegacyKeys = NonNullable<ReturnType<typeof legacyKeys>>;
@@ -32,11 +32,10 @@ function uniqueName(companies: Config["companies"], base: string) {
   return name;
 }
 
-async function prepareMigration(path: string, { config, variables }: LegacyKeys, store: KeyStore, source: Config | undefined,
+async function prepareMigration(path: string, { config, variables, env: codexEnv, envOnly }: LegacyKeys, store: KeyStore, source: Config | undefined,
   lookup: typeof getCompany, verify: typeof verifyCompany) {
   const next = { ...config, companies: { ...config.companies } };
   const writes = new Map<string, { key: string; ref: string }>();
-  const retired = new Set<string>();
   const touched = new Set<string>();
   const companyKeys = new Map<string, { variable: string; key: string }>();
   const context = createDeadline();
@@ -75,10 +74,7 @@ async function prepareMigration(path: string, { config, variables }: LegacyKeys,
 
   function save(name: string, profile: CompanyProfile, key: string, existingRef?: string) {
     const ref = existingRef ?? newKeyRef();
-    if (!existingRef) {
-      writes.set(name, { ref, key });
-      if (profile.keyRef) retired.add(profile.keyRef);
-    }
+    if (!existingRef) writes.set(name, { ref, key });
     const updated = { ...profile, keyRef: ref };
     delete updated.keyEnv;
     next.companies[name] = updated;
@@ -103,8 +99,14 @@ async function prepareMigration(path: string, { config, variables }: LegacyKeys,
     }
 
     try {
-      const env = keyEnvironment(key);
+      const prefix = keyEnvironment(key);
+      const expected = envOnly && variable === "TUKONTA_API_KEY"
+        ? loadEnvironmentConfig({ ...codexEnv, TUKONTA_ENV: codexEnv.TUKONTA_ENV ?? prefix })?.companies.default : undefined;
+      const env = expected?.env ?? prefix;
       const company = await lookup(profileWithKey({ name: variable, env }, key), context);
+      if (expected?.expectedCompanyId !== undefined && String(expected.expectedCompanyId) !== String(company.id)) {
+        throw new CompanyError("company_mismatch");
+      }
       checkCompanyKey(env, company.id, variable, key);
       const matches = matchingProfiles(next, env, company.id);
       const sources = source ? matchingProfiles(source, env, company.id).filter(([name]) => companyName.safeParse(name).success) : [];
@@ -139,7 +141,7 @@ async function prepareMigration(path: string, { config, variables }: LegacyKeys,
     }
   }
   next.default ??= sourceDefault ?? firstProduction ?? [...touched][0];
-  return { next, writes, retired, touched };
+  return { next, writes, touched };
 }
 
 export function scrubCodexKeys(before: string, codex: string, legacy: LegacyKeys) {
@@ -169,7 +171,7 @@ export async function migrateCodexKeys(
   return lockProfileFile(path, async (assertOwner) => {
     unchanged();
     const scrubbed = scrubCodexKeys(before, codex, legacy);
-    const { next, touched, writes, retired } = await prepareMigration(path, legacy, store, source, lookup, verify);
+    const { next, touched, writes } = await prepareMigration(path, legacy, store, source, lookup, verify);
     const installed: string[] = [];
     const profilesChanged = JSON.stringify(next) !== JSON.stringify(legacy.config);
     try {
@@ -211,19 +213,7 @@ export async function migrateCodexKeys(
       registrationError = setupError(error, "register-client", t("clients.couldNotUpdateCodexSettings"), codex);
     }
 
-    let keyCleanupFailed = false;
-    const used = new Set(Object.values(next.companies).map(({ keyRef }) => keyRef));
-    for (const ref of retired) {
-      if (used.has(ref)) continue;
-      try {
-        assertOwner();
-        await store.delete(ref);
-      } catch {
-        keyCleanupFailed = true;
-      }
-    }
-
     const profiles = [...touched].map((name) => ({ name, env: next.companies[name].env, allowWrite: next.companies[name].allowWrite }));
-    return { profiles, profilesChanged, keyCleanupFailed, registrationError };
+    return { profiles, profilesChanged, registrationError };
   });
 }

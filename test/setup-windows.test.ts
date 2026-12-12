@@ -388,7 +388,7 @@ describe("Windows setup", () => {
     if (state === "same") expect(saved.companies.preserved.keyRef).toBe(ref);
     else {
       expect(saved.companies.preserved.keyRef).not.toBe(ref);
-      expect(keys.has(ref)).toBe(false);
+      expect(keys.get(ref)).toBe(state === "missing" ? undefined : "tuk_test_current");
     }
     expect(text(codex + ".bak")).not.toContain(synthetic[0]);
   });
