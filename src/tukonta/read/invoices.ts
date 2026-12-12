@@ -69,7 +69,7 @@ const invoiceListFields = z.object({
 const invoiceSourceSchema = invoiceListFields.extend({
   transactions: paymentTransactionsSchema, invoice_lines: lineArticlesSchema,
 }).transform(({ transactions, invoice_lines, ...invoice }) => ({
-  ...invoice, payment_status: paymentStatus(transactions, invoice.total_amount, "invoice"), ...listArticles("income", invoice_lines),
+  ...invoice, payment_status: paymentStatus(transactions, invoice.total_amount), ...listArticles("income", invoice_lines),
 }));
 
 const invoiceDetailsSchema = z.looseObject({

@@ -13,7 +13,7 @@ const incomeListFields = z.object({ ...salesDocumentFields, document_number: opt
 const incomeSourceSchema = incomeListFields.extend({
   transactions: paymentTransactionsSchema, invoice_lines: lineArticlesSchema,
 }).transform(({ transactions, invoice_lines, ...income }) => ({
-  ...income, payment_status: paymentStatus(transactions, income.total_amount, "income"), ...listArticles("income", invoice_lines),
+  ...income, payment_status: paymentStatus(transactions, income.total_amount), ...listArticles("income", invoice_lines),
 }));
 
 const incomeDetailsSchema = z.looseObject({

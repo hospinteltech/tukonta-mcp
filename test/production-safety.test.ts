@@ -6,6 +6,7 @@ import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { CallToolResultSchema, ElicitRequestSchema, type CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { translate } from "../src/i18n/index.js";
 import { registerPartyTool } from "../src/tools/prepare-party.js";
 import { createCompanyScope } from "../src/tools/context.js";
 import { registerDeleteDocument } from "../src/tools/prepare-delete-document.js";
@@ -97,7 +98,6 @@ test.each([
   ["смена клиента выпущенного счёта", "prepare_invoice_correction", {
     action: "update_issued", invoiceId: "invoice", changes: { customer: { customerId: "customer" } },
   }],
-  ["возврат расхода в черновики", "prepare_expense", { action: "unconfirm", expenseId: "expense" }],
 ] as const)("production без окна: %s получает отказ без токена", async (_scenario, name, args) => {
   const result = await client.request({
     method: "tools/call", params: { name, arguments: { profile: "production", ...args } },
@@ -145,6 +145,34 @@ const settledBalance = [
 ];
 const expense = expenseFixture;
 const customer = { ...invoice.customer, cif: "B00000101" };
+
+test("rejecting an expense reversion without a Production dialog invalidates the previous edit", async () => {
+  await client.close();
+  await server.close();
+  await connect(() => {});
+  const expenseId = "X";
+  const imputations = Object.fromEntries(expense.expense_lines.map(({ id }) => [id, 100]));
+  fetchMock.mockImplementation(async (url) => {
+    const { pathname } = new URL(String(url));
+    if (pathname === "/v1/company/") return Response.json(company);
+    expect(pathname).toBe("/v1/expenses/X");
+    return Response.json({ ...expense, id: expenseId, issued: true });
+  });
+  const edit = await call("prepare_expense", {
+    action: "update", expenseId, imputations, noteOnly: true, changes: { note: "Payment" },
+  });
+  expect(edit.structuredContent).toMatchObject({ status: "preview", confirmation: "elicitation" });
+  const noForm = vi.spyOn(server, "clientCapabilities").mockReturnValue({});
+  const refusal = await call("prepare_expense", { action: "unconfirm", expenseId, imputations });
+  noForm.mockRestore();
+  expectFormRefusal(refusal);
+  const before = fetchMock.mock.calls.length;
+  const rejected = await confirm(edit);
+  expect(rejected.isError).toBe(true);
+  expect(rejected.structuredContent?.summary).toContain(translate("ru", "writeConfirmation.thisPreviewCanNoLonger"));
+  expect(fetchMock).toHaveBeenCalledTimes(before);
+  expect(fetchMock.mock.calls.every(([, options]) => options?.method !== "PUT")).toBe(true);
+});
 
 test.each([
   { scenario: "отметка оплаты", current: [originalPayment], proposed: [{ ...originalPayment, charged: true }], formRequired: true },

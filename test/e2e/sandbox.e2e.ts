@@ -300,7 +300,12 @@ test("10. Расход: подтверждение, оплата, снятие �
   await write("prepare_expense", { action: "update", expenseId, imputations, changes: { payments } }, "updated");
   expect((await read()).transactions).toMatchObject(payments.map((row) => ({ ...row, paid: false })));
 
-  const unconfirmed = await write("prepare_expense", { action: "unconfirm", expenseId, imputations }, "unconfirmed");
+  const edit = await call("prepare_expense", { action: "update", expenseId, imputations, noteOnly: true, changes: { note: marker + " edit" } });
+  expectStatus(edit, "preview");
+  const revert = await call("prepare_expense", { action: "unconfirm", expenseId, imputations });
+  expectStatus(revert, "preview");
+  expect((await finish(edit)).text).toContain(translate("en", "writeConfirmation.thisPreviewCanNoLonger"));
+  const unconfirmed = expectStatus(await finish(revert), "unconfirmed");
   expect(unconfirmed.confirmation).toBe("chat");
   const draft = await read();
   expect(draft.issued).toBe(false);

@@ -311,7 +311,8 @@ export class OperationPipeline {
       // For document-dependent rules, inspect the document before choosing the refusal text.
       // Resolve the edit target and invalidate its previous card before requiring a form.
       const editing = intent && (operation === "update_issued_invoice" || operation === "update_invoice_draft" ||
-        operation === "update_income" || operation === "update_expense");
+        operation === "update_income" || operation === "update_expense" ||
+        operation === "confirm_expense" || operation === "unconfirm_expense");
       const settings = editing || (call.profile.env === "production" && operation && stateDependentForm.has(operation))
         ? { ...call.profile, requireElicitation: false } : call.profile;
       const { confirmation, result, error } = checkWrite(capabilities, settings, call.context,
