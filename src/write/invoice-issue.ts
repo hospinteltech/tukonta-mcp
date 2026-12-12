@@ -14,6 +14,7 @@ import { invoiceScheduleKey, lineTaxDescription, rectificativeDateIssue, retenti
 import {
   hash, invoiceCustomerLookup, invoiceRecordId, readInvoiceDraft, storedInvoiceDraft,
 } from "./invoice-update.js";
+import { invoiceScheduleHasExpectedSign } from "../tukonta/money.js";
 import { cents } from "./money.js";
 import { spanishNifKind, validSpanishNif } from "./spain.js";
 
@@ -148,7 +149,8 @@ export async function inspectInvoiceForIssue(
   const scheduled = draft.transactions.reduce((sum, row) => sum + BigInt(cents(row.amount)), 0n);
   if (!totals || (draft.total_tax_base != null && cents(draft.total_tax_base) !== totals.baseCents) ||
     (draft.total_vat_quota != null && cents(draft.total_vat_quota) !== totals.vatCents) ||
-    cents(draft.total_amount) !== totals.totalCents || !draft.transactions.length || scheduled !== BigInt(totals.totalCents)) {
+    cents(draft.total_amount) !== totals.totalCents || !draft.transactions.length ||
+    !invoiceScheduleHasExpectedSign(totals.totalCents, draft.transactions) || scheduled !== BigInt(totals.totalCents)) {
     return { error: t("invoiceIssue.couldNotVerifyInvoiceAmounts") };
   }
   const base = draft.total_tax_base ?? totals.baseCents / 100;
@@ -222,7 +224,7 @@ const issuedPayload = z.object({
   total_amount: issueAmounts.shape.total_amount.optional().catch(undefined),
   transactions: issueAmounts.shape.transactions.optional().catch(undefined),
 });
-const issueEvidenceSchema = z.object({ total: z.string(), serie: z.string(), schedule: z.string(), year: z.string() });
+const issueEvidenceSchema = z.object({ total: z.string(), serie: z.string(), schedule: z.string(), date: z.string(), year: z.string() });
 type IssueEvidence = z.output<typeof issueEvidenceSchema>;
 const seriesName = (serie: string, year: string) =>
   serie.replace(/^\d{4}\//u, (prefix) => hash(prefix.slice(0, 4)) === year ? "" : prefix);
@@ -233,6 +235,7 @@ function issueEvidence(invoice: z.output<typeof issueAmounts>, serie: string): I
   return {
     total: hash(String(cents(invoice.total_amount))),
     serie: hash(serie),
+    date: hash(invoice.date),
     year: hash(invoice.date.slice(0, 4)),
     schedule: issueSchedule(invoice.transactions),
   };
@@ -246,18 +249,18 @@ export function verifyIssuedInvoice(payload: unknown, id: string, expected: Issu
   const result = issuedPayload.safeParse(payload);
   if (!result.success) return {};
   const { id: actualId, issued, date, total_amount: total, transactions: schedule } = result.data;
-  if (actualId !== id || !issued || (date !== undefined && hash(date.slice(0, 4)) !== expected.year)) return { mismatch: true };
+  if (actualId !== id || !issued || (date !== undefined && hash(date) !== expected.date)) return { mismatch: true };
   const serie = result.data.serie?.trim();
   if ((serie && hash(serie) !== expected.serie && hash(seriesName(serie, expected.year)) !== expected.serie) ||
     (total !== undefined && hash(String(cents(total))) !== expected.total) ||
     (schedule && issueSchedule(schedule) !== expected.schedule)) return { mismatch: true };
-  if (!serie || total === undefined || !schedule) return {};
+  if (!date || !serie || total === undefined || !schedule) return {};
   return { issued: readIssuedInvoice(payload, id) };
 }
 
 export function unchangedIssueDraft(payload: unknown, id: string, expected: IssueEvidence) {
   const draft = issueDraft.safeParse(payload).data;
-  return draft?.id === id && hash(draft.date.slice(0, 4)) === expected.year &&
+  return draft?.id === id && hash(draft.date) === expected.date &&
     hash(String(cents(draft.total_amount))) === expected.total &&
     issueSchedule(draft.transactions) === expected.schedule;
 }

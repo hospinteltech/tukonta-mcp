@@ -1,6 +1,7 @@
 import { quotedRecordText } from "./document-language.js";
 import { t, formatDecimal, formatDate } from "../i18n/index.js";
 import { activityPeriodIssue, companyActivities } from "../tukonta/company.js";
+import { invoiceScheduleHasExpectedSign } from "../tukonta/money.js";
 import { cents, euros } from "./money.js";
 
 type TaxRates = { vat_rate: number; retention_rate?: number; surcharge_rate?: number };
@@ -52,7 +53,8 @@ export function lineTaxDescription(line: TaxRates, quotas: { retentionCents: num
 
 export function invoicePaymentSchedule({ dueDate, payments }: PaymentInput, totalCents: number) {
   if (dueDate && payments) return { error: t("invoiceFields.enterOnePaymentDateOr") };
-  if (payments && payments.reduce((sum, item) => sum + BigInt(cents(item.amount)), 0n) !== BigInt(totalCents)) {
+  if (payments && (!invoiceScheduleHasExpectedSign(totalCents, payments) ||
+    payments.reduce((sum, item) => sum + BigInt(cents(item.amount)), 0n) !== BigInt(totalCents))) {
     return { error: t("invoiceFields.paymentsMustAddUpInvoice", { value: euros.format(totalCents / 100) }) };
   }
   const entries = dueDate ? [{ date: dueDate, amount: totalCents / 100 }] : payments;
@@ -120,8 +122,9 @@ export function invoiceActivity(value: unknown, date: string, requested?: string
   const activities = companyActivities.safeParse(value).data ?? [];
   const only = activities.length === 1 ? activities[0] : undefined;
   const epigraph = requested ?? current;
-  const activity = only ?? (epigraph ? activities.find((item) => item.epigraph === epigraph) : activities.find((item) => item.default));
-  if (requested && !activity) return { error: t("invoiceFields.activityWasNotFoundCompany", { requested: quotedRecordText(requested) }) };
+  const activity = only && requested === undefined ? only :
+    activities.find((item) => epigraph != null ? item.epigraph === epigraph : item.default);
+  if (requested !== undefined && !activity) return { error: t("invoiceFields.activityWasNotFoundCompany", { requested: quotedRecordText(requested) }) };
   if (!activity) return {};
   if (validateDate && activityPeriodIssue(activity, date)) {
     return { error: t("invoiceFields.dateOutsideRegistrationPeriodActivity", {

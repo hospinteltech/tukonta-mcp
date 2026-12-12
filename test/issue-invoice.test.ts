@@ -86,6 +86,7 @@ beforeEach(() => {
   put.mockReset().mockImplementation(async ({ body }) => {
     expect(JSON.parse(journal())).toMatchObject([{ state: "sent", targetId: invoiceId, evidence: {
       total: expect.stringMatching(/^[a-f0-9]{64}$/), serie: expect.stringMatching(/^[a-f0-9]{64}$/),
+      date: expect.stringMatching(/^[a-f0-9]{64}$/),
       schedule: expect.stringMatching(/^[a-f0-9]{64}$/), year: expect.stringMatching(/^[a-f0-9]{64}$/),
     } }]);
     const { serie } = JSON.parse(String(body)) as { serie: string };
@@ -454,7 +455,7 @@ test.each(["issued", "draft", "unavailable"] as const)("потерянный о�
   const result = await finish(preview);
   const completed = state === "issued";
   expect(result.structuredContent).toMatchObject({ status: completed ? "issued" : "unknown" });
-  expect(rendered(result)).toContain(completed ? "выпущен (сверено по чтению)" : `Проверьте счёт ID ${invoiceId} в Tukonta`);
+  expect(rendered(result)).toContain(completed ? "выпущен (сверено по чтению)" : `Проверьте счёт ID «${invoiceId}» в Tukonta`);
   expect((await finish(preview)).isError).toBe(true);
   expect(rendered(await finish(anotherPreview))).toContain(completed ? "Счёт уже выпущен"
     : state === "draft" ? "Tukonta ещё может обрабатывать прошлую операцию." : "Не удалось проверить");
@@ -515,6 +516,9 @@ test("повреждение журнала после предпросмотр�
 });
 
 test.each([
+  { total_amount: 100, total_tax_base: 100, total_vat_quota: 0,
+    invoice_lines: [{ ...invoice.invoice_lines[0], unit_price: 100, vat_rate: 0 }],
+    transactions: [{ ...invoice.transactions[0], amount: 120 }, { ...invoice.transactions[0], id: "other", amount: -20 }] },
   { total_amount: 60.51 },
   { transactions: [{ ...invoice.transactions[0], amount: 60.51 }] },
   { total_tax_base: 0 },
@@ -532,7 +536,7 @@ test.each([
 test.each([
   [200, { serie: "2026/OTRA" }], [409, { total_amount: 61 }],
   ["read", { transactions: [{ ...invoice.transactions[0], charged: true }] }],
-  ["read", { date: "2025-03-01" }],
+  ["read", { date: "2025-03-01" }], ["read", { date: "2026-12-03" }],
 ] as const)("keeps issuance unknown when the %s result differs", async (mode, change) => {
   const wrong = { ...invoice, ...issued, ...change, transactions: "transactions" in change
     ? [...change.transactions] : invoice.transactions };
@@ -590,12 +594,12 @@ test.each([issued.serie, series])("uses GET to verify issuance if the response o
   expect(result.structuredContent).toMatchObject({ status: "issued", reconciledByRead: true });
 });
 
-test("cannot reconcile an older issue journal row without the document year", async () => {
+test.each(["year", "date"])("cannot reconcile an older issue journal row without the document %s", async (field) => {
   put.mockRejectedValueOnce(new TypeError("fetch failed"));
   await connect();
   expect((await finish(await prepare())).structuredContent?.status).toBe("unknown");
   const [entry] = JSON.parse(journal());
-  delete entry.evidence.year;
+  delete entry.evidence[field];
   writeFileSync(join(directory, "pending.json"), JSON.stringify([entry]));
   current = { ...issued };
   await client.close();
@@ -680,5 +684,33 @@ test("does not allow another PUT after an acknowledged issuance with an unreadab
   expect(entries[0].evidence).not.toHaveProperty("acknowledged");
   vi.setSystemTime(Date.now() + 180_000);
   expect((await prepare()).structuredContent?.status).toBe("unknown");
+  expect(put).toHaveBeenCalledOnce();
+});
+
+test("a draft with another date in the same year cannot clear an unknown issuance", async () => {
+  put.mockImplementationOnce(async () => {
+    current = { ...invoice, date: "2026-12-03" };
+    throw new TypeError("fetch failed");
+  });
+  await connect();
+  expect((await finish(await prepare())).structuredContent?.status).toBe("unknown");
+  vi.setSystemTime(Date.now() + 120_000);
+  expect((await prepare()).structuredContent?.status).toBe("unknown");
+  expect(JSON.parse(journal())).toHaveLength(1);
+  expect(put).toHaveBeenCalledOnce();
+});
+
+test.each([200, 409])("requires a dated readback when the %i issuance response lacks the date", async (status) => {
+  const undated = { ...issued, date: undefined };
+  put.mockImplementationOnce(async () => {
+    current = issued;
+    fetchMock.mockResolvedValueOnce(Response.json(undated));
+    return Response.json(status === 409 ? { ticketbai_pending: true, invoice: undated } : undated, { status });
+  });
+  await connect();
+  expect((await finish(await prepare())).structuredContent?.status).toBe("unknown");
+  expect(String(fetchMock.mock.lastCall?.[0])).toContain("/invoices/" + invoiceId);
+  expect(fetchMock.mock.lastCall?.[1]?.method).toBe("GET");
+  expect((await prepare()).structuredContent).toMatchObject({ status: "issued", recovered: true });
   expect(put).toHaveBeenCalledOnce();
 });

@@ -125,6 +125,7 @@ function prepareUpdateInvoice(
       }
       if (!id) return reject(missingDraft());
       const target = { tool: "update_invoice_draft", key: businessKey("update_invoice_draft", id), targetId: id, document: t("prepareInvoice.invoiceDraftId", { id: quotedRecordText(id) }), reconcile } as const;
+      pipeline.invalidate(call, (other) => other.targetId === target.targetId && other.key === target.key);
       const previous = await pipeline.checkPending(call, target);
       if (previous) return previous;
       const current = await readInvoiceDraft(client, id, request).catch((error: unknown) => {

@@ -39,6 +39,7 @@ export function registerDocumentTools(server: StaticToolServer, { withCompany }:
   }, ({ kind, profile: name, ...options }, { mcpReq: { signal } }) => withCompany(name, signal, async ({ profile, request, context, company }) => {
     const { list, plural } = documents[kind];
     const { unparsed, error, ...page } = await list(new TukontaClient(profile), options, request);
+    if (error && !page.items.length && !unparsed.length) throw error;
     return listToolResult({
       context, ...page, ...(error && { error: errorFields(error) }), unparsed: unparsed.map(({ id, reason }) => ({ ...(id !== undefined && { id }), reason })),
     }, options.offset ?? 0, (result) => {
@@ -108,13 +109,13 @@ export function registerDocumentTools(server: StaticToolServer, { withCompany }:
     if (kind === "income") {
       const document = await getIncome(client, id, request);
       const number = document.document_number?.trim();
-      const summary = [t("documents.incomeDated", { id: number ? quotedRecordText(number) : document.id, date: formatDate(document.date) }),
+      const summary = [t("documents.incomeDated", { id: number ? quotedRecordText(number) : quotedRecordText(String(document.id)), date: formatDate(document.date) }),
         ...articleLabels("income", document.invoice_lines)];
       return toolResult(summary.join("\n"), { context, document });
     }
     const document = await getExpense(client, id, request);
     const number = document.expense_number?.trim();
-    const summary = [t("documents.expenseDated", { id: number ? quotedRecordText(number) : document.id, date: formatDate(document.date) }),
+    const summary = [t("documents.expenseDated", { id: number ? quotedRecordText(number) : quotedRecordText(String(document.id)), date: formatDate(document.date) }),
       ...articleLabels("expense", document.expense_lines)];
     for (const line of document.expense_lines ?? []) {
       if (line.customs_vat && line.amount != null && line.vat_quota != null) {

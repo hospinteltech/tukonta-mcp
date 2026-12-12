@@ -272,7 +272,7 @@ export const es: Dictionary = {
   "createParty.checkMatchingContactsIfAnother": "{value} Comprueba los contactos coincidentes. Si hace falta otro, pide una nueva vista previa que permita duplicados.",
   "createParty.confirmCreationAnotherContact": "{warning} Confirma la creación de otro contacto.",
   "createParty.contactNif": "contacto con NIF {nif}",
-  "createParty.contactNifFoundAndVerified": "Se ha encontrado el contacto con NIF {nif} y se ha verificado al volver a leerlo en Tukonta.",
+  "createParty.contactNifFoundAndVerified": "Se han verificado el rol, el tipo y el nombre del contacto con NIF {nif} en Tukonta.",
   "createParty.couldNotCheckAllCustomer": "No se pudieron comprobar todas las listas de clientes y proveedores. Pide una nueva vista previa más tarde.",
   "createParty.createCustomer": "Crear cliente",
   "createParty.createSupplier": "Crear proveedor",

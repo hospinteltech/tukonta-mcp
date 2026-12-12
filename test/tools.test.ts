@@ -326,7 +326,7 @@ test("get_company возвращает свежие реквизиты и лим
   fetchMock.mockResolvedValueOnce(companyReply(sandbox, "300", "299"));
   const result = await callTool({ name: "get_company" });
   expect(result).toEqual({
-    content: [{ type: "text", text: "Компания «Sandbox SL» (sandbox), ID 101, NIF «B00000101»." }, jsonBlock],
+    content: [{ type: "text", text: "Компания «Sandbox SL» (sandbox), ID «101», NIF «B00000101»." }, jsonBlock],
     structuredContent: { ...sandboxResponse, fetchedAt, summary: anySummary },
   });
   expect(fetchMock).toHaveBeenCalledExactlyOnceWith("https://api-sandbox.tukonta.com/v1/company/", {
@@ -1225,6 +1225,26 @@ function salesPage(offset: number, limit: number, total: number, ...data: unknow
   return Response.json({ data, pagination: { offset, limit, total, count: data.length, hasMore: offset + data.length < total } });
 }
 
+test.each(salesCases)("$kind requires paid rows to cover the full total with the right sign", async ({ kind }) => {
+  const schedules = [
+    [{ charged: true, amount: 10 }], [{ charged: true }], [{ charged: true, amount: 120 }, { charged: true, amount: -20 }],
+    [{ charged: false }, {}], [{ charged: true, amount: "12.34" }, { charged: true, amount: 87.66 }], [],
+  ];
+  const entries = schedules.map((transactions, index) => ({
+    id: kind + index, date: "2026-01-31", total_amount: 100, transactions,
+  }));
+  entries.push(
+    { id: kind + "zero", date: "2026-01-31", total_amount: 0, transactions: [{ charged: true, amount: 0 }] },
+    { id: kind + "negative", date: "2026-01-31", total_amount: -10, transactions: [{ charged: true, amount: -10 }] },
+  );
+  fetchMock.mockResolvedValueOnce(Response.json(sandbox)).mockResolvedValueOnce(salesPage(0, 100, entries.length, ...entries));
+  const result = await listDocuments({ kind });
+  const items = result.structuredContent?.items as { payment_status?: string }[];
+  expect(items.map((item) => item.payment_status)).toEqual([
+    undefined, undefined, undefined, "pending", "paid", undefined, "paid", kind === "invoice" ? "paid" : undefined,
+  ]);
+});
+
 test.each(salesCases)("список $kind передаёт даты и порядок на каждой странице, возвращая только краткие поля", async ({
   kind, plural, fields,
 }) => {
@@ -1469,4 +1489,23 @@ test("get_invoice_pdf identifies a monthly quota separately from request rate li
     },
   });
   expect(fetchMock).toHaveBeenCalledTimes(2);
+});
+
+test("list_documents возвращает ошибку, если первая страница недоступна", async () => {
+  fetchMock.mockResolvedValueOnce(Response.json(sandbox))
+    .mockResolvedValueOnce(new Response(null, { status: 429, headers: { "Retry-After": "90" } }));
+  expect(await listDocuments()).toMatchObject({
+    isError: true, structuredContent: { error: { code: "rate_limited", retryAfterSec: 90 } },
+  });
+});
+
+test("после смены компании сбрасывает проверку и перечитывает компанию до документов", async () => {
+  fetchMock.mockResolvedValueOnce(Response.json(sandbox)).mockResolvedValueOnce(Response.json(production))
+    .mockResolvedValueOnce(Response.json(production));
+  expect((await callTool({ name: "get_company" })).isError).toBeFalsy();
+  expect((await callTool({ name: "get_company" })).isError).toBe(true);
+  expect((await callTool({ name: "list_companies" })).structuredContent?.profiles).toContainEqual(
+    expect.objectContaining({ name: "sandbox", binding: { status: "error", code: "company_mismatch" } }));
+  expect((await listDocuments()).structuredContent?.error).toMatchObject({ code: "company_mismatch" });
+  expect(fetchMock.mock.calls.map(([url]) => new URL(String(url)).pathname)).toEqual(Array(3).fill("/v1/company/"));
 });

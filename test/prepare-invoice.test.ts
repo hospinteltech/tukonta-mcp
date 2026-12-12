@@ -555,3 +555,29 @@ test("an ID-less row in a changed invoice schedule is sent as a new payment", as
   expect((await update(preview.structuredContent)).structuredContent?.status).toBe("updated");
   expect(put).toHaveBeenCalledOnce();
 });
+
+test("validates signs only for the replacement schedule of a draft", async () => {
+  await connect();
+  const date = current.date;
+  const payments = [{ date, amount: 92.6 }, { date, amount: -20 }];
+  expect((await prepare({ changes: { payments } })).structuredContent?.status).toBe("rejected");
+  current.transactions = payments.map((row, i) => ({ ...current.transactions[0], ...row, id: String(i) }));
+  expect((await prepare({ changes: { note: "Pago" } })).structuredContent?.status).toBe("preview");
+});
+
+test("updates a negative schedule on a rectificativa", async () => {
+  await connect();
+  current.rectificative_invoice = { id: sourceInvoice.id, invoice_number: 2, serie: sourceInvoice.serie };
+  current.total_amount = -72.6;
+  current.invoice_lines = current.invoice_lines.map((row) => ({ ...row, unit_price: -row.unit_price }));
+  current.transactions[0].amount = -72.6;
+  const payment = { id: current.transactions[0].id, amount: -72.6, date: "2027-01-01" };
+  const preview = await prepare({ changes: { payments: [payment] } });
+  expect(preview.structuredContent?.status).toBe("preview");
+  put.mockImplementationOnce(async () => {
+    current.transactions[0].date = payment.date;
+    return Response.json(current);
+  });
+  expect((await update(preview.structuredContent)).structuredContent?.status).toBe("updated");
+  expect(JSON.parse(String(put.mock.calls[0][0].body)).transactions).toMatchObject([payment]);
+});

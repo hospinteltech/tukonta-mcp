@@ -1,3 +1,4 @@
+import { quotedRecordText } from "../write/document-language.js";
 import { t } from "../i18n/index.js";
 import { z } from "zod";
 import { companyIdSchema, ConfigError, type Profile } from "../config/index.js";
@@ -34,7 +35,7 @@ type CompanyCode = TukontaError["code"] | "company_mismatch";
 type CompanyMismatch = { actualCompanyId: Company["id"]; expectedCompanyId: string };
 
 function mismatchMessage({ actualCompanyId, expectedCompanyId }: CompanyMismatch) {
-  return t("company.tukontaCompanyDoesNotMatch", { id: actualCompanyId, expected: expectedCompanyId });
+  return t("company.tukontaCompanyDoesNotMatch", { id: quotedRecordText(String(actualCompanyId)), expected: quotedRecordText(expectedCompanyId) });
 }
 
 const companyErrors: Partial<Record<CompanyCode, string>> = {
@@ -108,6 +109,7 @@ export async function verifyCompany(profile: Profile, context = createDeadline()
   const result = await requestCompany(profile, context, companyDetailsSchema);
   const { company } = result;
   if (String(company.id) !== String(expectedCompanyId)) {
+    verifiedCompanies.delete(name);
     throw new CompanyError("company_mismatch", undefined, undefined, undefined, {
       actualCompanyId: company.id, expectedCompanyId: String(expectedCompanyId).replaceAll(apiKey, "[redacted]"),
     });

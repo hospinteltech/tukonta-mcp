@@ -5,6 +5,7 @@ import { normalizeNif } from "../tukonta/read/parties.js";
 import { type OperationPipeline, type Reconciliation, type WriteCall } from "../write/operation.js";
 import { businessKey, createdCandidate, creationSnapshot, type PendingOperation } from "../write/pending.js";
 import { createdPartySchema, parseParty, partyCard, partyFields, partyPaths, searchExactNif, partyKind } from "../write/party.js";
+import { readParty } from "../write/party-change.js";
 import { confirmedBy } from "./write-confirmation.js";
 
 export const createPartyInput = z.strictObject({
@@ -13,6 +14,11 @@ export const createPartyInput = z.strictObject({
 
 type Match = { kind: z.infer<typeof partyKind>; id: string };
 const incompleteSearch = () => t("createParty.couldNotCheckAllCustomer");
+
+function identity({ business_type, business_name, name, surname_1, surname_2 }: NonNullable<Awaited<ReturnType<typeof readParty>>>) {
+  return business_type === "company" ? businessKey("party", business_type, business_name)
+    : businessKey("party", business_type, name, surname_1, surname_2 || null);
+}
 
 function describeMatches(matches: Match[], nif: string): string {
   const customers = matches.filter(({ kind }) => kind === "customer").length;
@@ -46,16 +52,15 @@ export function prepareCreateParty(
     };
     const matchId = ({ kind, id }: Match) => JSON.stringify([kind, id]);
     const recover = async (next: WriteCall, entry: PendingOperation): Promise<Reconciliation> => {
-      if (!entry.before || !entry.expected) return { state: "unknown" };
+      if (!entry.before || !entry.expected || !entry.evidence?.identity) return { state: "unknown" };
       const found = await searchExactNif(next.client, nif, next.request, partyKind.options);
       if (!found) return { state: "unknown" };
       const candidate = createdCandidate(entry, found, matchId);
       if (candidate.state !== "done") return { state: candidate.state };
       const { id, kind } = candidate.item;
       if (entry.expected !== businessKey("party-kind", kind)) return { state: "unknown" };
-      const schema = z.object({ id: createdPartySchema.shape.id, cif: z.string() });
-      const record = await next.client.get(`${partyPaths[kind]}${encodeURIComponent(id)}`, {}, next.request, schema);
-      return record.id === id && normalizeNif(record.cif) === nif
+      const record = await readParty(next.client, kind, id, next.request);
+      return typeof record?.cif === "string" && normalizeNif(record.cif) === nif && identity(record) === entry.evidence.identity
         ? { state: "done", reply: created(next, entry.operationId, id, true) } : { state: "unknown" };
     };
     const operation = { ...target, reconcile: recover };
@@ -86,7 +91,8 @@ export function prepareCreateParty(
               { ...(before && { matches: before }) });
           }
           return send(() => client.postJson(partyPaths[kind], party, request, createdPartySchema), {
-            evidence: { before: creationSnapshot(before.map(matchId)), expected: businessKey("party-kind", kind) },
+            evidence: { before: creationSnapshot(before.map(matchId)), expected: businessKey("party-kind", kind),
+              evidence: { identity: identity(party) } },
             rejections: {
               409: t("createParty.tukontaRejectedNifContactMay"),
               other: t("createParty.tukontaRejectedCreationCheckContact"),

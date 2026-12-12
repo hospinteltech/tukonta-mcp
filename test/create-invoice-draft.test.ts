@@ -459,6 +459,7 @@ test("при нескольких видах показывает основно
 test("при одной деятельности пропускает epigraph, проверяет язык footer и предупреждает при НДС 0", async () => {
   activities = [{ epigraph: "101", default: true, name: "Consultoría", registration_date: "2020-01-01" }];
   await connect();
+  expect(card(await prepare({ epigraph: "999" }))).toContain("Вид деятельности «999» не найден");
   expect(card(await prepare({ footer: "Основание освобождения" }))).toContain("содержит кириллицу");
   const preview = await prepare({ epigraph: "101", total: undefined, lines: [{ ...input.lines[0], vatRate: 0 }] });
   expect(card(preview)).not.toContain("Вид деятельности");
@@ -630,4 +631,15 @@ test("recovering an invoice after the default activity changes reports that no n
   });
   expect(recovered.structuredContent).not.toHaveProperty("token");
   expect(postInvoice).toHaveBeenCalledOnce();
+});
+
+test("rejects a mixed-sign payment schedule adding up to the invoice total", async () => {
+  await connect();
+  const date = input.date;
+  const result = await prepare({
+    total: 100, lines: [{ concept: "Consulta", unitPrice: 100, vatRate: 0 }],
+    payments: [{ date, amount: 120 }, { date, amount: -20 }],
+  });
+  expect(result.structuredContent?.status).toBe("rejected");
+  expect(postInvoice).not.toHaveBeenCalled();
 });

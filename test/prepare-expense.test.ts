@@ -429,3 +429,12 @@ test("после сбоя подтверждает смену страны по�
   expect((await update(preview)).structuredContent).toMatchObject({ status: "updated", reconciledByRead: true });
   expect(put).toHaveBeenCalledOnce();
 });
+
+test("rejects negative rows when replacing an expense schedule", async () => {
+  await connect();
+  current.expense_lines = current.expense_lines.map((line) => ({ ...line, imputation: 1 }));
+  const date = current.date;
+  const payments = [{ date, amount: current.total_amount + 20 }, { date, amount: -20 }];
+  expect((await prepare({ changes: { payments } })).structuredContent?.status).toBe("rejected");
+  expect(put).not.toHaveBeenCalled();
+});

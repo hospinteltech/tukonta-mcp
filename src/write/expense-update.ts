@@ -337,7 +337,8 @@ function replacementSchedule(draft: Draft, { payments, dueDate }: Changes, newTo
   if (payments && dueDate) return { error: t("expenseUpdate.provideEitherOneDateOr") };
   const desired = payments ?? (dueDate ? [{ date: dueDate, amount: newTotal / 100 }] : []);
   const existing = draft.transactions;
-  if (desired.reduce((sum, item) => sum + BigInt(cents(item.amount)), 0n) !== BigInt(newTotal)) {
+  if (desired.some(({ amount }) => amount < 0) ||
+    desired.reduce((sum, item) => sum + BigInt(cents(item.amount)), 0n) !== BigInt(newTotal)) {
     return { error: t("expenseUpdate.scheduleMustAddUpExpense", { value: euros.format(newTotal / 100) }) };
   }
   const explicitIds = desired.flatMap((row) => row.id ? [row.id] : []);

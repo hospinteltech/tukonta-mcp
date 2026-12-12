@@ -238,7 +238,8 @@ function paymentRows(input: Pick<Changes, "payments" | "dueDate" | "charged">, d
     const { id, date, company_payment_method } = existing[0];
     rows = [{ id, date, company_payment_method: company_payment_method ?? undefined, amount: total, charged: false }];
   }
-  if (rows && rows.reduce((sum, item) => sum + BigInt(cents(item.amount)), 0n) !== BigInt(totalCents)) {
+  if (rows && (rows.some(({ amount }) => amount < 0) ||
+    rows.reduce((sum, item) => sum + BigInt(cents(item.amount)), 0n) !== BigInt(totalCents))) {
     return { error: t("income.paymentsMustAddUpIncome", { value: euros.format(total) }) };
   }
   return { rows, display: rows ?? (previous ? existing : [{ amount: total, date, charged: false }]) };
@@ -260,8 +261,11 @@ export function buildIncome(
   const items = applyLines(edits, original?.invoice_lines ?? []);
   if (!items.lines) return { error: items.error };
   const lines = items.lines;
-  const values = invoiceTotals({ invoice_lines: lines.map((row) => ({ ...row, quantity: 1, unit_price: row.amount })) });
-  if (!values || (locked && cents(previous.total_amount) !== values.totalCents)) {
+  const totals = (items: Line[]) => invoiceTotals({
+    invoice_lines: items.map((row) => ({ ...row, quantity: 1, unit_price: row.amount })),
+  });
+  const values = totals(lines);
+  if (!values || (previous && original && cents(previous.total_amount) !== totals(original.invoice_lines)?.totalCents)) {
     return { error: t("income.couldNotVerifyIncomeTotal") };
   }
   if (input.total !== undefined && cents(input.total) !== values.totalCents) {

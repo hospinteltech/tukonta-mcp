@@ -29,7 +29,7 @@ const base = {
   town: "Madrid", region: "Madrid", country_code: "es", email: "test@example.com",
 };
 const company = { id: 101, business_name: "Sandbox SL", cif: "B00000101" };
-type RecordSummary = { id: string; cif: string };
+type RecordSummary = { id: string; cif: string; business_type?: string; business_name?: string };
 let dir: string;
 let journalPath: string;
 let client: Client;
@@ -489,7 +489,8 @@ test.each(["connection", "timeout", "invalid"])("восстанавливает 
   customers = [{ id: "found-1", cif: base.cif }, { id: "found-2", cif: base.cif }];
   expect(await preview({ allowDuplicate: true })).toMatchObject({ structuredContent: { status: "unknown" } });
   customers.pop();
-  expect(JSON.stringify((await preview({ profile: "alias", kind: "provider" })).content)).toContain("Сверено по чтению");
+  customers[0] = { ...base, id: "found-1" };
+  expect(JSON.stringify((await preview({ profile: "alias", kind: "provider" })).content)).toContain("сверены роль, тип и имя");
   expect(records()).toEqual([]);
   expect(post).toHaveBeenCalledTimes(1);
   expect(readFileSync(journalPath, "utf8")).not.toContain(key);
@@ -553,9 +554,9 @@ test("перезапуск после sent сверяет новый ID, иск�
   await server.close();
   await connect();
   expect(await preview({ allowDuplicate: true })).toMatchObject({ structuredContent: { status: "unknown" } });
-  customers.push({ id: "new", cif: base.cif });
+  customers.push({ ...base, id: "new" });
   expect((await confirm(fields)).isError).toBe(true);
-  expect(JSON.stringify((await preview()).content)).toContain("Сверено по чтению");
+  expect(JSON.stringify((await preview()).content)).toContain("сверены роль, тип и имя");
   expect(records()).toEqual([]);
   expect(post).toHaveBeenCalledOnce();
 });
@@ -630,3 +631,52 @@ test.each([false, true])("два процесса используют общи�
   }
   expect(records()).toEqual([]);
 }, 10_000);
+
+test.each([
+  { business_name: "Otra SL" }, { business_type: "individual" }, { business_name: undefined }, { business_type: undefined },
+])("при том же NIF недостаточно совпадения ID без идентичности %j", async (changes) => {
+  await connect();
+  const fields = (await preview()).structuredContent!;
+  post.mockRejectedValueOnce(new TypeError("response lost"));
+  expect((await confirm(fields)).structuredContent?.status).toBe("unknown");
+  customers = [{ ...base, id: "found", ...changes }];
+  expect((await preview()).structuredContent?.status).toBe("unknown");
+  expect(post).toHaveBeenCalledOnce();
+});
+
+test("для физлица сверяет обе фамилии и имя", async () => {
+  await connect();
+  const person = { business_type: "individual", cif: "X1234567L", name: "Ana", surname_1: "Prueba", surname_2: "Dos" };
+  const fields = (await preview(person)).structuredContent!;
+  post.mockRejectedValueOnce(new TypeError("response lost"));
+  expect((await confirm(fields)).structuredContent?.status).toBe("unknown");
+  for (const field of ["name", "surname_1", "surname_2"]) {
+    customers = [{ ...person, id: "found", [field]: "Otra" }];
+    expect((await preview(person)).structuredContent?.status).toBe("unknown");
+  }
+  customers = [{ ...person, id: "found" }];
+  expect((await preview(person)).structuredContent?.status).toBe("created");
+});
+
+test("при смене компании под блокировкой прежняя проверка профиля сбрасывается", async () => {
+  await connect();
+  const fields = (await preview()).structuredContent!;
+  fetchMock.mockResolvedValueOnce(Response.json(company)).mockResolvedValueOnce(Response.json({ ...company, id: 202 }));
+  expect((await confirm(fields)).isError).toBe(true);
+  expect(CallToolResultSchema.parse(await client.callTool({ name: "list_companies" })).structuredContent?.profiles).toContainEqual(
+    expect.objectContaining({ name: "sandbox", binding: { status: "not_checked" } }));
+  expect(post).not.toHaveBeenCalled();
+});
+
+test("запись с одной ролью без хеша имени не подтверждает создание", async () => {
+  await connect();
+  const fields = (await preview()).structuredContent!;
+  post.mockRejectedValueOnce(new TypeError("response lost"));
+  expect((await confirm(fields)).structuredContent?.status).toBe("unknown");
+  const [entry] = records();
+  delete entry.evidence;
+  writeFileSync(journalPath, JSON.stringify([entry]));
+  customers = [{ ...base, id: "found" }];
+  expect((await preview()).structuredContent?.status).toBe("unknown");
+  expect(records()).toEqual([entry]);
+});

@@ -73,7 +73,7 @@ export function registerPartyTool(
 
     const partyId = id;
     const target = {
-      tool, key: businessKey("change_party", kind, partyId), targetId: partyId, document: t("prepareParty.contactId", { partyId }),
+      tool, key: businessKey("change_party", kind, partyId), targetId: partyId, document: t("prepareParty.contactId", { partyId: quotedRecordText(String(partyId)) }),
       async reconcile(fresh: WriteCall, entry: PendingOperation): Promise<Reconciliation> {
         const party = await readParty(fresh.client, kind, partyId, fresh.request);
         const deleting = entry.tool === "delete_party";

@@ -272,7 +272,7 @@ export const eu: Dictionary = {
   "createParty.checkMatchingContactsIfAnother": "{value} Egiaztatu bat datozen kontaktuak. Beste bat behar bada, eskatu bikoiztua baimentzen duen beste aurrebista bat.",
   "createParty.confirmCreationAnotherContact": "{warning} Berretsi beste kontaktu bat sortzea.",
   "createParty.contactNif": "{nif} NIFa duen kontaktua",
-  "createParty.contactNifFoundAndVerified": "{nif} NIFa duen kontaktua aurkitu da eta Tukontan berriro irakurrita egiaztatu da.",
+  "createParty.contactNifFoundAndVerified": "Tukontan egiaztatu dira {nif} IFZa duen kontaktuaren rola, mota eta izena.",
   "createParty.couldNotCheckAllCustomer": "Ezin izan dira bezeroen eta hornitzaileen zerrenda guztiak egiaztatu. Eskatu beste aurrebista bat geroago.",
   "createParty.createCustomer": "Sortu bezeroa",
   "createParty.createSupplier": "Sortu hornitzailea",

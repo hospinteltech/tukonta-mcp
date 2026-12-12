@@ -391,9 +391,9 @@ test("switches the reply language without changing structured fields, including 
   expect(english.structuredContent?.summary).toBe(responseText(english));
   expect(russian.structuredContent?.summary).toBe(responseText(russian));
   expect(JSON.stringify(english.structuredContent)).not.toMatch(/\p{Script=Cyrillic}/u);
-  expect(responseText(english)).toContain("Actual ID: 101, expected ID: 99.");
-  expect(responseText(cached)).toContain("Фактический ID: 101, ожидаемый ID: 99.");
-  expect(responseText(russian)).toContain("Фактический ID: 101, ожидаемый ID: 99.");
+  expect(responseText(english)).toContain("Actual ID: «101», expected ID: «99».");
+  expect(responseText(cached)).toContain("Фактический ID: «101», ожидаемый ID: «99».");
+  expect(responseText(russian)).toContain("Фактический ID: «101», ожидаемый ID: «99».");
 });
 
 test("saves the interface language globally and renders subsequent loopback pages in it", async () => {

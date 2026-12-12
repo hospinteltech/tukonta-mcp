@@ -17,7 +17,7 @@ import { readIssuedInvoice } from "../write/invoice-issue.js";
 import { hash, invoiceRecordId } from "../write/invoice-update.js";
 import { readOnlyAnnotations, type CompanyCall } from "./context.js";
 import { quotedRecordText } from "../write/document-language.js";
-import { confirmedBy } from "./write-confirmation.js";
+import { confirmationError, confirmedBy } from "./write-confirmation.js";
 
 type Tool = "undo_invoice" | "create_rectificative_invoice" | "update_issued_invoice";
 type Selection = z.output<typeof issuedSelection>;
@@ -132,7 +132,12 @@ export function registerInvoiceCorrections(
       const invoiceId = selection.id ?? candidates[0]?.id;
       if (!invoiceId) return result(invoiceMissing(), { status: "rejected" }, true);
       const target = { tool, key: businessKey("invoice_corrections", invoiceId), targetId: invoiceId,
-        document: t("invoiceCorrections.invoiceId", { invoiceId }), reconcile };
+        document: t("invoiceCorrections.invoiceId", { invoiceId: quotedRecordText(String(invoiceId)) }), reconcile };
+      if (tool === "update_issued_invoice") {
+        pipeline.invalidate(call, (other) => other.tool === tool && other.targetId === target.targetId && other.key === target.key);
+        const refusal = confirmationError(call.confirmation, call.profile, call.context, call.profile.env === "production");
+        if (refusal) return refusal;
+      }
       const pending = await pipeline.checkPending(call, target);
       if (pending) return pending;
       const { plan, document, expected, lineIds, paymentIds, error: issue, series } = await planCorrection(invoiceId, inspect, client, call, selection.matches);

@@ -18,6 +18,7 @@ import { registerInvoiceTool } from "../src/tools/prepare-invoice.js";
 import { registerPartyTools } from "../src/tools/parties.js";
 import { pendingEntries } from "./pending-entries.js";
 import invoiceFixture from "./fixtures/invoices/live-update-before.json" with { type: "json" };
+import incomeFixture from "./fixtures/incomes/live-t31-lifecycle.json" with { type: "json" };
 import expenseFixture from "./fixtures/expenses/live-create-get.json" with { type: "json" };
 import { OperationPipeline } from "../src/write/operation.js";
 import { createDeadline } from "../src/tukonta/client.js";
@@ -160,6 +161,8 @@ test.each([
     current: settledBalance, proposed: splitBalance, formRequired: true, warnsAboutAmount: true },
   { scenario: "перенос оплаченной строки с тем же ID",
     current: [{ ...originalPayment, charged: true }], proposed: [{ ...movedPayment, charged: true }], formRequired: true },
+  { scenario: "замена нескольких строк с оплатой через dueDate", dueDate: movedPayment.date,
+    current: splitBalance, proposed: [{ date: movedPayment.date, amount: invoice.total_amount, charged: false }], formRequired: true },
   { scenario: "перенос единственной оплаченной строки через dueDate", dueDate: movedPayment.date,
     current: [{ ...originalPayment, charged: true }], proposed: [{ ...movedPayment, charged: true }], formRequired: true },
   { scenario: "перенос неоплаченной строки", current: [originalPayment], proposed: [movedPayment], formRequired: false },
@@ -457,4 +460,78 @@ test("после перезапуска перечитывает профиль 
     expect(fetchMock.mock.calls.every(([, options]) => options?.method === "GET")).toBe(true);
   } finally { vi.restoreAllMocks(); }
   await new PendingJournal(dir).locked(createDeadline(), (changes) => expect(changes.entries).toMatchObject([{ operationId, state: "unknown" }]));
+});
+
+test.each([
+  ["prepare_invoice", "update", "invoiceId"],
+  ["prepare_invoice_correction", "update_issued", "invoiceId"],
+  ["prepare_expense", "update", "expenseId"],
+  ["prepare_income", "update", "incomeId"],
+])("%s отзывает только правку того же документа и профиля до проверки окна", async (name, action, field) => {
+  const config = join(dir, "config.json");
+  const profiles = JSON.parse(readFileSync(config, "utf8"));
+  profiles.companies.other = profiles.companies.production;
+  writeFileSync(config, JSON.stringify(profiles));
+  await client.close();
+  await server.close();
+  await connect(() => {});
+  client.setRequestHandler(ElicitRequestSchema, () => ({ action: "decline" }));
+  const issued = action === "update_issued";
+  const income = { ...incomeFixture.read.body, customer, document_number: "I-1" };
+  const doc = field === "incomeId" ? income : field === "expenseId" ? { ...expense, issued: true }
+    : { ...invoice, issued, ...(issued && { serie: "A", invoice_number: 1 }) };
+  fetchMock.mockImplementation(async (url, options) => {
+    expect(options?.method).toBe("GET");
+    const { pathname } = new URL(String(url));
+    if (pathname === "/v1/company/") return Response.json(company);
+    if (pathname.startsWith("/v1/customers/")) return Response.json(customer);
+    return Response.json({ ...doc, id: pathname.split("/").at(-1) });
+  });
+  const args = { action, [field]: "X", changes: { note: "Pago" }, ...(field === "expenseId" && {
+    noteOnly: true, imputations: Object.fromEntries(expense.expense_lines.map(({ id }) => [id, 100])),
+  }) };
+  const otherId = await call(name, { ...args, [field]: "Y" });
+  const otherProfile = await call(name, { ...args, profile: "other" });
+  const first = await call(name, args);
+  const second = await call(name, args);
+  for (const card of [first, second, otherId, otherProfile]) {
+    expect(card.structuredContent, String(card.structuredContent?.summary)).toMatchObject({ status: "preview" });
+  }
+  async function stale(card: CallToolResult) {
+    const before = fetchMock.mock.calls.length;
+    expect((await confirm(card)).structuredContent?.summary).toContain("Эту карточку уже нельзя подтвердить");
+    expect(fetchMock).toHaveBeenCalledTimes(before);
+  }
+  await stale(first);
+  const capabilities = vi.spyOn(server, "clientCapabilities").mockReturnValue({});
+  const changes = field === "expenseId" ? { dueDate: movedPayment.date }
+    : { payments: [{ date: movedPayment.date, amount: doc.total_amount, charged: true }] };
+  expectFormRefusal(await call(name, { action, [field]: "X", changes }));
+  capabilities.mockRestore();
+  await stale(second);
+  expect((await confirm(otherId)).structuredContent?.status).toBe("cancelled");
+  expect((await call("confirm_operation", {
+    profile: "other", operationId: otherProfile.structuredContent?.operationId, token: otherProfile.structuredContent?.token,
+  })).structuredContent?.status).toBe("cancelled");
+});
+
+test.each(["unknown", "sent"] as const)("незавершённая оплата %s блокирует правку только своего счёта до resolvePending", async (state) => {
+  await client.close();
+  await server.close();
+  await connect(() => {});
+  const operationId = randomUUID();
+  await new PendingJournal(dir).locked(createDeadline(), (changes) => changes.save({
+    operationId, tool: "record_payment", env: "production", profile: "production", companyId: String(company.id),
+    targetId: "X", businessKey: businessKey("record_payment", "invoice", "X"), state, time: new Date().toISOString(),
+  }));
+  fetchMock.mockImplementation(async (url) => {
+    const { pathname } = new URL(String(url));
+    return Response.json(pathname === "/v1/company/" ? company : { ...invoice, id: pathname.split("/").at(-1) });
+  });
+  const edit = (invoiceId: string) => call("prepare_invoice", { action: "update", invoiceId, changes: { dueDate: movedPayment.date } });
+  expect((await edit("X")).structuredContent).toMatchObject({ status: "unknown", operationId, id: "X" });
+  expect(fetchMock).toHaveBeenCalledOnce();
+  expect((await edit("Y")).structuredContent?.status).toBe("preview");
+  expect((await call("confirm_operation", { resolvePending: operationId })).structuredContent?.status).toBe("resolved");
+  expect((await edit("X")).structuredContent?.status).toBe("preview");
 });

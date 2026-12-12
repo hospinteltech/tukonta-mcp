@@ -52,6 +52,8 @@ const notaryLines = (fee: number, disbursements: number, retentionRate?: number)
 const accept: ElicitResult = { action: "accept", content: { decision: "Создать" } };
 type Provider = typeof provider & { country_code?: string };
 type Expense = Omit<typeof detailFixture, "expense_lines"> & {
+  note?: string;
+  epigraph?: string;
   expense_lines: (typeof detailFixture.expense_lines[number] & { imputation?: number | null })[];
   transactions?: { date: string; amount: number; paid: boolean }[];
 };
@@ -90,7 +92,7 @@ beforeEach(() => {
   expenses = [];
   providerPagesFail = false;
   expensePagesFail = false;
-  activities = undefined;
+  activities = [mainActivity];
   expectedExpenseDate = base.date;
   postExpense.mockReset().mockImplementation(async () => {
     expenses.push(detailFixture);
@@ -99,7 +101,7 @@ beforeEach(() => {
   postAttachment.mockReset().mockImplementation(async () => Response.json(attachmentFixture));
   fetchMock.mockReset().mockImplementation(async (url, options) => {
     const { pathname, searchParams, hostname } = new URL(String(url));
-    expect(hostname).toBe("api-sandbox.tukonta.com");
+    expect(hostname).toBe(process.env.TEST_T14_KEY === key ? "api-sandbox.tukonta.com" : "api.tukonta.com");
     if (pathname === "/v1/company/") {
       return Response.json({ id: "sandbox-company", business_name: "Sandbox SL", cif: "B00000101", activities });
     }
@@ -288,10 +290,25 @@ test("не отправляет в POST код единственной деят
   await connect();
   activities = [mainActivity];
   const preview = await prepare({ epigraph: mainActivity.epigraph });
+  expect(preview.structuredContent?.summary).toContain("Код вида деятельности по IAE: «184500».");
   expect(preview.structuredContent?.status).toBe("preview");
   expect((await confirm(preview.structuredContent!)).structuredContent?.status).toBe("created");
   expect(postExpense).toHaveBeenCalledOnce();
   expect(JSON.parse(String(postExpense.mock.calls[0][0].body))).not.toHaveProperty("epigraph");
+});
+
+test.each([false, true])("показывает выбранный IAE и отклоняет его смену до POST (несколько видов: %s)", async (multiple) => {
+  await connect();
+  const primary = { epigraph: mainActivity.epigraph, default: true };
+  const other = { ...primary, epigraph: "101", default: false };
+  activities = multiple ? [primary, other] : [primary];
+  const preview = await prepare();
+  expect(preview.structuredContent?.summary).toContain("Код вида деятельности по IAE: «184500».");
+  activities = multiple ? [{ ...mainActivity, default: false }, { ...other, default: true }] : [other];
+  expect((await confirm(preview.structuredContent!)).structuredContent).toMatchObject({
+    status: "rejected", summary: expect.stringContaining("Данные вида деятельности изменились. Запросите новый предпросмотр."),
+  });
+  expect(postExpense).not.toHaveBeenCalled();
 });
 
 test("для заданного epigraph проверяет период второй деятельности", async () => {
@@ -796,8 +813,10 @@ test.each(["attached", "rejected", "unknown"] as const)("возвращает ID
   const result = await confirm(fields);
   expect(result).toMatchObject({
     structuredContent: { status: "created", id: createFixture.id, pdfStatus: status, confirmation: "elicitation" },
-    content: [{ text: expect.stringContaining(status === "attached" ? "PDF приложен" : "Приложите файл в Tukonta вручную") }, { type: "text", text: expect.any(String) }],
+    content: [{ text: expect.stringContaining(status === "attached" ? "PDF приложен" :
+      status === "unknown" ? "Результат загрузки PDF неизвестен. Проверьте расход и вложение в Tukonta." : "Приложите файл в Tukonta вручную") }, { type: "text", text: expect.any(String) }],
   });
+  if (status === "unknown") expect(result.structuredContent?.summary).not.toContain("Приложите файл");
   expect(JSON.stringify(review.content[0])).not.toContain(fields.token);
   const escapedPath = JSON.stringify(pdfPath).slice(1, -1);
   expect(JSON.stringify(fields)).not.toContain(escapedPath);
@@ -853,6 +872,63 @@ test("после потери ответа и перезапуска наход�
   expect(events()).toEqual([]);
   expect(postExpense).toHaveBeenCalledTimes(1);
   expect(postAttachment).not.toHaveBeenCalled();
+});
+
+test("сверяет итоговое примечание после переноса даты и код единственной деятельности", async () => {
+  await connect();
+  const input = { date: "2026-11-15", note: "Café", moveToActivityStart: true };
+  expectedExpenseDate = mainActivity.registration_date;
+  const preview = await prepare(input);
+  expect(preview.structuredContent?.summary).toContain("Код вида деятельности по IAE: «184500».");
+  postExpense.mockRejectedValueOnce(new TypeError("response lost"));
+  expect((await confirm(preview.structuredContent!)).structuredContent?.status).toBe("unknown");
+  const journal = readFileSync(journalPath, "utf8");
+  expect(journal).not.toContain("Café");
+  expect(journal).not.toContain(JSON.stringify(mainActivity.epigraph));
+  const expense = { ...detailFixture, date: expectedExpenseDate };
+  expenses = [{ ...expense, note: input.note }];
+  await connect();
+  expect((await prepare(input)).structuredContent?.status).toBe("unknown");
+  const note = JSON.parse(String(postExpense.mock.calls[0][0].body)).note as string;
+  expenses = [{ ...expense, note: " " + note.normalize("NFD") + " " }];
+  expect((await prepare(input)).structuredContent).toMatchObject({ status: "created", recovered: true });
+  expect(postExpense).toHaveBeenCalledOnce();
+});
+
+test("при смене основной деятельности сверяет прежний IAE и отличает новый запрос", async () => {
+  await connect();
+  const other = { ...mainActivity, epigraph: "101", default: false };
+  activities = [mainActivity, other];
+  const preview = await prepare();
+  postExpense.mockRejectedValueOnce(new TypeError("response lost"));
+  expect((await confirm(preview.structuredContent!)).structuredContent?.status).toBe("unknown");
+  activities = [{ ...mainActivity, default: false }, { ...other, default: true }];
+  await connect();
+  for (const fields of [{}, { epigraph: other.epigraph }, { epigraph: mainActivity.epigraph, note: "Otra" }]) {
+    expenses = [{ ...detailFixture, ...fields }];
+    expect((await prepare()).structuredContent?.status).toBe("unknown");
+  }
+  activities = [other];
+  expenses = [detailFixture];
+  expect((await prepare()).structuredContent?.status).toBe("unknown");
+  expenses = [{ ...detailFixture, epigraph: mainActivity.epigraph }];
+  expect((await prepare()).structuredContent).toMatchObject({ status: "created", recovered: true, newOperationPerformed: false });
+  expect(postExpense).toHaveBeenCalledOnce();
+});
+
+test.each(["note", "effectiveEpigraph"])("без доказательства %s не подтверждает создание расхода", async (field) => {
+  await connect();
+  const preview = await prepare();
+  postExpense.mockRejectedValueOnce(new TypeError("response lost"));
+  expect((await confirm(preview.structuredContent!)).structuredContent?.status).toBe("unknown");
+  const [entry] = events();
+  delete entry.evidence?.[field];
+  writeFileSync(journalPath, JSON.stringify([entry]));
+  expenses = [detailFixture];
+  await connect();
+  expect((await prepare()).structuredContent).toMatchObject({ status: "unknown", operationId: entry.operationId });
+  expect(events()).toHaveLength(1);
+  expect(postExpense).toHaveBeenCalledOnce();
 });
 
 test("несколько новых совпадений сохраняют unknown и блокируют новую запись", async () => {
@@ -1146,6 +1222,26 @@ test("создаёт подтверждённый расход только по
   expect(JSON.parse(String(postExpense.mock.calls[0][0].body))).toMatchObject({ issued: true });
 });
 
+test("в Production создаёт подтверждённый неоплаченный расход с PDF в чате", async () => {
+  const profile = "production";
+  vi.stubEnv("TEST_T14_KEY", "tuk_synthetic_t14_test");
+  writeFileSync(join(dir, "config.json"), JSON.stringify({
+    default: profile, companies: { production: {
+      env: profile, keyEnv: "TEST_T14_KEY", expectedCompanyId: "sandbox-company", allowWrite: true, requireElicitation: false,
+    } },
+  }));
+  await connect();
+  postExpense.mockResolvedValueOnce(Response.json({ ...createFixture, issued: true }));
+  const preview = await prepare({ profile, confirm: true, paid: false, pdfPath: file("receipt.pdf", bytes) });
+  expect(preview.structuredContent).toMatchObject({ status: "preview", confirmation: "chat" });
+  expect(postExpense).not.toHaveBeenCalled();
+  expect(postAttachment).not.toHaveBeenCalled();
+  const result = await confirm(preview.structuredContent!, { profile });
+  expect(result.structuredContent).toMatchObject({ status: "created", issued: true, pdfStatus: "attached", confirmation: "chat" });
+  expect(postExpense).toHaveBeenCalledOnce();
+  expect(postAttachment).toHaveBeenCalledOnce();
+});
+
 test("предлагает создать подтверждённый расход при подтверждении в чате", async () => {
   await connect();
   const preview = await prepare({ confirm: true });
@@ -1218,4 +1314,15 @@ test("reports the monthly quota as a rejected write without asking for a short r
   expect(result.structuredContent?.summary).not.toMatch(/temporarily limited|Retry in/i);
   expect(postExpense).toHaveBeenCalledOnce();
   expect(events()).toHaveLength(0);
+});
+
+test("rejects a mixed-sign expense schedule even when the sum matches", async () => {
+  await connect();
+  const date = base.date;
+  const result = await prepare({
+    total: 100, lines: [{ ...base.lines[0], amount: 100, vatRate: 0 }],
+    payments: [{ date, amount: 120, paid: false }, { date, amount: -20, paid: false }],
+  });
+  expect(result.structuredContent?.status).toBe("rejected");
+  expect(postExpense).not.toHaveBeenCalled();
 });

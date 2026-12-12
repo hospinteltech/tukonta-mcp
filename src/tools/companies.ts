@@ -73,7 +73,7 @@ export function registerCompanyTools(server: StaticToolServer, { describe, withC
     const summary = t("companies.companyIdNif", {
       business_name: quotedRecordText(company.business_name),
       env: context.env,
-      id: company.id,
+      id: quotedRecordText(String(company.id)),
       cif: quotedRecordText(company.cif),
     });
     return toolResult([summary, ...(seriesText.length ? [t("companies.invoiceSeries", { value: seriesText.join(", ") })] : []), ...details].join("\n"), {

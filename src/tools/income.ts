@@ -116,7 +116,7 @@ async function reconcile(call: WriteCall, entry: PendingOperation, id: string): 
 }
 
 function updateTarget(id: string): OperationTarget {
-  return { tool: "update_income", key: businessKey("update_income", id), targetId: id, document: t("income.incomeId", { id }),
+  return { tool: "update_income", key: businessKey("update_income", id), targetId: id, document: t("income.incomeId", { id: quotedRecordText(String(id)) }),
     reconcile: (call, entry) => reconcile(call, entry, id) };
 }
 
@@ -146,7 +146,10 @@ export function registerIncomeTools(
   }, (input, extra) => pipeline.prepare(input.profile, extra, async (call) => {
     const { request, company, result, client } = call;
     client.checkWriteData(input);
-    const planned = await prepare(input, client, request, company.activities, (target) => pipeline.checkPending(call, target));
+    const planned = await prepare(input, client, request, company.activities, (target) => {
+      if (target.tool === "update_income") pipeline.invalidate(call, (other) => other.targetId === target.targetId && other.key === target.key);
+      return pipeline.checkPending(call, target);
+    });
     if (planned.pending) return planned.pending;
     if (planned.choices) return result(t("income.severalIncomeRecordsMatchChoose", { choices: candidatesText(planned.choices) }),
       { status: "choose_document", candidates: planned.choices });
