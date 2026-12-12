@@ -1,5 +1,5 @@
 const fields = new Set(`
-  context profile env companyId companyName nif company business_name cif rateLimits fetchedAt
+  summary epigraph vat_regime income_type context profile env companyId companyName nif company business_name cif rateLimits fetchedAt
   items returned total nextOffset complete stopReason query kind filter from to order unparsed reason error
   document id date total_tax_base total_vat_quota total_surcharge_quota total_retention_quota total_amount
   provider customer trade_name name surname_1 surname_2 email town nifMatch business_type address
@@ -19,7 +19,7 @@ const enums = {
   order: ["asc", "desc"],
   nifMatch: ["exact", "none"],
   payment_status: ["paid", "pending"],
-  stopReason: ["end", "max_items", "deadline", "rate_limited", "error"],
+  stopReason: ["end", "max_items", "size", "list_changed", "duplicate_ids", "count_mismatch", "deadline", "rate_limited", "error"],
   state: ["ready", "ticketbai_pending", "pdf_not_ready", "not_found", "unknown_error"],
   reason: ["deadline", "rate_limited", "invalid_mime", "too_large", "not_pdf", "write_failed", "network", "other"],
   mime: ["application/pdf"],

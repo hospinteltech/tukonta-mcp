@@ -10,7 +10,7 @@ import { resourceIdSchema, type RequestContext, type TukontaClient } from "../tu
 import { quotedRecordText, documentText, keepOriginalText, translation } from "./document-language.js";
 import { decimalVatRate, euros, invoiceInput, invoiceTotals } from "./invoice-draft.js";
 import { editInvoiceSchedule, invoiceActivity, invoiceScheduleKey, invoiceWarnings, lineTaxDescription, paymentScheduleText, surchargeIssue } from "./invoice-fields.js";
-import { cents } from "./money.js";
+import { paymentPlan, cents } from "./money.js";
 
 const { customerId, customerNif, description } = invoiceInput.shape;
 const { concept, quantity, unitPrice, vatRate, incomeType, retentionRate, surchargeRate } = invoiceInput.shape.lines.element.shape;
@@ -207,27 +207,6 @@ export function applyLines(draft: Pick<Draft, "invoice_lines">, changes: NonNull
     }
   }
   return lines.length ? { lines, diff } : { error: t("expenseUpdate.keepLeastOneLineDraft") };
-}
-
-function paymentPlan(draft: Draft, newTotal: number) {
-  const transactions = draft.transactions;
-  const scheduled = transactions.reduce((sum, item) => sum + cents(item.amount), 0);
-  if (!transactions.length || scheduled === newTotal) return { transactions };
-  const [before] = transactions;
-  if (transactions.length === 1 && !before.charged && newTotal > 0 && before.amount > 0 &&
-    newTotal !== cents(draft.total_amount)) {
-    const after = { ...before, amount: newTotal / 100 };
-    return {
-      transactions: [after],
-      adjustment: { id: after.id, date: after.date, amount: after.amount, charged: false as const },
-      text: t("invoiceUpdate.paymentDatedDateAndMethod", {
-        date: formatDate(before.date),
-        amount: euros.format(before.amount),
-        amount2: euros.format(after.amount),
-      }),
-    };
-  }
-  return { error: t("invoiceUpdate.paymentScheduleDoesNotMatch") };
 }
 
 export function invoiceCustomerSummary(customer: Draft["customer"]): Customer {

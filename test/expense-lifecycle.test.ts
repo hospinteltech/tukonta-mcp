@@ -605,3 +605,27 @@ test.each([
     scenario === "pdf" ? ["POST", path + "/attachment"] : ["PUT", path],
   ]);
 });
+
+test("подтверждает оплату и отдельно сообщает об изменённой доле без повтора PUT", async () => {
+  current.expense_lines.push({ ...current.expense_lines[0], id: "another", concept: "Otra" });
+  const preview = await preparePayment({ full: true, date: today, imputations: { ...imputations, another: 80 } });
+  put.mockImplementationOnce(async ({ body }) => {
+    const { transactions, expense_lines } = JSON.parse(String(body));
+    current.transactions = transactions;
+    current.expense_lines = [expense_lines[1], { ...expense_lines[0], imputation: 0.4 }];
+    return Response.json(current);
+  });
+  const result = await perform("record_payment", preview);
+  expect(result.structuredContent).toMatchObject({ status: "recorded", remainingCents: 0 });
+  expect(card(result)).not.toContain("Otra");
+  expect(card(result)).toMatch(/Доля учёта не совпадает.*60\s*%.*40\s*%/u);
+  expect(put).toHaveBeenCalledOnce();
+});
+
+test("правка только примечания сохраняет recargo при подтверждении", async () => {
+  Object.assign(current.expense_lines[0], { surcharge_rate: 0.052 });
+  const preview = await call("prepare_expense", { action: "update", ...target, noteOnly: true, imputations, changes: { note: "Una nota" } });
+  expect((await perform("update_expense", preview)).structuredContent?.status).toBe("updated");
+  expect(payload().expense_lines[0].surcharge_rate).toBe(0.052);
+  expect(put).toHaveBeenCalledOnce();
+});

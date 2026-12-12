@@ -48,6 +48,11 @@ type Tool = keyof typeof tools;
 const requiresFormInProduction = (tool: string) =>
   Object.hasOwn(tools, tool) && (tools[tool as Tool] as OperationDescription).requireFormInProduction === true;
 
+function recoveryHint(tool: string) {
+  if (tool !== "issue_invoice" && tool !== "delete_draft") return "";
+  return " " + t(tool === "issue_invoice" ? "operation.retryIssue" : "operation.retryDelete") + " " + t("operation.resolveManually");
+}
+
 const stateDependentForm = new Set<string>(["update_expense", "update_income", "attach_expense_pdf"]);
 const pendingRequiresForm = (entry: PendingOperation) =>
   requiresFormInProduction(entry.tool) || (entry.formRequired ?? stateDependentForm.has(entry.tool));
@@ -102,7 +107,6 @@ type Stored = {
   expiresAt: number;
   tokenHash?: Buffer;
   awaitingForm?: boolean;
-  formResponse?: Promise<void>;
   language: Language;
   decision: string;
   requestHash?: string;
@@ -186,11 +190,7 @@ export class OperationPipeline {
       const stored = input.operationId ? this.#previews.get(input.operationId) : undefined;
       if (input.operationId && !stored) return writeResult(stalePreview(), companyContext(), {}, true);
       const operation = stored?.preview.formRequired ? "always" : stored?.preview.tool;
-      // Hold a timely form response while the fresh company GET runs, even if the
-      // preview's cleanup timer fires before the GET finishes.
-      const formResponse = stored?.awaitingForm && continuation?.operation === "write" &&
-        continuation.id === input.operationId && receivedAt < stored.expiresAt ? stored : undefined;
-      const reply = this.prepare(input.profile, extra, async (call): Promise<Reply | InputRequiredResult> => {
+      return this.prepare(input.profile, extra, async (call): Promise<Reply | InputRequiredResult> => {
         if (input.resolvePending) {
           const { resolvePending } = input;
           const entry = await journal.locked(call.request, (changes) => changes.entries.find((row) =>
@@ -240,7 +240,7 @@ export class OperationPipeline {
         const { operationId, token } = input;
         if (!operationId || !token) return call.result(stalePreview(), {}, true);
         call.client.checkWriteData(token);
-        const pending = formResponse ?? this.#previews.get(operationId);
+        const pending = this.#previews.get(operationId);
         const stale = () => call.result(stalePreview(), {}, true);
         if (!pending?.tokenHash || (!continuation && pending.expiresAt <= Date.now()) || pending.profile !== call.profile.name ||
           pending.env !== call.profile.env || pending.companyId !== String(call.company.id) ||
@@ -272,7 +272,8 @@ export class OperationPipeline {
           if (continuation?.operation === "write" && (continuation.deadline <= receivedAt || !acceptsConfirmation(extra, pending.decision))) {
             return call.result(preview.cancelled, { status: "cancelled" }, preview.tool === "issue_invoice" && call.profile.env === "production");
           }
-          const request = continuation ? call.request : { ...call.request, deadline: Math.min(call.request.deadline, expiresAt) };
+          if (expiresAt <= Date.now()) return stale();
+          const request = { ...call.request, deadline: Math.min(call.request.deadline, expiresAt) };
           return await journal.locked(request, async (changes) => {
             if (pending.journalGeneration !== journal.generation()) return stale();
             const reviewed = changes.entries.find((row) => row.operationId === preview.reviewedPending && this.#belongs(row, call));
@@ -283,17 +284,13 @@ export class OperationPipeline {
             const prior = await this.#checkPending(confirmed, changes, preview, preview.reviewedPending);
             if (prior) return prior;
             return this.#execute(confirmed, changes, preview, operationId, token, () => {
-              if (this.#previews.get(operationId) !== pending) throw new StaleOperation();
+              if (Date.now() >= expiresAt || this.#previews.get(operationId) !== pending) throw new StaleOperation();
             });
           });
         } finally {
           this.#previews.delete(operationId);
         }
       }, operation);
-      if (formResponse) {
-        formResponse.formResponse = Promise.allSettled([formResponse.formResponse, reply]).then(() => undefined);
-      }
-      return reply;
     });
   }
 
@@ -363,14 +360,7 @@ export class OperationPipeline {
       profile: call.profile.name, env: call.profile.env, companyId: String(call.company.id), confirmation: call.confirmation,
     };
     this.#previews.set(operationId, stored);
-    const expire = () => {
-      if (this.#previews.get(operationId) === stored) this.#previews.delete(operationId);
-    };
-    setTimeout(() => {
-      // Keep an on-time response visible to invalidate() until it settles.
-      if (stored.formResponse) void stored.formResponse.then(expire);
-      else expire();
-    }, tokenLifetime).unref();
+    setTimeout(() => this.#previews.delete(operationId), tokenLifetime).unref();
     const shortCode = call.confirmation === "chat" ? operationId.slice(0, 6).toUpperCase() : undefined;
     const prompt = shortCode ? t("operation.agreeReplyCodeCodeExpires", {
       value: preview.chatAction ?? action,
@@ -414,7 +404,7 @@ export class OperationPipeline {
         const advice = entry.tool === "email_invoice" ? t("invoiceEmail.couldNotVerifySendingCheck")
           : waiting ? t("operation.tukontaMayStillBeProcessing")
             : t("operation.couldNotVerifyWhetherCompleted", { label, document });
-        return call.result(advice, { status: "unknown", operationId: entry.operationId, id: entry.targetId }, true);
+        return call.result(advice + recoveryHint(entry.tool), { status: "unknown", operationId: entry.operationId, id: entry.targetId }, true);
       }
       changes.remove(entry);
       if (recovered.state === "done") {
@@ -501,7 +491,7 @@ export class OperationPipeline {
           document,
           value: reason ? reason + " " : "",
           call: confirmedBy(call),
-        });
+        }) + recoveryHint(target.tool);
         return options.unknown?.(message) ?? readbackUnknown ?? call.result(
           message, { status: "unknown", operationId, id: target.targetId }, true);
       }

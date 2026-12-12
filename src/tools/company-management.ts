@@ -198,14 +198,14 @@ export function registerCompanyManagementTools(
   server.addTool("add_company", {
     title: "Connect a company",
     description: "Enter the key on the page. Retrieve the result by requestId after saving.",
-    annotations: { ...localChange, idempotentHint: false, openWorldHint: true },
+    annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: true },
     inputSchema: z.strictObject({ name: companyName.optional(), requestId }),
   }, (input, extra) => edit("add", extra, input));
 
   server.addTool("update_company", {
     title: "Edit a company connection",
     description: "Edit the connection on the local page. Retrieve the result by requestId.",
-    annotations: { ...localChange, idempotentHint: false, openWorldHint: true },
+    annotations: { readOnlyHint: false, idempotentHint: false, openWorldHint: true },
     inputSchema: z.strictObject({ profile: companyName.optional(), requestId }),
   }, (input, extra) => edit("update", extra, input));
 

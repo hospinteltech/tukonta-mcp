@@ -50,7 +50,7 @@ export const lockedExpenseDeletion = () => t("deleteDraft.thisExpenseLockedAndCa
 export const deleteMissing = {
   get invoice() { return t("documents.invoiceNotFoundThisTukonta"); },
   get expense() { return t("recordPayment.expenseNotFoundThisTukonta"); },
-  income: incomeMissing(),
+  get income() { return incomeMissing(); },
 };
 const incomplete = () => t("deleteDraft.tukontaReturnedIncompleteDocumentDetails");
 const refused = {

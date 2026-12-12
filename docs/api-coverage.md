@@ -101,7 +101,7 @@ The date range for `list_documents` is optional. Pass `from` and `to` together o
 | `GET /incomes/` | Yes | `list_documents` with `kind: income` and filters from the shared filter table. |
 | `GET /incomes/:id` | Yes | `get_document` with `kind: income` and `id`. |
 | `POST /incomes/` | Yes | `prepare_income` with `action: create` → `confirm_operation` |
-| `PUT /incomes/:id` | Yes | `prepare_income` with `action: update` → `confirm_operation`, using `incomeId` and `lookup` to find the record. Use `prepare_payment → confirm_operation` with `kind: income` for payments. |
+| `PUT /incomes/:id` | Yes | `prepare_income` with `action: update` → `confirm_operation`, using `incomeId` or `lookup` to find the record. Use `prepare_payment → confirm_operation` with `kind: income` for payments. |
 | `DELETE /incomes/:id` | Yes | `prepare_delete_document → confirm_operation` with `kind: income` and `id` or `lookup`. Empty request body. |
 
 | POST/PUT field | Status | Preparation input for create / update |

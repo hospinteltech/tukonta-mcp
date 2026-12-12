@@ -213,6 +213,9 @@ test("keeps the selected duplicate action and profile when changing languages", 
   await open();
   await field("key").fill(sandboxKey);
   await field("check").click();
+  await chooseLanguage("ru");
+  await field("duplicate").selectOption("new");
+  expect(await field("duplicate").locator("option:checked").textContent()).toBe("Добавить ещё одно подключение");
   await field("duplicate").selectOption("replace");
   await field("replaceProfile").selectOption("Other");
   await chooseLanguage("eu");

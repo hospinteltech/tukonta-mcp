@@ -265,7 +265,7 @@ async function runSetup(mode: "setup" | "check" | "uninstall", options: Options,
       if (!failures.length && connected.length) {
         const priorPaths = new Set(previous.map(({ previousPath }) => previousPath).filter((path) => win32.relative(path, activeProfile)));
         for (const old of priorPaths) {
-          await cleanDisplacedProfile(old, win32.join(win32.parse(old).root, "home"),
+          await cleanDisplacedProfile(old,
             () => [activeProfile, ...registrations().map(({ previousPath }) => previousPath)], verbose ? output : undefined);
         }
       }

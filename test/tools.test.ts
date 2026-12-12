@@ -129,7 +129,7 @@ test("объявляет инструменты с аннотациями и с�
     required: ["kind", "id"], properties: { kind: { enum: ["expense", "invoice", "income"] } },
   });
   expect(tool("get_invoice_pdf")).toMatchObject({
-    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true },
+    annotations: { readOnlyHint: false, idempotentHint: true, openWorldHint: true },
     inputSchema: { required: ["id"], properties: { id: { type: "string" }, profile: { type: "string" } } },
   });
   expect(fetchMock).not.toHaveBeenCalled();
@@ -447,7 +447,7 @@ test("ошибка ключа рабочего профиля начинаетс
 });
 
 test.each([
-  { profile: "sandbox", message: "Компания Tukonta не соответствует expectedCompanyId", code: "company_mismatch", requests: 1 },
+  { profile: "sandbox", message: "Компания Tukonta не совпадает с компанией, указанной для этого подключения", code: "company_mismatch", requests: 1 },
   { profile: "unbound", message: "задайте expectedCompanyId", code: "missing_company_id", requests: 0 },
 ])("возвращает ошибку привязки для $profile и сохраняет её для list_companies", async ({ profile, message, code, requests }) => {
   fetchMock.mockResolvedValueOnce(Response.json(production));
@@ -826,6 +826,7 @@ test("list_documents передаёт номер без дат и учитыва
   expect(url.searchParams.has("maxDate")).toBe(false);
   expect(result.structuredContent).toMatchObject({ items: [expect.objectContaining({ id: item.id })],
     query: { number }, complete: false, stopReason: "max_items" });
+  expect(result.structuredContent?.summary).not.toContain("max_items");
   expect(result.structuredContent?.query).not.toHaveProperty("from");
   expect(result.structuredContent?.query).not.toHaveProperty("to");
 });

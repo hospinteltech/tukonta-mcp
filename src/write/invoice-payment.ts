@@ -31,7 +31,7 @@ export const paymentInput = z.strictObject({
   invoiceId: resourceIdSchema.optional(),
   lookup: z.union([numberLookup, incomeLookup, expenseLookup]).optional(),
   amount: invoiceInput.shape.lines.element.shape.unitPrice.optional(),
-  full: z.literal(true).optional().describe("Full remaining balance"),
+  full: z.literal(true).optional().describe("Fully pay the selected payment row. For an expense without transactionId, pay all unpaid rows."),
   date: inputDate.optional().describe("Defaults to today"),
   transactionId: resourceIdSchema.optional(),
 });
