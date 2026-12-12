@@ -52,9 +52,9 @@ export function expensePdfUploads<Details>() {
     return { uploadFor, uploadUrl: page.url, expiresAt: new Date(expiresAt).toISOString() };
   }
 
-  function invalidate(match: (details: Details) => boolean): void {
+  function invalidate(match: (details: Details, id: string) => boolean): void {
     for (const [id, upload] of uploads) {
-      if (match(upload.details)) close(id);
+      if (match(upload.details, id)) close(id);
     }
   }
 

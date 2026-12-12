@@ -15,7 +15,7 @@ import { expenseShareCard, expenseWithImputations, fullExpenseBody, parseExpense
 import { fullIncomeBody, incomeChanged, incomeLookup, incomeMissing, readIncome, selectIncome } from "../write/income.js";
 import { readInvoiceDraft } from "../write/invoice-update.js";
 import { readOnlyAnnotations, type CompanyCall } from "./context.js";
-import { confirmedBy, writeResult } from "./write-confirmation.js";
+import { confirmationError, confirmedBy, writeResult } from "./write-confirmation.js";
 
 type Plan = NonNullable<ReturnType<typeof planPayment>["plan"]> & {
   expenseBody?: Parameters<TukontaClient["putExpense"]>[1];
@@ -129,6 +129,9 @@ export function registerRecordPayment(
       document: t("recordPayment.paymentScheduleDocumentId", { id: quotedRecordText(String(id)) }),
       reconcile: (fresh: WriteCall, entry: PendingOperation) => reconcile(target, fresh, entry),
     } as const;
+    pipeline.invalidate(call, operation);
+    const refusal = confirmationError(call.confirmation, call.profile, call.context, call.profile.env === "production");
+    if (refusal) return refusal;
     const pending = await pipeline.checkPending(call, operation);
     if (pending) return pending;
     const found = selection.kind === "expense"

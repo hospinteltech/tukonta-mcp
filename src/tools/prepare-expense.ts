@@ -115,7 +115,7 @@ export function registerExpenseTool(server: StaticToolServer, pipeline: Operatio
       if (!id) return reject(selection.error ?? missingExpense());
       const target: OperationTarget = { tool: perform, key: businessKey("update_expense", id), targetId: id, reconcile: (call, entry) => reconcile(call, entry),
         document: t("prepareExpense.expense", { value: "lookup" in input && input.lookup?.expenseNumber ? formatDocumentNumber(quotedRecordText(input.lookup.expenseNumber)) : `ID ${quotedRecordText(id)}` }) };
-      pipeline.invalidate(call, (other) => other.targetId === target.targetId && other.key === target.key);
+      pipeline.invalidate(call, target);
       const pending = await pipeline.checkPending(call, target);
       if (pending) return pending;
       const current = await readCurrent(client, id, request);

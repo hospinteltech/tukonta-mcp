@@ -80,6 +80,7 @@ beforeEach(() => {
     expect(options?.method).toBe("GET");
     if (pathname === "/v1/company/") return Response.json({ id: "company-1", business_name: "Compañía de prueba", cif: "B00000103" });
     if (pathname === invoicePath) return Response.json(invoice);
+    if (pathname === "/v1/invoices/other") return Response.json({ ...invoice, id: "other" });
     if (pathname === `/v1/customers/${issued.customer.id}`) return Response.json(issued.customer);
     expect(pathname).toBe("/v1/invoices/");
     const filter = searchParams.get("filter");
@@ -350,7 +351,8 @@ test("a payment journal entry with only suffix evidence stays unknown", async ()
 test("после переименования сверяет запись журнала, а для записи требует новый предпросмотр", async () => {
   await connect();
   const first = await prepare({ amount: 40, date: paidOn });
-  const draft = await prepare({ amount: 40, date: paidOn });
+  const draft = await prepare({ invoiceId: "other", amount: 40, date: paidOn });
+  expect(draft.structuredContent?.status).toBe("preview");
   put.mockImplementationOnce(async () => { throw new TypeError("Socket closed"); });
   expect((await record(first)).structuredContent?.status).toBe("unknown");
   const path = join(directory, "config.json");
@@ -459,4 +461,17 @@ test("rejects a refund above the remaining amount by magnitude", async () => {
   await connect();
   expect((await prepare({ amount: -51 })).structuredContent?.status).toBe("rejected");
   expect(put).not.toHaveBeenCalled();
+});
+
+test("REL-5: повторная подготовка оплаты отзывает только карточку того же счёта", async () => {
+  await connect(accept);
+  const other = await prepare();
+  const first = await prepare({ invoiceId: "other", amount: 40 });
+  expect(first.structuredContent?.status).toBe("preview");
+  expect((await prepare({ invoiceId: "other", amount: 20 })).structuredContent?.status).toBe("preview");
+  expect(render(await record(first))).toContain("Эту карточку уже нельзя подтвердить");
+  expect(fetchMock.mock.calls.some(([, options]) => options?.method === "PUT")).toBe(false);
+  expect(put).not.toHaveBeenCalled();
+  expect((await record(other)).structuredContent?.status).toBe("recorded");
+  expect(put).toHaveBeenCalledTimes(1);
 });

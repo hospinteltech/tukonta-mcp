@@ -303,3 +303,19 @@ test.each([
   expect(await field("name").inputValue()).toBe(reset ? "Verified" : "Custom");
   for (const flag of flags) expect(await field(flag).isChecked()).toBe(!reset);
 });
+
+test("SEC-1: resets permissions when editing an unbound profile and verifying a different company", async () => {
+  const original = { env: "sandbox", keyEnv: sandbox.keyEnv } as const;
+  writeFileSync(path, JSON.stringify({ ...fixture, default: "Office", companies: { Office: original } }));
+  await open({ ...original, name: "Office" });
+  await check();
+  const flags = ["allowWrite", "requireElicitation", "makeDefault"];
+  for (const flag of flags) await field(flag).check();
+  api.mockResolvedValueOnce(Response.json({ ...demo, id: 102 }));
+  await check(sandboxKey + "_other");
+  expect(await field("name").inputValue()).toBe("Office");
+  for (const flag of flags) expect(await field(flag).isChecked()).toBe(false);
+  await field("save").click();
+  await expectStatus("en", "companyPage.connectionSavedReturnChat");
+  expect(JSON.parse(readConfig()).companies.Office).toMatchObject({ expectedCompanyId: 102, allowWrite: false });
+});

@@ -87,6 +87,8 @@ export function registerAttachExpensePdf(
     const { id } = selection;
     if (!id) return reject(selection.error ?? missingExpense());
     const pending = attachmentTarget(id);
+    pipeline.invalidate(call, pending);
+    uploads.invalidate((details, code) => details.expenseId === id && code !== uploadFor && !!uploads.get(code, call));
     const previous = await pipeline.checkPending(call, pending);
     if (previous) return previous;
     const expense = await currentExpense(client, id, request);
@@ -114,6 +116,11 @@ export function registerAttachExpensePdf(
       if (!pdf) {
         try {
           const page = await uploads.open(call, { expenseId: id, documentFingerprint });
+          const stale = pipeline.staleEdit(call);
+          if (stale) {
+            uploads.close(page.uploadFor);
+            return stale;
+          }
           return result(t("attachExpensePdf.openUploadPageTellMe", { card, url: page.uploadUrl }),
             { status: "upload_required", id, ...page });
         } catch {

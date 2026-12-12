@@ -147,7 +147,7 @@ export function registerIncomeTools(
     const { request, company, result, client } = call;
     client.checkWriteData(input);
     const planned = await prepare(input, client, request, company.activities, (target) => {
-      if (target.tool === "update_income") pipeline.invalidate(call, (other) => other.targetId === target.targetId && other.key === target.key);
+      if (target.tool === "update_income") pipeline.invalidate(call, target);
       return pipeline.checkPending(call, target);
     });
     if (planned.pending) return planned.pending;
