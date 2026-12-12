@@ -68,6 +68,7 @@ beforeEach(async () => {
     default: profile,
     companies: {
       sandbox: { env: "sandbox", keyEnv: "TEST_T28_KEY", expectedCompanyId: "company-t28", allowWrite: true },
+      alias: { env: "sandbox", keyEnv: "TEST_T28_KEY", expectedCompanyId: "company-t28", allowWrite: true },
       production: { env: "production", keyEnv: "TEST_T53_PRODUCTION_KEY", expectedCompanyId: "company-t28", allowWrite: true },
     },
   }));
@@ -106,6 +107,7 @@ beforeEach(async () => {
     if (pathname === "/v1/company/") return Response.json({ id: "company-t28", business_name: "Compañía de prueba", cif: "B00000101", activities: companyActivities });
     if (pathname === `/v1/providers/${provider.id}`) return Response.json(provider);
     if (pathname === path) return Response.json(current);
+    if (pathname === "/v1/expenses/other") return Response.json({ ...current, id: "other" });
     expect(pathname).toBe("/v1/expenses/");
     return Response.json({ data: [current], pagination: { offset: 0, limit: 100, count: 1, total: 1, hasMore: false } });
   });
@@ -628,4 +630,38 @@ test("правка только примечания сохраняет recargo 
   expect((await perform("update_expense", preview)).structuredContent?.status).toBe("updated");
   expect(payload().expense_lines[0].surcharge_rate).toBe(0.052);
   expect(put).toHaveBeenCalledOnce();
+});
+
+test("REL-1: подтверждение старой карточки PDF не заменяет новый файл", async () => {
+  const prepare = (name: string) => {
+    const pdfPath = join(dir, name);
+    writeFileSync(pdfPath, bytes);
+    return call("prepare_attach_expense_pdf", { ...target, pdfPath });
+  };
+  const first = await prepare("A.pdf");
+  expect(first.structuredContent?.status).toBe("preview");
+  const second = await prepare("B.pdf");
+  expect((await perform("attach_expense_pdf", second)).structuredContent?.status).toBe("attached");
+  expect(card(await perform("attach_expense_pdf", first))).toContain("Эту карточку уже нельзя подтвердить");
+  expect(post).toHaveBeenCalledTimes(1);
+});
+
+test("REL-1: новый запрос закрывает незавершённую загрузку для расхода", async () => {
+  const pending = await call("prepare_attach_expense_pdf", { ...target, attachPdf: true });
+  expect(pending.structuredContent?.status).toBe("upload_required");
+  const pdfPath = join(dir, "B.pdf");
+  writeFileSync(pdfPath, bytes);
+  await call("prepare_attach_expense_pdf", { ...target, pdfPath });
+  await expect(localFetch(String(pending.structuredContent?.uploadUrl))).rejects.toThrow();
+});
+
+test("REL-3: неизвестный результат оплаты блокирует PDF того же расхода в другом профиле", async () => {
+  put.mockRejectedValueOnce(new Error("lost response"));
+  const payment = await preparePayment({ full: true, date: today });
+  expect((await perform("record_payment", payment)).structuredContent?.status).toBe("unknown");
+  const pdfPath = join(dir, "A.pdf");
+  writeFileSync(pdfPath, bytes);
+  const attach = (expenseId: string) => call("prepare_attach_expense_pdf", { profile: "alias", expenseId, pdfPath });
+  expect((await attach(expenseId)).structuredContent?.status).toBe("unknown");
+  expect((await attach("other")).structuredContent?.status).toBe("preview");
 });

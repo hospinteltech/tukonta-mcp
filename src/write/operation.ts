@@ -17,6 +17,7 @@ import { quotedRecordText } from "./document-language.js";
 type Confirmation = ReturnType<typeof checkWrite>;
 export type WriteCall = CompanyCall & Pick<Confirmation, "confirmation" | "result"> & {
   client: TukontaClient;
+  edit?: { key: string; version: number };
   readonly requestHash?: string;
   journalGeneration?: string;
 };
@@ -164,6 +165,7 @@ async function reconcile(target: OperationTarget, call: WriteCall, entry: Pendin
 }
 
 export class OperationPipeline {
+  readonly #editVersions = new Map<string, number>();
   readonly #previews = new Map<string, Stored>();
 
   constructor(
@@ -312,6 +314,7 @@ export class OperationPipeline {
       // Resolve the edit target and invalidate its previous card before requiring a form.
       const editing = intent && (operation === "update_issued_invoice" || operation === "update_invoice_draft" ||
         operation === "update_income" || operation === "update_expense" ||
+        operation === "attach_expense_pdf" || operation === "record_payment" ||
         operation === "confirm_expense" || operation === "unconfirm_expense");
       const settings = editing || (call.profile.env === "production" && operation && stateDependentForm.has(operation))
         ? { ...call.profile, requireElicitation: false } : call.profile;
@@ -343,7 +346,15 @@ export class OperationPipeline {
     return { ...call, ...verified, profile, context, confirmation, result, request, client: new TukontaClient(profile) };
   }
 
-  invalidate(call: WriteCall, match: (preview: Preview) => boolean): void {
+  invalidate(call: WriteCall, target: OperationTarget | ((preview: Preview) => boolean), filter?: (preview: Preview) => boolean): void {
+    if (typeof target !== "function") {
+      const key = JSON.stringify([call.profile.env, String(call.company.id), target.key, target.targetId]);
+      const version = (this.#editVersions.get(key) ?? 0) + 1;
+      this.#editVersions.set(key, version);
+      call.edit = { key, version };
+    }
+    const match = typeof target === "function" ? target : (other: Preview) =>
+      other.key === target.key && other.targetId === target.targetId && (!filter || filter(other));
     for (const [id, stored] of this.#previews) {
       if (stored.profile === call.profile.name && stored.env === call.profile.env &&
         stored.companyId === String(call.company.id) && match(stored.preview)) {
@@ -353,7 +364,13 @@ export class OperationPipeline {
     }
   }
 
+  staleEdit(call: WriteCall) {
+    if (call.edit && this.#editVersions.get(call.edit.key) !== call.edit.version) return call.result(stalePreview(), {}, true);
+  }
+
   preview(call: WriteCall, preview: Preview): Reply {
+    const stale = this.staleEdit(call);
+    if (stale) return stale;
     const formRequired = (call.profile.env === "production" && requiresFormInProduction(preview.tool)) || preview.formRequired === true;
     const error = confirmationError(call.confirmation, call.profile, call.context, call.profile.env === "production" && formRequired);
     if (error) return error;
@@ -403,7 +420,7 @@ export class OperationPipeline {
     for (const entry of changes.entries) {
       if (!this.#belongs(entry, call) || entry.operationId === except) continue;
       const sameKey = sameBusinessKey(entry, target.key);
-      if (!sameKey && (!target.targetId || entry.targetId !== target.targetId || entry.profile !== call.profile.name)) continue;
+      if (!sameKey && (!target.targetId || entry.targetId !== target.targetId)) continue;
       const recovered = sameKey ? await reconcile(target, call, entry) : { state: "unknown" } as const;
       const waiting = recovered.state === "not_found" && Date.now() - Date.parse(entry.time) < reconciliationDelay;
       if (waiting || recovered.state === "unknown") {

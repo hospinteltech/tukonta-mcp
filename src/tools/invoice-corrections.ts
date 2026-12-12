@@ -134,7 +134,7 @@ export function registerInvoiceCorrections(
       const target = { tool, key: businessKey("invoice_corrections", invoiceId), targetId: invoiceId,
         document: t("invoiceCorrections.invoiceId", { invoiceId: quotedRecordText(String(invoiceId)) }), reconcile };
       if (tool === "update_issued_invoice") {
-        pipeline.invalidate(call, (other) => other.tool === tool && other.targetId === target.targetId && other.key === target.key);
+        pipeline.invalidate(call, target, (other) => other.tool === tool);
         const refusal = confirmationError(call.confirmation, call.profile, call.context, call.profile.env === "production");
         if (refusal) return refusal;
       }

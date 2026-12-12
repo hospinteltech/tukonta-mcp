@@ -581,3 +581,29 @@ test("updates a negative schedule on a rectificativa", async () => {
   expect((await update(preview.structuredContent)).structuredContent?.status).toBe("updated");
   expect(JSON.parse(String(put.mock.calls[0][0].body)).transactions).toMatchObject([payment]);
 });
+
+test("REL-2: поздний ответ GET первой правки не выдаёт токен после второй правки", async () => {
+  await connect(() => accept);
+  let entered!: () => void;
+  let release!: () => void;
+  const started = new Promise<void>((resolve) => { entered = resolve; });
+  const blocked = new Promise<void>((resolve) => { release = resolve; });
+  const originalFetch = fetch;
+  vi.stubGlobal("fetch", async (url: string, options: RequestInit) => {
+    if (new URL(url).pathname === `/v1/invoices/${current.id}`) {
+      vi.stubGlobal("fetch", originalFetch);
+      entered();
+      await blocked;
+    }
+    return originalFetch(url, options);
+  });
+  const first = prepare();
+  await started;
+  const second = await prepare();
+  release();
+  const stale = await first;
+  expect(stale.structuredContent?.token).toBeUndefined();
+  expect(text(stale)).toContain("Эту карточку уже нельзя подтвердить");
+  expect((await update(second.structuredContent)).structuredContent?.status).toBe("updated");
+  expect(put).toHaveBeenCalledTimes(1);
+});

@@ -236,9 +236,9 @@ ${localized("p", help, ' id="help"')}
         ? ${pageJson(pageKey("companyPage.sandbox"))} : ${pageJson(pageKey("companyPage.production"))});
       company.hidden = false;
       const identity = result.env + ":" + String(result.companyId);
-      if (initial.adding && lastCompany !== undefined && lastCompany !== identity) {
-        name.value = result.name;
-        get("allowWrite").checked = false;
+      if (lastCompany !== undefined && lastCompany !== identity) {
+        if (initial.adding) name.value = result.name;
+        get("allowWrite").checked = initial.allowWrite;
         get("requireElicitation").checked = initial.requireElicitation;
         get("makeDefault").checked = false;
       } else if (!name.value) name.value = result.name;

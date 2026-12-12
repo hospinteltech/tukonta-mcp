@@ -269,6 +269,9 @@ test("9. Расход с IRPF, suplidos и PDF сохранён с итогом 
   expect(expense).toMatchObject({ issued: false, note: marker, total_amount: 86.74, total_retention_quota: 11.93 });
   expect(expense.expense_lines.map(({ amount, vat_rate }) => [amount, vat_rate])).toEqual([[79.53, 0.21], [2.44, 0]]);
   expect(await run.attachmentAccepted(expenseId, String(created.attachmentId))).toBe(true);
+  const first = await call("prepare_attach_expense_pdf", { expenseId, pdfPath });
+  expectStatus(await call("prepare_attach_expense_pdf", { expenseId, pdfPath }), "preview");
+  expect((await finish(first)).text).toContain(translate("en", "writeConfirmation.thisPreviewCanNoLonger"));
 });
 
 test("10. Расход: подтверждение, оплата, снятие оплаты, график, черновик и удаление", async () => {
@@ -282,7 +285,9 @@ test("10. Расход: подтверждение, оплата, снятие �
   expect((await read()).issued).toBe(true);
 
   const payment = { kind: "expense", expenseId, imputations };
+  const earlier = await call("prepare_payment", { ...payment, amount: 20, date: today });
   const marked = await write("prepare_payment", { ...payment, full: true, date: today }, "recorded");
+  expect((await finish(earlier)).text).toContain(translate("en", "writeConfirmation.thisPreviewCanNoLonger"));
   expect(marked).toMatchObject({ remainingCents: 0, amountCents: 8674 });
   const markedExpense = await read();
   for (const line of markedExpense.expense_lines) {
