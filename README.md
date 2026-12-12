@@ -35,7 +35,7 @@ Choose the apps to connect and restart them. If Codex already has Tukonta keys, 
 
 ## First steps
 
-Start with Sandbox, Tukonta's test environment. Use it for your first connection, to try requests and to learn how preview cards and confirmations work. Sandbox starts with a copy of your company, customers, suppliers and products, without invoices, expenses or income. Its invoices are marked as test documents, nothing is sent to the tax authority, and invoice emails go only to your own Tukonta email address. Sandbox allows 100 invoices a month and 20 invoice emails a day. To get a Sandbox key, the company owner opens **Configuración → Claves de API** in Tukonta and chooses **Crear entorno de pruebas**. Sandbox keys begin with `tuk_test_`. When you are comfortable, add a Production connection for your real records. You can keep both and choose the company in chat. [Tukonta Sandbox](https://developers.tukonta.com/empezar/entorno-de-pruebas/)
+Start with Sandbox, Tukonta's test environment. Use it to connect for the first time, try out requests and learn how preview cards and confirmations work. Sandbox initially contains a copy of your company details and your customer, supplier and product records. It starts with no invoices, expenses or income records. Invoices created in Sandbox are marked as test documents. Nothing is sent to the tax authority, and invoices are emailed only to the address associated with your Tukonta account. Sandbox allows 100 invoices a month and 20 invoice emails a day. To get a Sandbox key, the company owner opens **Configuración → Claves de API** in Tukonta and chooses **Crear entorno de pruebas**. Sandbox keys begin with `tuk_test_`. When you are comfortable, add a Production connection for your real records. You can keep both and choose the company in chat. [Tukonta Sandbox](https://developers.tukonta.com/empezar/entorno-de-pruebas/)
 
 1. Open a new chat and type **“Add a company.”**
 2. Follow the link to the setup page on your computer. Enter your Tukonta API key there and choose **Check**.
@@ -47,7 +47,7 @@ Try one of these requests in chat.
 - “Show unpaid invoices for November.”
 - “Compare November's expenses with this spreadsheet.”
 - “Prepare an invoice draft for client Rivera for two hours of consulting at €50 an hour plus VAT.”
-- “Issue this draft in series SERIE1.”
+- “Issue an invoice from this draft using series SERIE1.”
 - “Email invoice F2026-3 to the customer.”
 
 You can also ask to change a connection, set a default company, or remove a connection. Removing a connection deletes it and its saved key from this computer. Your records stay in Tukonta.
@@ -55,8 +55,15 @@ You can also ask to change a connection, set a default company, or remove a conn
 ## Safety
 
 - New connections let you read data. To make changes, the company owner must enable writes for that connection and provide a key with write access.
-- Before any change in Tukonta, the chat shows a preview card and waits for your confirmation. In Production, use an app with a confirmation window, such as Codex, to issue, undo issuance, edit an issued invoice, email an invoice, delete a customer, supplier or document, edit a confirmed expense (including its note or payment schedule), return it to draft, or attach or replace its PDF. The window is also required to mark or unmark a payment on an invoice, expense or income record, including edits to an income payment schedule with paid rows and edits to a draft invoice schedule that change a paid row (its paid flag, amount or date), add one or remove one. Creating an invoice, expense or income record with any payment already marked as paid also requires the window. [Confirmation rules](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/write-design.md#production)
-- When you confirm in chat, the server cannot verify who gave consent. The assistant can give consent. For a Production company, require confirmation in a dialog.
+- Before any change in Tukonta, the chat app shows a preview card and asks for your confirmation. In Production, the following actions require a confirmation dialog. Use an app that supports this feature, such as Codex. [Confirmation rules](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/write-design.md#production)
+  - Issue an invoice, reverse its issuance, edit an issued invoice or email an invoice.
+  - Delete a customer, supplier or document.
+  - Edit a confirmed expense (including its note or payment schedule), return it to draft status, attach a PDF to it or replace the attached PDF.
+  - On an invoice, expense or income record, mark a payment as paid or clear that mark.
+  - Edit the payment schedule for an income record if it contains any payments marked as paid.
+  - In the payment schedule for a draft invoice, add or remove a row marked as paid, or change the paid status, amount or date of such a row.
+  - Create an invoice, expense or income record with at least one payment already marked as paid.
+- If an action is confirmed in chat, the server cannot tell whether you or the assistant confirmed it. For companies in Production, select **Confirm every write in a dialog**.
 - Sandbox is for testing. Production uses real company records, and its responses are marked `PRODUCTION —`. Check the company and environment on the card before you confirm.
 - Enter the API key only on the local setup page. Tukonta MCP saves it in your system's secure storage or, if that is unavailable, in a file accessible only to your user account.
 
@@ -77,16 +84,16 @@ Ask in your own words. Your chat app chooses the tool.
 | `list_documents` | Lists invoices, expenses or income with filters. |
 | `get_document` | Opens a specific invoice, expense or income record. |
 | `get_invoice_pdf` | Saves an invoice PDF on your computer. |
-| `prepare_party` | Prepares creating, editing or deleting a customer or supplier. |
-| `prepare_invoice` | Prepares creating or editing an invoice draft. |
+| `prepare_party` | Shows a preview before you create, edit or delete a customer or supplier record. |
+| `prepare_invoice` | Shows a preview before you create or edit a draft invoice. |
 | `prepare_issue_invoice` | Previews issuing an invoice in the selected series. |
-| `prepare_invoice_correction` | Prepares correcting, editing or returning an issued invoice to draft. |
+| `prepare_invoice_correction` | Shows a preview before you create a draft corrective invoice, edit an issued invoice or return it to draft status. |
 | `prepare_email_invoice` | Previews the invoice or draft and the email recipient. |
-| `prepare_expense` | Prepares creating, editing or changing the status of an expense. |
-| `prepare_attach_expense_pdf` | Prepares attaching or replacing the PDF on an existing expense. |
-| `prepare_income` | Prepares recording or editing income from an external document. |
+| `prepare_expense` | Shows a preview before you create an expense, edit it or change its status. |
+| `prepare_attach_expense_pdf` | Shows a preview before you attach a PDF to an existing expense or replace the attached PDF. |
+| `prepare_income` | Shows a preview before you record or edit income based on an external document. |
 | `prepare_delete_document` | Previews deletion of an eligible draft invoice, expense or income record. |
-| `prepare_payment` | Prepares marking a payment as paid or unpaid. |
+| `prepare_payment` | Shows a preview before you mark a payment as paid or unpaid. |
 | `confirm_operation` | Confirms an action from its preview card. |
 
 [API coverage and filters](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/api-coverage.md) · [How to check expenses against a list](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#expense-reconciliation-and-result-completeness)
@@ -116,7 +123,7 @@ The uninstaller asks separately whether to remove your company connections and s
 - **Tukonta or setup stops working during football matches (Spain).** By court order, Movistar, O2, Vodafone, MásOrange, Digi and their sub-brands block IP addresses at LaLiga's request while matches are on, most often at weekends. The blocks also hit shared Cloudflare addresses. The Tukonta API, npm and nodejs.org use Cloudflare, so chat requests, the setup command or an update can fail even though other websites work. The chat shows an error such as “Could not connect to api.tukonta.com…”. Wait until the match is over and try again, or use another connection, such as mobile data from a different operator or a VPN. Some VPN addresses are blocked as well. [Check whether blocks are active now](https://hayahora.futbol/) · [About the blocks (bandaancha.eu)](https://bandaancha.eu/bloqueos-futbol)
 - **Connection or Cloudflare error.** Check your internet connection and whether you can open Tukonta in your browser. If you see a Cloudflare block, contact Tukonta support or your network administrator.
 - **The terminal command stops or fails.** Update Node.js and npm, then run the command again.
-- **Codex on Windows.** If Codex is set to WSL, run setup inside WSL. If Codex is set to Windows native, run it in PowerShell. Restart Codex after setup.
+- **Codex on Windows.** If Codex runs in WSL, run the setup command in WSL. If Codex runs directly on Windows, run the setup command in PowerShell. Restart Codex when setup is complete.
 - **Tukonta tools are missing or a company fails to connect.** Restart your app, then use the check command above. Add `--verbose` for more details. [More troubleshooting](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#troubleshooting)
 
 ## Privacy

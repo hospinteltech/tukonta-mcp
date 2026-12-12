@@ -35,10 +35,10 @@ Aukeratu konektatu nahi dituzun aplikazioak eta berrabiarazi. Codexen Tukontako 
 
 ## Lehen urratsak
 
-Hasi Sandboxekin, Tukontaren proba-ingurunearekin. Erabili lehen konexioa egiteko, eskaerak probatzeko eta aurrebista-txartelek eta berrespenek nola funtzionatzen duten ikasteko. Sandbox zure enpresaren, bezeroen, hornitzaileen eta produktuen kopiarekin hasten da, fakturarik, gasturik eta diru-sarrerarik gabe. Sandboxeko fakturak proba-dokumentu gisa markatzen dira. Ez da ezer bidaltzen Ogasunera, eta fakturen mezuak Tukontako zure kontuaren helbide elektronikora bakarrik bidaltzen dira. Sandboxek hilean 100 faktura onartzen ditu, eta egunean 20 mezu fakturak posta elektronikoz bidaltzeko. Sandboxeko gako bat lortzeko, enpresaren titularrak **Configuración → Claves de API** irekitzen du Tukontan eta **Crear entorno de pruebas** aukeratzen du. Sandboxeko gakoak `tuk_test_` aurrizkiarekin hasten dira. Eroso sentitzen zarenean, gehitu Produkzioko konexio bat zure benetako erregistroetarako. Bi konexioak mantendu ditzakezu eta enpresa txatean aukeratu. [Tukontaren Sandbox](https://developers.tukonta.com/empezar/entorno-de-pruebas/)
+Hasi Sandboxekin, Tukontaren proba-ingurunearekin. Erabili lehen konexioa egiteko, eskaerak probatzeko eta aurrebista-txartelek eta berrespenek nola funtzionatzen duten ikasteko. Hasieran, zure enpresaren, bezeroen, hornitzaileen eta produktuen datuak kopiatzen dira Sandboxera. Ez da fakturarik, gasturik edo diru-sarrerarik kopiatzen. Sandboxen sortutako fakturak proba-dokumentu gisa markatzen dira. Ez da ezer bidaltzen Ogasunera. Fakturak dituzten mezuak Tukontako zure kontuaren helbide elektronikora soilik bidaltzen dira. Sandboxen gehienez 100 faktura sor ditzakezu hilean eta fakturak dituzten 20 mezu elektroniko bidali egunean. Sandboxeko gako bat lortzeko, enpresaren titularrak **Configuración → Claves de API** irekitzen du Tukontan eta **Crear entorno de pruebas** aukeratzen du. Sandboxeko gakoak `tuk_test_` aurrizkiarekin hasten dira. Eroso sentitzen zarenean, gehitu Produkzioko konexio bat zure benetako erregistroetarako. Bi konexioak mantendu ditzakezu eta enpresa txatean aukeratu. [Tukontaren Sandbox](https://developers.tukonta.com/empezar/entorno-de-pruebas/)
 
 1. Ireki txat berri bat eta idatzi **«Gehitu enpresa bat»**.
-2. Jarraitu estekari zure ordenagailuko konfigurazio-orrira. Sartu han Tukontaren API gakoa eta hautatu **Egiaztatu**.
+2. Egin klik estekan zure ordenagailuko konfigurazio-orria irekitzeko. Sartu han Tukontaren API gakoa eta hautatu **Egiaztatu**.
 3. Egiaztatu enpresaren izena, identifikazio fiskaleko zenbakia (NIF) eta ingurunea. Hautatu **Gorde** eta itzuli txatera.
 
 Probatu eskaera hauetakoren bat txatean.
@@ -47,7 +47,7 @@ Probatu eskaera hauetakoren bat txatean.
 - «Erakutsi azaroko kobratu gabeko fakturak».
 - «Alderatu azaroko gastuak kalkulu-orri honekin».
 - «Prestatu faktura-zirriborro bat Rivera bezeroarentzat, bi aholkularitza-ordurengatik, orduko 50 € gehi BEZa».
-- «Jaulki zirriborro hau SERIE1 seriean (serie)».
+- «Jaulki faktura bat zirriborro honetatik abiatuta, SERIE1 seriean (serie)».
 - «Bidali F2026-3 faktura bezeroari posta elektronikoz».
 
 Konexio bat aldatzeko, enpresa lehenetsi bat ezartzeko edo konexio bat kentzeko ere eska dezakezu. Konexio bat kentzean, konexioa eta gordetako gakoa ordenagailutik ezabatzen dira. Erregistroak Tukontan geratzen dira.
@@ -55,8 +55,15 @@ Konexio bat aldatzeko, enpresa lehenetsi bat ezartzeko edo konexio bat kentzeko 
 ## Segurtasuna
 
 - Konexio berriekin datuak irakur daitezke. Aldaketak egiteko, enpresaren titularrak idazteko baimena gaitu behar du konexioan, baita baimen hori duen gakoa eman ere.
-- Tukontan ezer aldatu aurretik, txatak aurrebista erakusten du eta zure berrespenaren zain geratzen da. Produkzioan, erabili berrespen-leihoa duen aplikazio bat, adibidez Codex, faktura jaulkitzeko, jaulkipena desegiteko, jaulkitako faktura editatzeko edo postaz bidaltzeko, bezeroa, hornitzailea edo dokumentua ezabatzeko, berretsitako gastua editatzeko (oharra eta ordainketa-egutegia barne), zirriborrora itzultzeko edo haren PDFa erantsi edo ordezteko. Leihoa nahitaezkoa da faktura, gastu edo diru-sarrera baten ordainketa markatu edo desmarkatzeko ere, baita kobratutako ordainketak dituen diru-sarrera baten egutegia aldatzeko eta faktura-zirriborro baten egutegiko kobratutako kuota bat aldatzeko (kobrantza-marka, zenbatekoa edo data), gehitzeko edo kentzeko ere. Leihoa nahitaezkoa da, halaber, faktura, gastua edo diru-sarrera sortzean, ordainketaren bat dagoeneko ordaindutzat edo kobratutzat markatuta badago. [Berrespen-arauak](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/write-design.md#production)
-- Txatean berrestean, zerbitzariak ezin du egiaztatu nork eman duen baimena. Laguntzaileak eman dezake. Produkzioko enpresetarako, eskatu berrespena elkarrizketa-koadroan.
+- Tukontan ezer aldatu aurretik, txatak aurrebista erakusten du eta zure berrespenaren zain geratzen da. Produkzioan, eragiketa hauetarako nahitaezkoa da berrespen-leihoa duen aplikazio bat erabiltzea (adibidez, Codex). [Berrespen-arauak](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/write-design.md#production)
+  - Faktura bat jaulkitzea, jaulkipena desegitea, jaulkitako faktura bat editatzea edo faktura bat posta elektronikoz bidaltzea.
+  - Bezero, hornitzaile edo dokumentu bat ezabatzea.
+  - Berretsitako gastu bat editatzea (oharra eta ordainketa-egutegia barne), gastua zirriborro-egoerara itzultzea, gastuari PDF bat eranstea edo erantsitako PDFa ordeztea.
+  - Faktura, gastu edo diru-sarrera batean kobrantza edo ordainketa bat markatzea edo marka kentzea.
+  - Diru-sarrera baten kobrantza-egutegia aldatzea, gutxienez kuota bat kobratutzat markatuta badago.
+  - Faktura-zirriborro baten kobrantza-egutegian, kobratutzat markatutako kuota baten marka, zenbatekoa edo data aldatzea, edo kobratutzat markatutako kuota bat gehitzea edo kentzea.
+  - Faktura, gastu edo diru-sarrera bat sortzea, ordainketaren bat dagoeneko ordaindutzat edo kobratutzat markatuta badago.
+- Eragiketa txatean berresten bada, zerbitzariak ezin du egiaztatu nork eman duen baimena. Laguntzaileak berak ere eman dezake baimena. Produkzioko enpresetarako, hautatu **Berretsi idazketa bakoitza elkarrizketa-koadro batean**.
 - Sandbox proba-ingurunea da. Produkzioak enpresaren benetako datuak erabiltzen ditu eta erantzunek `PRODUCTION —` marka dute. Berretsi aurretik, egiaztatu enpresa eta ingurunea aurrebistan.
 - Sartu API gakoa tokiko konfigurazio-orrian soilik. Tukonta MCPk sistemako biltegi seguruan gordetzen du. Biltegia erabilgarri ez badago, zure erabiltzaile-kontuak soilik atzi dezakeen fitxategi batean gordetzen du.
 
@@ -80,10 +87,10 @@ Eskatu behar duzuna zeure hitzekin. Txat-aplikazioak tresna aukeratzen du.
 | `prepare_party` | Bezero edo hornitzaile bat sortzeko, editatzeko edo ezabatzeko ekintza prestatzen du. |
 | `prepare_invoice` | Faktura-zirriborro bat sortzeko edo editatzeko ekintza prestatzen du. |
 | `prepare_issue_invoice` | Hautatutako seriean faktura jaulkitzeko aurrebista erakusten du. |
-| `prepare_invoice_correction` | Jaulkitako faktura bat zuzendu, editatu edo zirriborro bihurtzeko ekintza prestatzen du. |
+| `prepare_invoice_correction` | Faktura zuzentzaile baten zirriborroa sortu, jaulkitako faktura bat editatu edo hura zirriborro-egoerara itzuli aurretik, aurrebista erakusten du. |
 | `prepare_email_invoice` | Faktura edo zirriborroa eta hartzailea erakusten ditu. |
 | `prepare_expense` | Gastu bat sortzeko, editatzeko edo haren egoera aldatzeko ekintza prestatzen du. |
-| `prepare_attach_expense_pdf` | Lehendik dagoen gastu bati PDFa erantsi edo ordezteko ekintza prestatzen du. |
+| `prepare_attach_expense_pdf` | Lehendik dagoen gastu bati PDFa eransteko edo gastu horren PDFa ordezteko ekintza prestatzen du. |
 | `prepare_income` | Kanpoko dokumentu bateko diru-sarrera erregistratu edo editatzeko ekintza prestatzen du. |
 | `prepare_delete_document` | Ezabatu daitekeen faktura-zirriborro, gastu edo diru-sarrera baten aurrebista erakusten du ezabatu aurretik. |
 | `prepare_payment` | Ordainketa bat ordaindutzat markatzeko edo marka kentzeko ekintza prestatzen du. |
@@ -116,7 +123,7 @@ Desinstalatzaileak bereiz galdetzen du enpresen konexioak eta gordetako gakoak e
 - **Tukontak edo konfigurazioak huts egiten du futbol-partidetan (Espainian).** Epailearen aginduz, Movistarrek, O2k, Vodafonek, MásOrangek, Digik eta haien azpimarkek IP helbideak blokeatzen dituzte LaLigak eskatuta, partidak jokatzen ari direnean, gehienetan asteburuetan. Blokeoek Cloudflareko IP helbide partekatuei ere eragiten diete. Tukontaren APIak, npm-k eta nodejs.org-ek Cloudflare erabiltzen dute. Horregatik, txateko eskaerek, instalazio-komandoak edo eguneratze batek huts egin dezakete, nahiz eta beste webgune batzuk ondo ibili. Txatean «Ezin izan da api.tukonta.com ostalariarekin konektatu…» bezalako errore bat agertzen da. Itxaron partida amaitu arte eta saiatu berriro, edo erabili beste konexio bat, adibidez, beste operadore baten datu mugikorrak edo VPN bat. VPN helbide batzuk ere blokeatuta daude. [Egiaztatu blokeorik dagoen une honetan](https://hayahora.futbol/) · [Blokeoei buruz (bandaancha.eu)](https://bandaancha.eu/bloqueos-futbol)
 - **Konexio- edo Cloudflare-errorea.** Egiaztatu Interneteko konexioa eta saiatu Tukonta nabigatzailean irekitzen. Cloudflarek sarbidea blokeatzen badu, jarri harremanetan Tukontaren laguntza-zerbitzuarekin edo sareko administratzailearekin.
 - **Terminaleko komandoa gelditu egiten da edo errorea ematen du.** Eguneratu Node.js eta npm, eta exekutatu berriro komandoa.
-- **Codex Windowsen.** Codex WSL moduan badago, exekutatu konfigurazioa WSL barruan. Windows native moduan badago, exekutatu PowerShellen. Berrabiarazi Codex instalatu ondoren.
+- **Codex Windowsen.** Codex WSL ingurunean erabiltzen baduzu, exekutatu konfigurazio-komandoa ingurune horretan. Codex zuzenean Windowsen erabiltzen baduzu, exekutatu komandoa PowerShellen. Tukonta MCP instalatu ondoren, berrabiarazi Codex.
 - **Tukontaren tresnak ez dira agertzen edo enpresa baten konexioak huts egiten du.** Berrabiarazi aplikazioa eta erabili goiko egiaztapen-komandoa. Gehitu `--verbose` xehetasun gehiago ikusteko. [Arazoak konpontzeko urrats gehiago](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#troubleshooting)
 
 ## Pribatutasuna

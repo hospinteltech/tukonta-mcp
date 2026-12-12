@@ -35,7 +35,7 @@ Elige las aplicaciones que quieres conectar y reinícialas. Si ya hay claves de 
 
 ## Primeros pasos
 
-Empieza con Sandbox, el entorno de pruebas de Tukonta. Úsalo para conectarte por primera vez, probar peticiones y aprender cómo funcionan las tarjetas de vista previa y las confirmaciones. Sandbox parte de una copia de tu empresa, clientes, proveedores y productos, sin facturas, gastos ni ingresos. Sus facturas se marcan como documentos de prueba, no se envía nada a Hacienda y los correos con facturas solo se envían a la dirección de correo de tu cuenta de Tukonta. Sandbox permite 100 facturas al mes y 20 correos con facturas al día. Para obtener una clave de Sandbox, el titular de la empresa abre **Configuración → Claves de API** en Tukonta y elige **Crear entorno de pruebas**. Las claves de Sandbox empiezan por `tuk_test_`. Cuando te sientas cómodo, añade una conexión de Producción para tus datos reales. Puedes mantener ambas y elegir la empresa en el chat. [Sandbox de Tukonta](https://developers.tukonta.com/empezar/entorno-de-pruebas/)
+Empieza con Sandbox, el entorno de pruebas de Tukonta. Úsalo para conectarte por primera vez, probar peticiones y aprender cómo funcionan las tarjetas de vista previa y las confirmaciones. Al principio, Sandbox contiene una copia de los datos de tu empresa, tus clientes, tus proveedores y tus productos. En esa copia no se incluyen facturas, gastos ni ingresos. Las facturas que creas en Sandbox se marcan como documentos de prueba. No se envía nada a Hacienda y las facturas solo se envían a la dirección de correo electrónico de tu cuenta de Tukonta. Sandbox permite 100 facturas al mes y 20 correos con facturas al día. Para obtener una clave de Sandbox, el titular de la empresa abre **Configuración → Claves de API** en Tukonta y elige **Crear entorno de pruebas**. Las claves de Sandbox empiezan por `tuk_test_`. Cuando te sientas cómodo, añade una conexión de Producción para tus datos reales. Puedes mantener ambas y elegir la empresa en el chat. [Sandbox de Tukonta](https://developers.tukonta.com/empezar/entorno-de-pruebas/)
 
 1. Abre un chat nuevo y escribe **«Añade una empresa»**.
 2. Sigue el enlace a la página de configuración en tu ordenador. Introduce allí la clave de API de Tukonta y selecciona **Comprobar**.
@@ -47,16 +47,23 @@ Prueba alguna de estas peticiones en el chat.
 - «Muéstrame las facturas pendientes de cobro de noviembre».
 - «Coteja los gastos de noviembre con esta hoja de cálculo».
 - «Prepara un borrador de factura para el cliente Rivera por dos horas de consultoría a 50 € la hora más IVA».
-- «Emite este borrador en la serie SERIE1».
+- «Emite una factura a partir de este borrador en la serie SERIE1».
 - «Envía la factura F2026-3 al cliente por correo electrónico».
 
-También puedes pedir que cambie una conexión, que elija una empresa predeterminada o que elimine una conexión. Al eliminarla, se borran la conexión y su clave guardada de este ordenador. Tus datos se conservan en Tukonta.
+También puedes pedirle al asistente que modifique una conexión, elija una empresa predeterminada o elimine una conexión. Si eliminas una conexión, se borran de este ordenador tanto la conexión como la clave guardada. Tus datos se conservan en Tukonta.
 
 ## Seguridad de las operaciones
 
 - Las conexiones nuevas permiten consultar datos. Para hacer cambios, el titular de la empresa debe habilitar la escritura en la conexión y proporcionar una clave con ese permiso.
-- Antes de hacer un cambio en Tukonta, el chat muestra una vista previa y espera tu confirmación. En Producción, usa una aplicación con ventana de confirmación, como Codex, para emitir, revertir la emisión, editar una factura emitida, enviarla por correo, eliminar un cliente, un proveedor o un documento, editar un gasto confirmado (incluidos su nota y calendario de pagos), devolverlo a borrador o adjuntar o sustituir su PDF. La ventana también es obligatoria para marcar o desmarcar pagos de facturas, gastos e ingresos, incluidas las modificaciones de calendarios de ingresos con cobros y los cambios en el calendario de una factura en borrador que modifiquen una cuota cobrada (su marca de cobro, importe o fecha), la añadan o la eliminen. También se exige la ventana al crear una factura, un gasto o un ingreso con algún pago ya marcado como pagado o cobrado. [Reglas de confirmación](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/write-design.md#production)
-- Al confirmar en el chat, el servidor no puede verificar quién dio el consentimiento. El asistente puede darlo. Para una empresa en Producción, exige la confirmación en un cuadro de diálogo.
+- Antes de hacer un cambio en Tukonta, el chat muestra una vista previa y espera tu confirmación. En Producción, las siguientes operaciones requieren una aplicación con ventana de confirmación, como Codex. [Reglas de confirmación](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/write-design.md#production)
+  - Emitir una factura, revertir su emisión, editar una factura emitida o enviar una factura por correo electrónico.
+  - Eliminar un cliente, un proveedor o un documento.
+  - Editar un gasto confirmado (por ejemplo, cambiar su nota o su calendario de pagos), devolverlo al estado de borrador, adjuntarle un PDF o sustituir el PDF adjunto.
+  - Marcar o desmarcar un cobro o un pago en una factura, un gasto o un ingreso.
+  - Modificar el calendario de cobros de un ingreso si hay al menos una cuota marcada como cobrada.
+  - En el calendario de cobros de una factura en borrador, cambiar la marca de cobro, el importe o la fecha de una cuota ya cobrada, o añadir o eliminar una cuota marcada como cobrada.
+  - Crear una factura, un gasto o un ingreso con al menos una cuota ya marcada como pagada o cobrada.
+- Si la operación se confirma en el chat, el servidor no puede verificar quién ha dado su consentimiento. El propio asistente puede darlo. Para las empresas en Producción, selecciona **Confirmar cada escritura en un cuadro de diálogo**.
 - Sandbox es el entorno de pruebas. Producción usa los datos reales de la empresa y las respuestas llevan la marca `PRODUCTION —`. Comprueba la empresa y el entorno en la vista previa antes de confirmar.
 - Introduce la clave de API solo en la página de configuración local. Tukonta MCP la guarda en el almacén seguro del sistema o, si no está disponible, en un archivo al que solo puede acceder tu cuenta de usuario.
 
@@ -80,13 +87,13 @@ Pide lo que necesitas con tus propias palabras. La aplicación de chat elige la 
 | `prepare_party` | Prepara la creación, edición o eliminación de un cliente o proveedor. |
 | `prepare_invoice` | Prepara la creación o edición de un borrador de factura. |
 | `prepare_issue_invoice` | Muestra una vista previa de la emisión de una factura en la serie elegida. |
-| `prepare_invoice_correction` | Prepara la rectificación, edición o vuelta a borrador de una factura emitida. |
-| `prepare_email_invoice` | Muestra la factura o borrador y quién recibirá el correo. |
-| `prepare_expense` | Prepara la creación, edición o cambio de estado de un gasto. |
+| `prepare_invoice_correction` | Muestra una vista previa antes de crear un borrador de factura rectificativa, editar una factura emitida o devolverla al estado de borrador. |
+| `prepare_email_invoice` | Muestra la factura o el borrador y el destinatario del correo. |
+| `prepare_expense` | Prepara la creación, la edición o el cambio de estado de un gasto. |
 | `prepare_attach_expense_pdf` | Prepara la incorporación o sustitución del PDF de un gasto existente. |
 | `prepare_income` | Prepara el registro o la edición de un ingreso a partir de un documento externo. |
 | `prepare_delete_document` | Muestra una vista previa para eliminar un borrador de factura, un gasto o un ingreso que se pueda eliminar. |
-| `prepare_payment` | Prepara marcar o desmarcar un pago. |
+| `prepare_payment` | Muestra una vista previa antes de marcar o desmarcar un cobro o un pago. |
 | `confirm_operation` | Confirma una operación desde su vista previa. |
 
 [Cobertura de la API y filtros](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/api-coverage.md) · [Cómo cotejar los gastos con una lista](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#expense-reconciliation-and-result-completeness)
@@ -113,10 +120,10 @@ El desinstalador te pregunta por separado si quieres borrar las conexiones de em
 
 ## Solución de problemas
 
-- **Tukonta o la configuración dejan de funcionar durante los partidos de fútbol (España).** Por orden judicial, Movistar, O2, Vodafone, MásOrange, Digi y sus submarcas bloquean direcciones IP a petición de LaLiga durante los partidos, sobre todo los fines de semana. Los bloqueos también afectan a direcciones compartidas de Cloudflare. La API de Tukonta, npm y nodejs.org usan Cloudflare. Por eso pueden fallar las peticiones del chat, el comando de instalación o una actualización aunque otras webs funcionen. En el chat aparece un error como «No se pudo conectar con api.tukonta.com…». Espera a que termine el partido y vuelve a intentarlo, o usa otra conexión, como los datos móviles de otro operador o una VPN. Algunas direcciones de VPN también están bloqueadas. [Comprueba si hay bloqueos activos](https://hayahora.futbol/) · [Sobre los bloqueos (bandaancha.eu)](https://bandaancha.eu/bloqueos-futbol)
+- **Tukonta o el comando de instalación fallan durante los partidos de fútbol (España).** Por orden judicial, Movistar, O2, Vodafone, MásOrange, Digi y sus submarcas bloquean direcciones IP a petición de LaLiga durante los partidos, sobre todo los fines de semana. Los bloqueos también afectan a direcciones compartidas de Cloudflare. La API de Tukonta, npm y nodejs.org usan Cloudflare. Por eso pueden fallar las peticiones del chat, el comando de instalación o una actualización aunque otras webs funcionen. En el chat aparece un error como «No se pudo conectar con api.tukonta.com…». Espera a que termine el partido y vuelve a intentarlo, o usa otra conexión, como los datos móviles de otro operador o una VPN. Algunas direcciones de VPN también están bloqueadas. [Comprueba si hay bloqueos activos](https://hayahora.futbol/) · [Sobre los bloqueos (bandaancha.eu)](https://bandaancha.eu/bloqueos-futbol)
 - **Error de conexión o de Cloudflare.** Comprueba la conexión a Internet y si Tukonta abre en el navegador. Si aparece un bloqueo de Cloudflare, contacta con el soporte de Tukonta o con el administrador de tu red.
 - **El comando se detiene o falla.** Actualiza Node.js y npm y vuelve a ejecutar el comando.
-- **Codex en Windows.** Si Codex está en modo WSL, ejecuta la instalación dentro de WSL. Si está en modo nativo de Windows, ejecútala en PowerShell. Reinicia Codex después de instalar.
+- **Codex en Windows.** Si usas Codex en WSL, ejecuta el comando de instalación en WSL. Si usas Codex directamente en Windows, ejecútalo en PowerShell. Cuando termine la instalación de Tukonta MCP, reinicia Codex.
 - **No aparecen las herramientas de Tukonta o falla la conexión de una empresa.** Reinicia la aplicación y usa el comando de comprobación indicado arriba. Añade `--verbose` para ver más detalles. [Más pasos de diagnóstico](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#troubleshooting)
 
 ## Privacidad
