@@ -13,7 +13,7 @@ Tukonta MCP conecta Tukonta con una aplicación de chat en tu ordenador. Puedes 
 
 ## Instalación
 
-> Versión preliminar: el paquete npm y los paquetes de Claude Desktop aún no se han publicado. Para instalar desde el código fuente, consulta [docs/development.md](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md).
+> Versión preliminar: los paquetes `.mcpb` de Claude Desktop aún no se han publicado. Mientras tanto, conecta Claude Desktop con el comando de instalación de abajo.
 
 ### Claude Desktop
 

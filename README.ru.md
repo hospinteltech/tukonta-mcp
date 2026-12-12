@@ -13,7 +13,7 @@ Tukonta MCP подключает Tukonta к чату на вашем компь�
 
 ## Установка
 
-> Это предварительная версия. Пакет npm и расширения для Claude Desktop ещё не опубликованы. Инструкцию по установке из исходного кода см. в [docs/development.md](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md).
+> Это предварительная версия. Расширения `.mcpb` для Claude Desktop ещё не опубликованы. Пока подключите Claude Desktop командой установки ниже.
 
 ### Claude Desktop
 
