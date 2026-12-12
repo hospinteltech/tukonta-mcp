@@ -635,6 +635,7 @@ test("6b. Rectificativa на −50 € сохраняет связь с исхо
     id: correctedId, issued: true, number: `${corrected.serie} / ${correctionNumber}`,
   });
 
+  await run.waitForQuota();
   const relink = await write("prepare_invoice_correction", {
     action: "rectificative", invoiceId, date: today, description: marker + " cambio de referencia",
     lines: [{ concept: invoiceConcept, unitPrice: 100, vatRate: 0 }],
@@ -666,7 +667,7 @@ test("6b. Rectificativa на −50 € сохраняет связь с исхо
   });
   expectStatus(updateCustomer, "rejected", true);
   expect(updateCustomer.text).toContain(translate("en", "invoiceUpdate.correctiveInvoiceMustKeepOriginal"));
-});
+}, 425_000);
 
 test("3. Клиент с выпущенными счетами защищён от удаления", async () => {
   const { api } = fixture();
