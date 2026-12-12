@@ -8,8 +8,8 @@ Tukonta MCPk Tukonta zure ordenagailuko txat-aplikazioarekin lotzen du. Fakturak
 
 ## Zer behar duzu?
 
-- APIrako sarbidea duen Tukontako ordainpeko plana. Eskatu enpresaren titularrari API gakoa sortzeko Tukontaren web aplikazioan, **Configuración → Claves de API** atalean. [Tukontaren API gakoen gida](https://developers.tukonta.com/empezar/autenticacion/)
-- Claude Desktop, Codex App edo CLI, edo Claude Code. Tukonta MCP zure ordenagailuan dabil. Zerbitzariaren interfazea ingelesez, gaztelaniaz, euskaraz eta errusieraz dago erabilgarri. Hautatu hizkuntza enpresaren konexio-orrian edo ezarri `TUKONTA_MCP_LANG` aldagaiaren bidez. Lehenespenez, sistemaren hizkuntza erabiltzen da.
+- APIrako sarbidea duen Tukontako ordainpeko plana. Eskatu enpresaren titularrari API gako bat sortzeko Tukontaren web-aplikazioan, **Configuración → Claves de API** atalean. [Tukontaren API gakoen gida](https://developers.tukonta.com/empezar/autenticacion/)
+- Claude Desktop, Codex App, Codex CLI edo Claude Code. Tukonta MCP zure ordenagailuan dabil. Zerbitzariaren interfazea ingelesez, gaztelaniaz, euskaraz eta errusieraz dago erabilgarri. Hautatu hizkuntza enpresaren konexio-orrian edo ezarri `TUKONTA_MCP_LANG` aldagaiaren bidez. Lehenespenez, sistemaren hizkuntza erabiltzen da.
 
 ## Instalazioa
 
@@ -17,11 +17,11 @@ Tukonta MCPk Tukonta zure ordenagailuko txat-aplikazioarekin lotzen du. Fakturak
 
 ### Claude Desktop
 
-Bertsio bat argitaratzen denean, deskargatu zure ordenagailurako `.mcpb` fitxategia [GitHub Releases](https://github.com/hospinteltech/tukonta-mcp/releases) orritik. Egin klik bikoitza fitxategian eta jarraitu argibideei. Claude Desktop aplikazioan **Settings → Extensions → Advanced settings → Install Extension…** ireki eta fitxategia hauta dezakezu. [Claude Desktop instalatzeko gida](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)
+Bertsio bat argitaratzen denean, deskargatu zure ordenagailurako `.mcpb` fitxategia [GitHub Releases](https://github.com/hospinteltech/tukonta-mcp/releases) orritik. Egin klik bikoitza fitxategian eta jarraitu argibideei. Beste aukera bat da Claude Desktop aplikazioan **Settings → Extensions → Advanced settings → Install Extension…** irekitzea eta fitxategia hautatzea. [Claude Desktop instalatzeko gida](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)
 
 `.mcpb` paketeak sinatu gabe daude. Alderatu deskargatutako fitxategiaren SHA-256 hasha bertsio bereko `SHA256SUMS.txt` fitxategian dagokion balioarekin.
 
-### Codex App edo CLI eta Claude Code
+### Codex App, Codex CLI eta Claude Code
 
 Instalatu Node.js 22 LTS (22.13 edo berriagoa) edo onartutako bertsio berriago bat, npm barne.
 
@@ -44,13 +44,13 @@ Hasi Sandboxekin, Tukontaren proba-ingurunearekin. Erabili lehen konexioa egitek
 Probatu eskaera hauetakoren bat txatean.
 
 - «Erakutsi konektatuta dauzkadan enpresak».
-- «Erakutsi azaroko kobratu gabeko fakturak».
+- «Erakutsi kobratu gabe dauden azaroko fakturak».
 - «Alderatu azaroko gastuak kalkulu-orri honekin».
 - «Prestatu faktura-zirriborro bat Rivera bezeroarentzat, bi aholkularitza-ordurengatik, orduko 50 € gehi BEZa».
 - «Jaulki faktura bat zirriborro honetatik abiatuta, SERIE1 seriean (serie)».
 - «Bidali F2026-3 faktura bezeroari posta elektronikoz».
 
-Konexio bat aldatzeko, enpresa lehenetsi bat ezartzeko edo konexio bat kentzeko ere eska dezakezu. Konexio bat kentzean, konexioa eta gordetako gakoa ordenagailutik ezabatzen dira. Erregistroak Tukontan geratzen dira.
+Konexio bat aldatzeko, enpresa lehenetsi bat ezartzeko edo konexio bat kentzeko ere eska dezakezu. Konexio bat kentzean, konexio hori eta hari dagokion gakoa ezabatzen dira ordenagailutik. Erregistroak Tukontan geratzen dira.
 
 ## Segurtasuna
 
@@ -92,7 +92,7 @@ Eskatu behar duzuna zeure hitzekin. Txat-aplikazioak tresna aukeratzen du.
 | `prepare_expense` | Gastu bat sortzeko, editatzeko edo haren egoera aldatzeko ekintza prestatzen du. |
 | `prepare_attach_expense_pdf` | Lehendik dagoen gastu bati PDFa eransteko edo gastu horren PDFa ordezteko ekintza prestatzen du. |
 | `prepare_income` | Kanpoko dokumentu bateko diru-sarrera erregistratu edo editatzeko ekintza prestatzen du. |
-| `prepare_delete_document` | Ezabatu daitekeen faktura-zirriborro, gastu edo diru-sarrera baten aurrebista erakusten du ezabatu aurretik. |
+| `prepare_delete_document` | Faktura-zirriborroa, gastua edo diru-sarrera ezaba badaiteke, haren aurrebista erakusten du ezabatu aurretik. |
 | `prepare_payment` | Ordainketa bat ordaindutzat markatzeko edo marka kentzeko ekintza prestatzen du. |
 | `confirm_operation` | Ekintza bat haren aurrebistatik berresten du. |
 
@@ -104,13 +104,13 @@ Claude Desktop luzapena eguneratzeko, deskargatu `.mcpb` fitxategi berria eta ir
 
 Terminaletik egindako instalazioa eguneratzeko edo aurreko bertsio batera itzultzeko, exekutatu berriro konfigurazio-komandoa nahi duzun [npm paketearen bertsioarekin](https://www.npmjs.com/package/@hospinteltech/tukonta-mcp?activeTab=versions).
 
-Erabili egiaztapen-komandoa instalatutako bertsioa ikusteko eta konexioa egiaztatzeko.
+Exekutatu komando hau instalatutako bertsioa ikusteko eta konexioa egiaztatzeko.
 
 ```sh
 npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup --check
 ```
 
-Erabili desinstalazio-komandoa instalazioa kentzeko.
+Tukonta MCP kentzeko, exekutatu komando hau.
 
 ```sh
 npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 uninstall

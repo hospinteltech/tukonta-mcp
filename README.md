@@ -4,16 +4,16 @@ English · [Español](README.es.md) · [Euskara](README.eu.md) · [Русски�
 
 Tukonta MCP connects Tukonta to a chat app on your computer. You can look up invoices, expenses and income, check expenses against a spreadsheet, and prepare invoice drafts. Issuing or emailing an invoice requires your confirmation.
 
-> Unofficial community project. Not affiliated with, endorsed by, or supported by Gesfiser Ibr, S.L. (Tukonta). "Tukonta" is a registered trademark of its owner and is used here only to describe compatibility. This software is not tax, legal or accounting advice.
+> Unofficial community project. Not affiliated with, endorsed by, or supported by Gesfiser Ibr, S.L. (Tukonta). "Tukonta" is a registered trademark of its owner and is used here only to describe compatibility. This software does not provide tax, legal or accounting advice.
 
 ## What you need
 
 - A paid Tukonta plan with API access. Ask the company owner to create an API key in the Tukonta web app under **Configuración → Claves de API**. [Tukonta's guide to API keys](https://developers.tukonta.com/empezar/autenticacion/)
-- Claude Desktop, Codex App or CLI, or Claude Code. Tukonta MCP runs locally. The server interface is available in English, Spanish, Basque and Russian. Choose the language on the company connection page or set `TUKONTA_MCP_LANG`. The system language is the default.
+- Claude Desktop, Codex App, Codex CLI or Claude Code. Tukonta MCP runs locally. The server interface is available in English, Spanish, Basque and Russian. Choose the language on the company connection page or set `TUKONTA_MCP_LANG`. The system language is the default.
 
 ## Install
 
-> Pre-release: the npm package and Claude Desktop bundles are not published yet. Install from source: see [docs/development.md](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md).
+> The npm package and Claude Desktop bundles have not yet been published. To install this pre-release version from source, see [docs/development.md](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md).
 
 ### Claude Desktop
 
@@ -21,7 +21,7 @@ When a release is available, download the `.mcpb` file for your computer from [G
 
 The `.mcpb` bundles are unsigned. Compare the downloaded file's SHA-256 hash with its entry in `SHA256SUMS.txt` from the same release.
 
-### Codex App or CLI and Claude Code
+### Codex App, Codex CLI and Claude Code
 
 Install Node.js 22 LTS (22.13 or later) or a newer supported release, including npm.
 
@@ -31,7 +31,7 @@ Open a terminal in the same environment as your chat app and run the setup comma
 npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup
 ```
 
-Choose the apps to connect and restart them. If Codex already has Tukonta keys, setup asks whether to move them to protected storage. [Manual setup for developers](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#install-from-source)
+Choose the apps to connect and restart them. If you already have Tukonta API keys in Codex, the installer asks whether to move them to secure storage. [Manual setup for developers](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#install-from-source)
 
 ## First steps
 
@@ -46,7 +46,7 @@ Try one of these requests in chat.
 - “Show my connected companies.”
 - “Show unpaid invoices for November.”
 - “Compare November's expenses with this spreadsheet.”
-- “Prepare an invoice draft for client Rivera for two hours of consulting at €50 an hour plus VAT.”
+- “Draft an invoice for Rivera covering two hours of consulting at €50 per hour plus VAT.”
 - “Issue an invoice from this draft using series SERIE1.”
 - “Email invoice F2026-3 to the customer.”
 
@@ -73,7 +73,7 @@ Ask in your own words. Your chat app chooses the tool.
 
 | Tool | What it does |
 |---|---|
-| `list_companies` | Lists company connections and their environments and access. |
+| `list_companies` | Lists each company connection, its environment and its access permissions. |
 | `add_company` | Opens the page for connecting a company. |
 | `update_company` | Opens the settings for an existing connection. |
 | `remove_company` | Removes a connection and its saved key after confirmation. |
@@ -86,13 +86,13 @@ Ask in your own words. Your chat app chooses the tool.
 | `get_invoice_pdf` | Saves an invoice PDF on your computer. |
 | `prepare_party` | Shows a preview before you create, edit or delete a customer or supplier record. |
 | `prepare_invoice` | Shows a preview before you create or edit a draft invoice. |
-| `prepare_issue_invoice` | Previews issuing an invoice in the selected series. |
+| `prepare_issue_invoice` | Shows a preview before you issue an invoice in the selected series. |
 | `prepare_invoice_correction` | Shows a preview before you create a draft corrective invoice, edit an issued invoice or return it to draft status. |
-| `prepare_email_invoice` | Previews the invoice or draft and the email recipient. |
+| `prepare_email_invoice` | Shows the invoice or draft and the intended email recipient. |
 | `prepare_expense` | Shows a preview before you create an expense, edit it or change its status. |
 | `prepare_attach_expense_pdf` | Shows a preview before you attach a PDF to an existing expense or replace the attached PDF. |
 | `prepare_income` | Shows a preview before you record or edit income based on an external document. |
-| `prepare_delete_document` | Previews deletion of an eligible draft invoice, expense or income record. |
+| `prepare_delete_document` | Shows a preview before you delete a draft invoice, expense or income record, provided deletion is allowed. |
 | `prepare_payment` | Shows a preview before you mark a payment as paid or unpaid. |
 | `confirm_operation` | Confirms an action from its preview card. |
 
@@ -100,17 +100,17 @@ Ask in your own words. Your chat app chooses the tool.
 
 ## Update, check, uninstall
 
-For the Claude Desktop extension, download the newer `.mcpb` and open it to update. To remove it, use Claude Desktop's extension settings.
+To update the Claude Desktop extension, download the new `.mcpb` file and open it. To remove the extension, use Claude Desktop's extension settings.
 
 To update or roll back a command-line installation, run setup again with the desired [npm package version](https://www.npmjs.com/package/@hospinteltech/tukonta-mcp?activeTab=versions).
 
-Use the check command to see the installed version and check the connection.
+Run the following command to see the installed version and test the connection.
 
 ```sh
 npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup --check
 ```
 
-Use the uninstall command to remove the installation.
+To uninstall Tukonta MCP, run the following command.
 
 ```sh
 npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 uninstall
@@ -121,7 +121,7 @@ The uninstaller asks separately whether to remove your company connections and s
 ## Troubleshooting
 
 - **Tukonta or setup stops working during football matches (Spain).** By court order, Movistar, O2, Vodafone, MásOrange, Digi and their sub-brands block IP addresses at LaLiga's request while matches are on, most often at weekends. The blocks also hit shared Cloudflare addresses. The Tukonta API, npm and nodejs.org use Cloudflare, so chat requests, the setup command or an update can fail even though other websites work. The chat shows an error such as “Could not connect to api.tukonta.com…”. Wait until the match is over and try again, or use another connection, such as mobile data from a different operator or a VPN. Some VPN addresses are blocked as well. [Check whether blocks are active now](https://hayahora.futbol/) · [About the blocks (bandaancha.eu)](https://bandaancha.eu/bloqueos-futbol)
-- **Connection or Cloudflare error.** Check your internet connection and whether you can open Tukonta in your browser. If you see a Cloudflare block, contact Tukonta support or your network administrator.
+- **Connection or Cloudflare error.** Check your internet connection, then try opening Tukonta in your browser. If you see a Cloudflare block, contact Tukonta support or your network administrator.
 - **The terminal command stops or fails.** Update Node.js and npm, then run the command again.
 - **Codex on Windows.** If Codex runs in WSL, run the setup command in WSL. If Codex runs directly on Windows, run the setup command in PowerShell. Restart Codex when setup is complete.
 - **Tukonta tools are missing or a company fails to connect.** Restart your app, then use the check command above. Add `--verbose` for more details. [More troubleshooting](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#troubleshooting)

@@ -2,14 +2,14 @@
 
 # Tukonta MCP (no oficial)
 
-Tukonta MCP conecta Tukonta con una aplicación de chat en tu ordenador. Puedes consultar facturas, gastos e ingresos, cotejar gastos con una hoja de cálculo y preparar borradores de facturas. Para emitir una factura o enviarla por correo, tienes que confirmarlo.
+Tukonta MCP conecta Tukonta con una aplicación de chat en tu ordenador. Puedes consultar facturas, gastos e ingresos, cotejar gastos con una hoja de cálculo y preparar borradores de facturas. Para emitir una factura o enviarla por correo electrónico, tienes que confirmar la operación.
 
 > Proyecto comunitario no oficial. No está afiliado a Gesfiser Ibr, S.L. (Tukonta) ni cuenta con su aval o soporte. «Tukonta» es una marca registrada de su titular y se utiliza aquí únicamente para indicar compatibilidad. Este software no ofrece asesoramiento fiscal, jurídico ni contable.
 
 ## Qué necesitas
 
 - Un plan de pago de Tukonta con acceso a la API. Pide al titular de la empresa que cree una clave de API en la aplicación web de Tukonta, en **Configuración → Claves de API**. [Guía de claves de API de Tukonta](https://developers.tukonta.com/empezar/autenticacion/)
-- Claude Desktop, Codex App o CLI, o Claude Code. Tukonta MCP funciona en tu ordenador. La interfaz del servidor está disponible en inglés, español, euskera y ruso. Elige el idioma en la página de conexión de empresa o configúralo con la variable `TUKONTA_MCP_LANG`. Por defecto se usa el idioma del sistema.
+- Claude Desktop, Codex App, Codex CLI o Claude Code. Tukonta MCP funciona en tu ordenador. La interfaz del servidor está disponible en inglés, español, euskera y ruso. Elige el idioma en la página donde conectas tu empresa o configúralo con la variable `TUKONTA_MCP_LANG`. Por defecto se usa el idioma del sistema.
 
 ## Instalación
 
@@ -19,9 +19,9 @@ Tukonta MCP conecta Tukonta con una aplicación de chat en tu ordenador. Puedes 
 
 Cuando haya una versión disponible, descarga el archivo `.mcpb` para tu ordenador desde [GitHub Releases](https://github.com/hospinteltech/tukonta-mcp/releases). Haz doble clic en el archivo y sigue las indicaciones. También puedes abrir **Settings → Extensions → Advanced settings → Install Extension…** en Claude Desktop y seleccionar el archivo. [Guía de instalación de Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)
 
-Los paquetes `.mcpb` no están firmados. Compara el hash SHA-256 del archivo descargado con su entrada en `SHA256SUMS.txt` de la misma versión.
+Los paquetes `.mcpb` no están firmados. Compara el hash SHA-256 del archivo descargado con el valor que figura en el archivo `SHA256SUMS.txt` de la misma versión.
 
-### Codex App o CLI y Claude Code
+### Codex App, Codex CLI y Claude Code
 
 Instala Node.js 22 LTS (22.13 o posterior) o una versión más reciente compatible, con npm.
 
@@ -73,7 +73,7 @@ Pide lo que necesitas con tus propias palabras. La aplicación de chat elige la 
 
 | Herramienta | Qué hace |
 |---|---|
-| `list_companies` | Enumera las conexiones de empresa, sus entornos y sus permisos. |
+| `list_companies` | Muestra las empresas conectadas y, para cada conexión, el entorno y los permisos. |
 | `add_company` | Abre la página para conectar una empresa. |
 | `update_company` | Abre la configuración de una conexión existente. |
 | `remove_company` | Elimina una conexión y su clave guardada tras la confirmación. |
@@ -92,7 +92,7 @@ Pide lo que necesitas con tus propias palabras. La aplicación de chat elige la 
 | `prepare_expense` | Prepara la creación, la edición o el cambio de estado de un gasto. |
 | `prepare_attach_expense_pdf` | Prepara la incorporación o sustitución del PDF de un gasto existente. |
 | `prepare_income` | Prepara el registro o la edición de un ingreso a partir de un documento externo. |
-| `prepare_delete_document` | Muestra una vista previa para eliminar un borrador de factura, un gasto o un ingreso que se pueda eliminar. |
+| `prepare_delete_document` | Muestra una vista previa de la eliminación de un borrador de factura, un gasto o un ingreso, siempre que la operación esté permitida. |
 | `prepare_payment` | Muestra una vista previa antes de marcar o desmarcar un cobro o un pago. |
 | `confirm_operation` | Confirma una operación desde su vista previa. |
 
@@ -104,13 +104,13 @@ Para actualizar la extensión de Claude Desktop, descarga el nuevo archivo `.mcp
 
 Para actualizar o volver a una versión anterior, repite el comando de instalación con la [versión del paquete npm](https://www.npmjs.com/package/@hospinteltech/tukonta-mcp?activeTab=versions) que quieras.
 
-Usa el comando de comprobación para ver la versión instalada y comprobar la conexión.
+Ejecuta este comando para ver la versión instalada y comprobar la conexión.
 
 ```sh
 npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup --check
 ```
 
-Usa el comando de desinstalación para quitar la instalación.
+Para desinstalar Tukonta MCP, ejecuta este comando.
 
 ```sh
 npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 uninstall
@@ -121,7 +121,7 @@ El desinstalador te pregunta por separado si quieres borrar las conexiones de em
 ## Solución de problemas
 
 - **Tukonta o el comando de instalación fallan durante los partidos de fútbol (España).** Por orden judicial, Movistar, O2, Vodafone, MásOrange, Digi y sus submarcas bloquean direcciones IP a petición de LaLiga durante los partidos, sobre todo los fines de semana. Los bloqueos también afectan a direcciones compartidas de Cloudflare. La API de Tukonta, npm y nodejs.org usan Cloudflare. Por eso pueden fallar las peticiones del chat, el comando de instalación o una actualización aunque otras webs funcionen. En el chat aparece un error como «No se pudo conectar con api.tukonta.com…». Espera a que termine el partido y vuelve a intentarlo, o usa otra conexión, como los datos móviles de otro operador o una VPN. Algunas direcciones de VPN también están bloqueadas. [Comprueba si hay bloqueos activos](https://hayahora.futbol/) · [Sobre los bloqueos (bandaancha.eu)](https://bandaancha.eu/bloqueos-futbol)
-- **Error de conexión o de Cloudflare.** Comprueba la conexión a Internet y si Tukonta abre en el navegador. Si aparece un bloqueo de Cloudflare, contacta con el soporte de Tukonta o con el administrador de tu red.
+- **Error de conexión o de Cloudflare.** Comprueba que tienes conexión a Internet y que puedes abrir Tukonta en el navegador. Si aparece un bloqueo de Cloudflare, contacta con el soporte de Tukonta o con el administrador de tu red.
 - **El comando se detiene o falla.** Actualiza Node.js y npm y vuelve a ejecutar el comando.
 - **Codex en Windows.** Si usas Codex en WSL, ejecuta el comando de instalación en WSL. Si usas Codex directamente en Windows, ejecútalo en PowerShell. Cuando termine la instalación de Tukonta MCP, reinicia Codex.
 - **No aparecen las herramientas de Tukonta o falla la conexión de una empresa.** Reinicia la aplicación y usa el comando de comprobación indicado arriba. Añade `--verbose` para ver más detalles. [Más pasos de diagnóstico](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#troubleshooting)
