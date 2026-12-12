@@ -11,6 +11,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { StaticToolServer } from "../src/tools/static-server.js";
 import { CallToolResultSchema, ElicitRequestSchema, type ElicitResult } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import { translate } from "../src/i18n/index.js";
 import { loadConfig } from "../src/config/index.js";
 import { createCompanyScope } from "../src/tools/context.js";
 import { registerExpenseTool } from "../src/tools/prepare-expense.js";
@@ -387,6 +388,20 @@ test.each([60_000, 300_000])("confirmation form accepts consent only before the 
     expect(result.structuredContent?.status).toBe(elapsed < 300_000 ? "created" : "cancelled");
     expect(postExpense).toHaveBeenCalledTimes(elapsed < 300_000 ? 1 : 0);
   } finally { request.mockRestore(); }
+});
+
+test.each([
+  { profile: "alias", context: { profile: "alias", env: "sandbox" } },
+  { profile: "unknown", context: { profile: null, env: null } },
+])("rejects a missing preview for $profile without HTTP requests", async ({ profile, context }) => {
+  await connect();
+  const result = await confirm({ operationId: randomUUID(), token: "unused" }, { profile });
+  expect(result.isError).toBe(true);
+  expect(result.content[0]).toMatchObject({
+    text: expect.stringContaining(translate("ru", "writeConfirmation.thisPreviewCanNoLonger")),
+  });
+  expect(result.structuredContent?.context).toMatchObject(context);
+  expect(fetchMock).not.toHaveBeenCalled();
 });
 
 test.each([false, true])("timely form consent cannot authorize an expired or replaced card (replaced: %s)", async (replaced) => {
