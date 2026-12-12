@@ -120,7 +120,9 @@ test("добавляет второе подключение только с я�
   const checked = await post(url, { action: "check", key });
   const verification = await checked.text();
   const { checkId } = JSON.parse(verification);
-  expect(JSON.parse(verification)).toEqual({ checkId: expect.any(String), name: demo.business_name, nif: demo.cif, env: "sandbox", matches: ["sandbox"] });
+  expect(JSON.parse(verification)).toEqual({
+    checkId: expect.any(String), companyId: demo.id, name: demo.business_name, nif: demo.cif, env: "sandbox", matches: ["sandbox"],
+  });
   expect(verification).not.toContain(key);
   expect((await post(url, { action: "save", checkId, settings })).status).toBe(400);
   expect(store.set).not.toHaveBeenCalled();

@@ -6,7 +6,8 @@ import { PassThrough } from "node:stream";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { CallToolResultSchema } from "@modelcontextprotocol/sdk/types.js";
-import { resolveProfile } from "../src/config/index.js";
+import { saveCompany } from "../src/config/company-management.js";
+import { loadConfig, resolveProfile } from "../src/config/index.js";
 import { translate } from "../src/i18n/index.js";
 import { createCompanyScope } from "../src/tools/context.js";
 import { registerCompanyTools } from "../src/tools/companies.js";
@@ -205,6 +206,82 @@ command = "other"
     expect(readdirSync(versions).sort()).toEqual([first, second].sort());
   });
 
+  it.each([
+    { envName: "sandbox", id: "22", ok: false },
+    { envName: "production", id: "11", ok: false },
+    { envName: "invalid", id: "11", ok: false },
+    { envName: "sandbox", id: " ", ok: false },
+    { envName: undefined, id: "22", ok: false },
+    { envName: undefined, id: "11", ok: true },
+    { envName: "sandbox", id: "11", ok: true },
+  ])("checks env-only Codex settings ($envName, $id) before migration", async ({ envName, id, ok }) => {
+    const before = editCodex("", { launch: { command: "node", args: [] }, env: {
+      TUKONTA_API_KEY: keyA, TUKONTA_COMPANY_ID: id, ...(envName && { TUKONTA_ENV: envName }),
+    } });
+    write(codex, before);
+    const set = vi.spyOn(store, "set");
+    mockTukonta(22);
+    expect(await execute("setup", vi.fn(async () => true))).toBe(ok);
+    if (ok) {
+      expect(loadConfig(profiles).companies.main).toMatchObject({ env: "sandbox", expectedCompanyId: 11 });
+      expect(text(codex)).not.toContain(keyA);
+    } else {
+      expect(set).not.toHaveBeenCalled();
+      expect(text(codex)).toBe(before);
+      expect(existsSync(profiles)).toBe(false);
+      expect(existsSync(installPath(home, env, process.platform))).toBe(false);
+    }
+    expect(log.join(" ")).not.toContain(keyA);
+  });
+
+  function desktopPath() {
+    return join(home, process.platform === "darwin" ? "Library/Application Support" : ".config", "Claude", "claude_desktop_config.json");
+  }
+
+  it("keeps declined env-only Codex independent through the first Claude Desktop company", async () => {
+    const launchEnv = { TUKONTA_API_KEY: keyA, TUKONTA_ENV: "sandbox", TUKONTA_COMPANY_ID: "11" };
+    const before = editCodex("", { launch: { command: "node", args: [] }, env: launchEnv });
+    write(codex, before);
+    write(desktopPath(), "{}");
+    const confirm = vi.fn(async (question: string) => question.includes("Claude Desktop"));
+    expect(await manageSetup("setup", { confirm, output: (s) => log.push(s) },
+      { home, source, env, find: unavailable, storeFor: () => store })).toBe(true);
+    expect(text(codex)).toBe(before);
+    expect(keys.size).toBe(0);
+    const other = JSON.parse(text(desktopPath())).mcpServers.tukonta.env.TUKONTA_MCP_CONFIG;
+    expect(other).not.toBe(profiles);
+    vi.stubEnv("HOME", home);
+    vi.stubEnv("USERPROFILE", home);
+    vi.stubEnv("TUKONTA_MCP_CONFIG", undefined);
+    for (const [name, value] of Object.entries(launchEnv)) vi.stubEnv(name, value);
+    expect(loadConfig().companies.default.expectedCompanyId).toBe("11");
+    await saveCompany(other, store, { env: "sandbox", companyId: 22, key: keyB, replaceKey: true, matches: [] },
+      { name: "Other", allowWrite: false, documentLanguage: "es", makeDefault: true }, undefined, new AbortController().signal);
+    expect(loadConfig(other).companies.Other.expectedCompanyId).toBe(22);
+    expect(loadConfig().companies.default.expectedCompanyId).toBe("11");
+    expect(existsSync(profiles)).toBe(false);
+  });
+
+  it.each(["inherited", "default", "explicit"])("respects Claude paths during registration (%s)", async (mode) => {
+    const codexPath = join(home, "a.json");
+    const own = join(home, "b.json");
+    const chosen = join(home, "c.json");
+    if (mode === "explicit") env.TUKONTA_MCP_CONFIG = chosen;
+    write(codex, editCodex("", { launch: { command: "node", args: [] },
+      env: mode === "default" ? {} : { TUKONTA_MCP_CONFIG: codexPath } }));
+    const clients = [desktopPath(), join(home, ".claude.json")];
+    write(own, JSON.stringify({ default: null, companies: {} }));
+    for (const path of clients) write(path, JSON.stringify({ mcpServers: { tukonta: {
+      command: "node", env: { TUKONTA_MCP_CONFIG: own },
+    } } }));
+    expect(await execute("setup")).toBe(true);
+    for (const path of clients) {
+      const entry = JSON.parse(text(path)).mcpServers.tukonta;
+      expect(entry.command).toBe(process.execPath);
+      expect(entry.env.TUKONTA_MCP_CONFIG).toBe(mode === "explicit" ? chosen : own);
+    }
+  });
+
   it("keeps the env-only Codex connection usable after migration is declined", async () => {
     const config = editCodex("", {
       launch: { command: process.execPath, args: ["/legacy/dist/server.js"] },
@@ -347,8 +424,8 @@ command = "other"
     expect(log.join(" ")).not.toMatch(/tuk_test_/u);
   });
 
-  it.each(["same", "replace", "shared", "cleanup throws"] as const)(
-    "publishes the migrated profile before cleaning up its old file entry (%s)", async (state) => {
+  it.each(["same", "replace", "shared", "bound", "matched"] as const)(
+    "preserves the prior key when publishing migrated profiles (%s)", async (state) => {
       vi.stubEnv("HOME", home);
       vi.stubEnv("USERPROFILE", home);
       const before = legacy();
@@ -356,21 +433,16 @@ command = "other"
       const oldKey = "tuk_test_synthetic_prior";
       const config = JSON.parse(before.profileText);
       config.companies.one.keyRef = ref;
+      if (state === "matched") delete config.companies.one.keyEnv;
       if (state === "shared") config.companies.neighbor = { ...config.companies.one, keyEnv: undefined };
       write(profiles, JSON.stringify(config));
       const fileStore = systemKeyStore(profiles, async () => ({}));
       await fileStore.set(ref, state === "same" ? keyA : oldKey);
       const set = vi.spyOn(fileStore, "set");
-      const originalDelete = fileStore.delete;
-      let refAtRemoval: string | undefined;
-      const remove = vi.spyOn(fileStore, "delete").mockImplementation(async (oldRef) => {
-        refAtRemoval = JSON.parse(text(profiles)).companies.one.keyRef;
-        await originalDelete(oldRef);
-        if (state === "cleanup throws") throw new Error(oldKey);
-      });
+      const remove = vi.spyOn(fileStore, "delete");
       vi.stubGlobal("fetch", (_url: string, init?: RequestInit) => {
         const key = new Headers(init?.headers).get("x-api-key");
-        return Promise.resolve(key === oldKey ? new Response(null, { status: 401 })
+        return Promise.resolve(key === oldKey && state !== "bound" && state !== "matched" ? new Response(null, { status: 401 })
           : Response.json({ id: key === keyA ? 11 : 22, business_name: "Synthetic company", cif: "X" }));
       });
       expect(await execute("setup", vi.fn(async () => true), { storeFor: () => fileStore })).toBe(true);
@@ -389,14 +461,8 @@ command = "other"
         expect(saved.neighbor.keyRef).toBe(ref);
         expect(await fileStore.get(ref)).toBe(oldKey);
       }
-      if (state === "replace" || state === "cleanup throws") {
-        expect(remove).toHaveBeenCalledExactlyOnceWith(ref);
-        expect(refAtRemoval).toBe(saved.one.keyRef);
-        expect(await fileStore.get(ref)).toBeUndefined();
-      } else {
-        expect(remove).not.toHaveBeenCalled();
-      }
-      expect(log.includes(translate("ru", "keyStore.couldNotRemoveOldEntry"))).toBe(state === "cleanup throws");
+      expect(remove).not.toHaveBeenCalled();
+      expect(await fileStore.get(ref)).toBe(state === "same" ? keyA : oldKey);
       expect(log.join(" ")).not.toContain(oldKey);
     }, 20_000);
 
@@ -560,6 +626,18 @@ command = "other"
     expect([...keys]).toEqual([[saved.one.keyRef, keyA], [saved.two.keyRef, keyB]]);
     expect(saved.one).not.toHaveProperty("keyEnv");
     expect(saved.two).not.toHaveProperty("keyEnv");
+  });
+
+  it.runIf(process.platform === "linux")("falls back on a binding load failure but reports denied access after opening", async () => {
+    const binding = join(home, "keyring.cjs");
+    write(binding, 'throw new Error("load failed");');
+    vi.stubEnv("NAPI_RS_NATIVE_LIBRARY_PATH", binding);
+    const nativeStore = systemKeyStore(profiles);
+    const ref = "tukonta-mcp/demo";
+    expect(await nativeStore.set(ref, keyA)).toBe("file");
+    expect(await nativeStore.get(ref)).toBe(keyA);
+    write(binding, 'exports.AsyncEntry = class { getPassword() { throw new Error("denied"); } };');
+    await expect(nativeStore.get("tukonta-mcp/other")).rejects.toThrow();
   });
 
   it.runIf(process.platform === "linux")("uses the private file when native write verification finds no entry", async () => {

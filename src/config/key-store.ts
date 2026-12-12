@@ -28,12 +28,13 @@ const windows = process.platform === "win32";
 const require = createRequire(import.meta.url);
 const linuxKeyring = `
   const { readFileSync } = require("node:fs");
-  const { AsyncEntry } = require(process.argv[1]);
   const { service, ref, action, key } = JSON.parse(readFileSync(0, "utf8"));
   async function run() {
     let entry;
-    try { entry = new AsyncEntry(service, ref, { linux: { store: "secret-service" } }); }
-    catch { return {}; }
+    try {
+      const { AsyncEntry } = require(process.argv[1]);
+      entry = new AsyncEntry(service, ref, { linux: { store: "secret-service" } });
+    } catch { return {}; }
     if (action === "get") return { value: await entry.getPassword() };
     if (action === "set") await entry.setPassword(key);
     if (action === "delete") await entry.deleteCredential();
