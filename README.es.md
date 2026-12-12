@@ -63,7 +63,7 @@ También puedes pedirle al asistente que modifique una conexión, elija una empr
   - Modificar el calendario de cobros de un ingreso si hay al menos una cuota marcada como cobrada.
   - En el calendario de cobros de una factura en borrador, cambiar la marca de cobro, el importe o la fecha de una cuota ya cobrada, o añadir o eliminar una cuota marcada como cobrada.
   - Crear una factura, un gasto o un ingreso con al menos una cuota ya marcada como pagada o cobrada.
-- Si la operación se confirma en el chat, el servidor no puede verificar quién ha dado su consentimiento. El propio asistente puede darlo. Para las empresas en Producción, selecciona **Confirmar cada escritura en un cuadro de diálogo**.
+- Si la operación se confirma en el chat, el servidor no puede verificar quién ha dado su consentimiento. El propio asistente puede darlo. Para las empresas en Producción, activa **Confirmar cada escritura en un cuadro de diálogo** en la página de conexión de la empresa.
 - Sandbox es el entorno de pruebas. Producción usa los datos reales de la empresa y las respuestas llevan la marca `PRODUCTION —`. Comprueba la empresa y el entorno en la vista previa antes de confirmar.
 - Introduce la clave de API solo en la página de configuración local. Tukonta MCP la guarda en el almacén seguro del sistema o, si no está disponible, en un archivo al que solo puede acceder tu cuenta de usuario.
 
@@ -104,7 +104,7 @@ Para actualizar la extensión de Claude Desktop, descarga el nuevo archivo `.mcp
 
 Para actualizar o volver a una versión anterior, repite el comando de instalación con la [versión del paquete npm](https://www.npmjs.com/package/@hospinteltech/tukonta-mcp?activeTab=versions) que quieras.
 
-Ejecuta este comando para ver la versión instalada y comprobar la conexión.
+Ejecuta el comando de comprobación para ver la versión instalada y comprobar la conexión.
 
 ```sh
 npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup --check

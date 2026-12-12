@@ -56,14 +56,14 @@ You can also ask to change a connection, set a default company, or remove a conn
 
 - New connections let you read data. To make changes, the company owner must enable writes for that connection and provide a key with write access.
 - Before any change in Tukonta, the chat app shows a preview card and asks for your confirmation. In Production, the following actions require a confirmation dialog. Use an app that supports this feature, such as Codex. [Confirmation rules](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/write-design.md#production)
-  - Issue an invoice, reverse its issuance, edit an issued invoice or email an invoice.
+  - Issue an invoice, undo its issuance, edit an issued invoice or email an invoice.
   - Delete a customer, supplier or document.
   - Edit a confirmed expense (including its note or payment schedule), return it to draft status, attach a PDF to it or replace the attached PDF.
   - On an invoice, expense or income record, mark a payment as paid or clear that mark.
   - Edit the payment schedule for an income record if it contains any payments marked as paid.
   - In the payment schedule for a draft invoice, add or remove a row marked as paid, or change the paid status, amount or date of such a row.
   - Create an invoice, expense or income record with at least one payment already marked as paid.
-- If an action is confirmed in chat, the server cannot tell whether you or the assistant confirmed it. For companies in Production, select **Confirm every write in a dialog**.
+- If an action is confirmed in chat, the server cannot tell whether you or the assistant confirmed it. For companies in Production, turn on **Confirm every write in a dialog** on the company connection page.
 - Sandbox is for testing. Production uses real company records, and its responses are marked `PRODUCTION —`. Check the company and environment on the card before you confirm.
 - Enter the API key only on the local setup page. Tukonta MCP saves it in your system's secure storage or, if that is unavailable, in a file accessible only to your user account.
 
@@ -104,7 +104,7 @@ To update the Claude Desktop extension, download the new `.mcpb` file and open i
 
 To update or roll back a command-line installation, run setup again with the desired [npm package version](https://www.npmjs.com/package/@hospinteltech/tukonta-mcp?activeTab=versions).
 
-Run the following command to see the installed version and test the connection.
+Run the check command to see the installed version and test the connection.
 
 ```sh
 npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup --check

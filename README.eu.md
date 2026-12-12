@@ -63,7 +63,7 @@ Konexio bat aldatzeko, enpresa lehenetsi bat ezartzeko edo konexio bat kentzeko 
   - Diru-sarrera baten kobrantza-egutegia aldatzea, gutxienez kuota bat kobratutzat markatuta badago.
   - Faktura-zirriborro baten kobrantza-egutegian, kobratutzat markatutako kuota baten marka, zenbatekoa edo data aldatzea, edo kobratutzat markatutako kuota bat gehitzea edo kentzea.
   - Faktura, gastu edo diru-sarrera bat sortzea, ordainketaren bat dagoeneko ordaindutzat edo kobratutzat markatuta badago.
-- Eragiketa txatean berresten bada, zerbitzariak ezin du egiaztatu nork eman duen baimena. Laguntzaileak berak ere eman dezake baimena. Produkzioko enpresetarako, hautatu **Berretsi idazketa bakoitza elkarrizketa-koadro batean**.
+- Eragiketa txatean berresten bada, zerbitzariak ezin du egiaztatu nork eman duen baimena. Laguntzaileak berak ere eman dezake baimena. Produkzioko enpresetarako, hautatu **Berretsi idazketa bakoitza elkarrizketa-koadro batean** aukera enpresaren konexio-orrian.
 - Sandbox proba-ingurunea da. Produkzioak enpresaren benetako datuak erabiltzen ditu eta erantzunek `PRODUCTION —` marka dute. Berretsi aurretik, egiaztatu enpresa eta ingurunea aurrebistan.
 - Sartu API gakoa tokiko konfigurazio-orrian soilik. Tukonta MCPk sistemako biltegi seguruan gordetzen du. Biltegia erabilgarri ez badago, zure erabiltzaile-kontuak soilik atzi dezakeen fitxategi batean gordetzen du.
 
@@ -104,7 +104,7 @@ Claude Desktop luzapena eguneratzeko, deskargatu `.mcpb` fitxategi berria eta ir
 
 Terminaletik egindako instalazioa eguneratzeko edo aurreko bertsio batera itzultzeko, exekutatu berriro konfigurazio-komandoa nahi duzun [npm paketearen bertsioarekin](https://www.npmjs.com/package/@hospinteltech/tukonta-mcp?activeTab=versions).
 
-Exekutatu komando hau instalatutako bertsioa ikusteko eta konexioa egiaztatzeko.
+Exekutatu egiaztapen-komandoa instalatutako bertsioa ikusteko eta konexioa egiaztatzeko.
 
 ```sh
 npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup --check
