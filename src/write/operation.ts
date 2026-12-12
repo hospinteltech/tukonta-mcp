@@ -8,7 +8,7 @@ import {
   acceptsConfirmation, checkWrite, confirmationError, confirmationForm, confirmedBy, rejectedStatuses, stalePreview, tokenLifetime, withContext, writeResult, writeOptions,
 } from "../tools/write-confirmation.js";
 import { timeRemaining, TukontaClient, TukontaError } from "../tukonta/client.js";
-import { resolveProfile } from "../config/index.js";
+import { ConfigError, getProfileSettings, resolveProfile } from "../config/index.js";
 import { CompanyError, verifyCompany } from "../tukonta/company.js";
 import { businessKey, PendingJournal, sameBusinessKey, type PendingChanges, type PendingOperation } from "./pending.js";
 import { upstreamRejection } from "./rejection.js";
@@ -184,7 +184,15 @@ export class OperationPipeline {
       const receivedAt = Date.now();
       const continuation = extra.mcpReq.requestState<Continuation>();
       const stored = input.operationId ? this.#previews.get(input.operationId) : undefined;
-      if (input.operationId && !stored) return writeResult(stalePreview(), companyContext(), {}, true);
+      if (input.operationId && !stored) {
+        let profile;
+        try {
+          profile = getProfileSettings(input.profile);
+        } catch (error) {
+          if (!(error instanceof ConfigError)) throw error;
+        }
+        return writeResult(stalePreview(), companyContext(profile), {}, true);
+      }
       const operation = stored?.preview.formRequired ? "always" : stored?.preview.tool;
       // Hold a timely form response while the fresh company GET runs, even if the
       // preview's cleanup timer fires before the GET finishes.
