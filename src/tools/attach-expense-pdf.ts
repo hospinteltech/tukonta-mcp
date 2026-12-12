@@ -88,6 +88,8 @@ export function registerAttachExpensePdf(
     if (!id) return reject(selection.error ?? missingExpense());
     const pending = attachmentTarget(id);
     pipeline.invalidate(call, pending);
+    const stale = pipeline.staleEdit(call);
+    if (stale) return stale;
     uploads.invalidate((details, code) => details.expenseId === id && code !== uploadFor && !!uploads.get(code, call));
     const previous = await pipeline.checkPending(call, pending);
     if (previous) return previous;
