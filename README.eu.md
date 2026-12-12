@@ -13,7 +13,7 @@ Tukonta MCPk Tukonta zure ordenagailuko txat-aplikazioarekin lotzen du. Fakturak
 
 ## Instalazioa
 
-> Atariko bertsioa: npm paketea eta Claude Desktop paketeak oraindik argitaratu gabe daude. Iturburu-kodetik instalatzeko, ikusi [docs/development.md](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md).
+> Atariko bertsioa: Claude Desktop-erako `.mcpb` paketeak oraindik argitaratu gabe daude. Bitartean, konektatu Claude Desktop beheko instalazio-komandoarekin.
 
 ### Claude Desktop
 
