@@ -52,7 +52,7 @@ beforeEach(() => {
   writeFileSync(config, JSON.stringify({
     default: "sandbox",
     companies: {
-      sandbox: base, alias: base, readonly: { ...base, allowWrite: false },
+      sandbox: base, alias: base, "sandbox-form": { ...base, requireElicitation: true }, readonly: { ...base, allowWrite: false },
       production: { ...base, env: "production", keyEnv: "TEST_T22_PRODUCTION_KEY", requireElicitation: false },
       "production-form": { ...base, env: "production", keyEnv: "TEST_T22_PRODUCTION_KEY", requireElicitation: true },
     },
@@ -474,4 +474,44 @@ test("REL-5: повторная подготовка оплаты отзывае
   expect(put).not.toHaveBeenCalled();
   expect((await record(other)).structuredContent?.status).toBe("recorded");
   expect(put).toHaveBeenCalledTimes(1);
+});
+
+test.each(["sandbox", "alias"])("REL-2: поздняя первая оплата и новая карточка в профиле %s", async (profile) => {
+  await connect(accept);
+  const sameProfile = profile === "sandbox";
+  const path = sameProfile ? "/v1/company/" : invoicePath;
+  let entered!: () => void;
+  let release!: () => void;
+  const started = new Promise<void>((resolve) => { entered = resolve; });
+  const blocked = new Promise<void>((resolve) => { release = resolve; });
+  const original = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementation(async (url, options) => {
+    if (new URL(String(url)).pathname === path) {
+      fetchMock.mockImplementation(original);
+      entered();
+      await blocked;
+    }
+    return original(url, options);
+  });
+  const first = prepare({ amount: 40 });
+  await started;
+  const second = await prepare({ amount: 20 }, profile);
+  release();
+  const earlier = await first;
+  if (sameProfile) {
+    expect(render(earlier)).toContain("Эту карточку уже нельзя подтвердить");
+    expect(earlier.structuredContent?.token).toBeUndefined();
+  } else {
+    expect(earlier.structuredContent?.status).toBe("preview");
+  }
+  expect((await record(second, profile)).structuredContent).toMatchObject({ status: "recorded", amountCents: 2000 });
+  expect(put).toHaveBeenCalledTimes(1);
+});
+
+test("без формы обязательное подтверждение исключает выбор из двух счетов", async () => {
+  await connect();
+  candidates = [issued, { ...issued, id: "another-invoice", serie: "OTHER" }];
+  const reply = await call("prepare_payment", { lookup: { number: 1 }, amount: 40 }, "sandbox-form");
+  expect(reply.structuredContent).toMatchObject({ error: { code: "form_required" } });
+  expect(reply.structuredContent?.status).not.toBe("choose_document");
 });

@@ -17,7 +17,8 @@ import { quotedRecordText } from "./document-language.js";
 type Confirmation = ReturnType<typeof checkWrite>;
 export type WriteCall = CompanyCall & Pick<Confirmation, "confirmation" | "result"> & {
   client: TukontaClient;
-  edit?: { key: string; version: number };
+  readonly sequence: number;
+  editKey?: string;
   readonly requestHash?: string;
   journalGeneration?: string;
 };
@@ -165,6 +166,7 @@ async function reconcile(target: OperationTarget, call: WriteCall, entry: Pendin
 }
 
 export class OperationPipeline {
+  #sequence = 0;
   readonly #editVersions = new Map<string, number>();
   readonly #previews = new Map<string, Stored>();
 
@@ -308,6 +310,7 @@ export class OperationPipeline {
     profile: string, extra: ServerContext, run: (call: WriteCall) => Promise<Result> | Result,
     operation?: Tool | "always", intent?: Record<string, unknown>,
   ): Promise<Reply | Result> {
+    const sequence = ++this.#sequence;
     const capabilities = this.server.clientCapabilities(extra);
     const reply = await this.scope.withCompany(profile, extra.mcpReq.signal, (call) => {
       // For document-dependent rules, inspect the document before choosing the refusal text.
@@ -320,7 +323,7 @@ export class OperationPipeline {
         ? { ...call.profile, requireElicitation: false } : call.profile;
       const { confirmation, result, error } = checkWrite(capabilities, settings, call.context,
         operation === "always" || (!editing && call.profile.env === "production" && operation !== undefined && requiresFormInProduction(operation)));
-      return error ?? run({ ...call, confirmation, result, client: new TukontaClient(call.profile),
+      return error ?? run({ ...call, sequence, confirmation, result, client: new TukontaClient(call.profile),
         requestHash: intent && requestFingerprint(intent), journalGeneration: this.journal.generation(),
       });
     }, writeOptions);
@@ -348,10 +351,10 @@ export class OperationPipeline {
 
   invalidate(call: WriteCall, target: OperationTarget | ((preview: Preview) => boolean), filter?: (preview: Preview) => boolean): void {
     if (typeof target !== "function") {
-      const key = JSON.stringify([call.profile.env, String(call.company.id), target.key, target.targetId]);
-      const version = (this.#editVersions.get(key) ?? 0) + 1;
-      this.#editVersions.set(key, version);
-      call.edit = { key, version };
+      const key = JSON.stringify([call.profile.name, call.profile.env, String(call.company.id), target.key, target.targetId]);
+      call.editKey = key;
+      if ((this.#editVersions.get(key) ?? 0) > call.sequence) return;
+      this.#editVersions.set(key, call.sequence);
     }
     const match = typeof target === "function" ? target : (other: Preview) =>
       other.key === target.key && other.targetId === target.targetId && (!filter || filter(other));
@@ -365,7 +368,7 @@ export class OperationPipeline {
   }
 
   staleEdit(call: WriteCall) {
-    if (call.edit && this.#editVersions.get(call.edit.key) !== call.edit.version) return call.result(stalePreview(), {}, true);
+    if (call.editKey && this.#editVersions.get(call.editKey) !== call.sequence) return call.result(stalePreview(), {}, true);
   }
 
   preview(call: WriteCall, preview: Preview): Reply {

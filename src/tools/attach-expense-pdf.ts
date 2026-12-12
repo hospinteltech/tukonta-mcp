@@ -127,8 +127,12 @@ export function registerAttachExpensePdf(
           return reject(t("attachExpensePdf.couldNotOpenPdfUpload"));
         }
       }
-      if (uploadFor && !uploads.get(uploadFor, call)) return reject(t("attachExpensePdf.requestNewPdfUploadLink"));
-      if (uploadFor) uploads.close(uploadFor);
+      if (uploadFor) {
+        const stale = pipeline.staleEdit(call);
+        if (stale) return stale;
+        if (!uploads.get(uploadFor, call)) return reject(t("attachExpensePdf.requestNewPdfUploadLink"));
+        uploads.close(uploadFor);
+      }
       const file = pdf;
       return pipeline.preview(call, {
         ...operation, payload: pdf.info, card, action, formRequired: profile.env === "production" && expense.issued, title: t("attachExpensePdf.attachPdf"),

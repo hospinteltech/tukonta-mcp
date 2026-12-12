@@ -93,6 +93,8 @@ export function registerRecordPayment(
         : input.expenseId || input.incomeId || input.imputations)) {
       return reject(t("recordPayment.provideDetailsSelectedDocumentType"));
     }
+    const refusal = confirmationError(call.confirmation, call.profile, call.context, call.profile.env === "production");
+    if (refusal) return refusal;
     const selection = isExpense
       ? { kind: "expense" as const, ...await selectExpense({
         expenseId: input.expenseId, lookup: lookup && "expenseNumber" in lookup ? lookup : undefined,
@@ -130,8 +132,6 @@ export function registerRecordPayment(
       reconcile: (fresh: WriteCall, entry: PendingOperation) => reconcile(target, fresh, entry),
     } as const;
     pipeline.invalidate(call, operation);
-    const refusal = confirmationError(call.confirmation, call.profile, call.context, call.profile.env === "production");
-    if (refusal) return refusal;
     const pending = await pipeline.checkPending(call, operation);
     if (pending) return pending;
     const found = selection.kind === "expense"
