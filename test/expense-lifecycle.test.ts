@@ -672,6 +672,38 @@ test("REL-1: подтверждение старой карточки PDF не �
   expect(post).toHaveBeenCalledTimes(1);
 });
 
+test("запоздавшая подготовка PDF сохраняет новую ссылку загрузки того же расхода", async () => {
+  let entered!: () => void;
+  let release!: () => void;
+  const started = new Promise<void>((resolve) => { entered = resolve; });
+  const blocked = new Promise<void>((resolve) => { release = resolve; });
+  const original = fetchMock.getMockImplementation()!;
+  fetchMock.mockImplementationOnce(async (url, options) => {
+    expect(new URL(String(url)).pathname).toBe("/v1/company/");
+    entered();
+    await blocked;
+    return original(url, options);
+  });
+
+  const prepare = () => call("prepare_attach_expense_pdf", { ...target, attachPdf: true });
+  const first = prepare();
+  await started;
+  const second = await prepare();
+  release();
+  expect(card(await first)).toContain("Эту карточку уже нельзя подтвердить");
+  expect(second.structuredContent?.status).toBe("upload_required");
+
+  const url = new URL(String(second.structuredContent?.uploadUrl));
+  const uploaded = await localFetch(url, {
+    method: "POST",
+    headers: { Origin: url.origin, "Content-Type": "application/pdf", "X-File-Name": "B.pdf" },
+    body: bytes,
+  });
+  expect(uploaded.status).toBe(200);
+  const preview = await call("prepare_attach_expense_pdf", { uploadFor: second.structuredContent?.uploadFor });
+  expect(preview.structuredContent?.status).toBe("preview");
+});
+
 test("REL-1: новый запрос закрывает незавершённую загрузку для расхода", async () => {
   const pending = await call("prepare_attach_expense_pdf", { ...target, attachPdf: true });
   expect(pending.structuredContent?.status).toBe("upload_required");
