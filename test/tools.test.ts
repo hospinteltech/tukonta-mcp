@@ -1242,7 +1242,7 @@ test.each(salesCases)("$kind requires paid rows to cover the full total with the
   const result = await listDocuments({ kind });
   const items = result.structuredContent?.items as { payment_status?: string }[];
   expect(items.map((item) => item.payment_status)).toEqual([
-    undefined, undefined, undefined, "pending", "paid", undefined, "paid", kind === "invoice" ? "paid" : undefined,
+    undefined, undefined, undefined, "pending", "paid", undefined, "paid", "paid",
   ]);
 });
 
