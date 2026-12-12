@@ -2,7 +2,7 @@ import { quotedRecordText } from "../write/document-language.js";
 import type { IncomeBody } from "../tukonta/client.js";
 import { t, formatDocumentNumber } from "../i18n/index.js";
 import { newCardRateLimit, type OperationPipeline, type Reconciliation, type WriteCall } from "../write/operation.js";
-import { businessKey, pendingProof, type PendingOperation } from "../write/pending.js";
+import { businessKey, type PendingOperation } from "../write/pending.js";
 import type { StaticToolServer } from "./static-server.js";
 import { TukontaClient } from "../tukonta/client.js";
 import { euros } from "../write/invoice-draft.js";
@@ -55,6 +55,7 @@ function recorded(event: PaymentEvent, { context }: CompanyCall, missingShares =
 
 async function reconcile(target: PaymentTarget, call: WriteCall, entry: PendingOperation, event?: PaymentEvent,
   sent?: Parameters<typeof unverifiedExpenseShares>[0]): Promise<Reconciliation> {
+  if (!entry.before || !entry.expected) return { state: "unknown" };
   const id = paymentDocumentId(target);
   const read = target.kind === "expense" ? readExpenseDraft : target.kind === "income" ? readIncome : readInvoiceDraft;
   const value = await read(call.client, id, call.request);
@@ -63,12 +64,11 @@ async function reconcile(target: PaymentTarget, call: WriteCall, entry: PendingO
     return { state: "done", reply: recorded({ ...event, reconciledByRead: true }, call,
       sent && actual ? unverifiedExpenseShares(sent, actual) : "") };
   }
-  const proof = entry.expected ?? pendingProof(entry);
-  const verified = proof && verifyPaymentProof(value, target, proof);
+  const verified = verifyPaymentProof(value, target, entry.expected);
   if (verified) return { state: "done", reply: call.result(t("recordPayment.paymentsDocumentVerifiedReadingThem", { number: formatDocumentNumber(quotedRecordText(verified.number)) }),
     { status: "recorded", id, number: verified.number, operationId: entry.operationId,
       reconciledByRead: true, remainingCents: verified.remaining }) };
-  if (entry.before && paymentBeforeFingerprint(value, target) === entry.before) return { state: "not_found" };
+  if (paymentBeforeFingerprint(value, target) === entry.before) return { state: "not_found" };
   return { state: "unknown" };
 }
 

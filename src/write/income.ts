@@ -336,7 +336,8 @@ export function buildIncome(
       ...(edits.length ? [t("income.previousLines"), ...original.invoice_lines.map(formatLine), t("income.updatedLines")] : []),
     );
   }
-  return { body, card: card.join("\n"), totalCents: values.totalCents, effectiveEpigraph: activity.effectiveEpigraph ?? epigraph,
+  // Tukonta omits the activity from new income records when there is only one.
+  return { body, card: card.join("\n"), totalCents: values.totalCents, effectiveEpigraph: activity.label ? activity.effectiveEpigraph : epigraph,
     action: previous
       ? t("income.saveChangesIncome", {
         number: formatDocumentNumber(quotedRecordText(number)),

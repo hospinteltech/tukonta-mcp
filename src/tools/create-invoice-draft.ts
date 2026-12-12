@@ -4,6 +4,7 @@ import { type OperationPipeline, type Reconciliation, type WriteCall } from "../
 import { businessKey, createdCandidate, creationSnapshot, type PendingOperation } from "../write/pending.js";
 import { z } from "zod";
 import { resolveArticle } from "../tukonta/articles.js";
+import { companyActivities } from "../tukonta/company.js";
 import { quotedRecordText, invoiceLanguageIssue } from "../write/document-language.js";
 import {
   createInvoiceResponse, findInvoiceCandidates, findInvoiceDuplicates, invoiceBody, invoiceCard, invoiceInput,
@@ -88,9 +89,8 @@ export function prepareCreateInvoice(
       };
       const content = invoiceDraftContentFingerprint({ ...body, transactions: body.transactions ??
         [{ date: body.date, amount: totals.totalCents / 100, charged: false }] });
-      // Recovery compares the effective API body, including defaults and the
-      // resolved customer, which can differ even when tool arguments are repeated.
-      const call = { ...baseCall, requestHash: businessKey("invoice-draft-request", body) };
+      // The default activity affects the draft even when the API body omits it.
+      const call = { ...baseCall, requestHash: businessKey("invoice-draft-request", body, activity.effectiveEpigraph) };
       const recover = async (next: WriteCall, entry: PendingOperation): Promise<Reconciliation> => {
         if (!entry.before || !entry.expected || typeof entry.evidence?.content !== "string") return { state: "unknown" };
         const observed = { ...document, linesFingerprint: entry.expected };
@@ -98,11 +98,18 @@ export function prepareCreateInvoice(
         if (!records) return { state: "unknown" };
         const candidates = await matchInvoiceLines(next.client, records.filter(({ issued }) => !issued), observed, next.request);
         if (!candidates) return { state: "unknown" };
-        const found = createdCandidate(entry, candidates, (id) => id, observed.linesFingerprint);
+        const found = createdCandidate(entry, candidates, (id) => id);
         if (found.state !== "done") return { state: found.state };
         const actual = await readInvoiceDraftContent(next.client, found.item, observed, next.request);
-        if (actual?.content !== entry.evidence.content ||
-          (entry.evidence.epigraph && businessKey("epigraph", actual.epigraph) !== entry.evidence.epigraph)) {
+        if (actual?.content !== entry.evidence.content) return { state: "unknown" };
+        if (entry.evidence.epigraph) {
+          const omittedForSingleActivity = actual.epigraph == null &&
+            companyActivities.safeParse(next.company.activities).data?.length === 1;
+          if (!omittedForSingleActivity && businessKey("epigraph", actual.epigraph) !== entry.evidence.epigraph) {
+            return { state: "unknown" };
+          }
+        } else if (actual.epigraph && actual.epigraph !==
+          invoiceActivity(next.company.activities, body.date, undefined, undefined, false).effectiveEpigraph) {
           return { state: "unknown" };
         }
         return { state: "done", reply: knownCreation({
@@ -134,7 +141,7 @@ export function prepareCreateInvoice(
             const reject = (text: string, fields = {}) => result(`${text} ${confirmedBy(fresh)}`,
               { status: "rejected", ...fields }, true);
             const latest = invoiceActivity(fresh.company.activities, body.date, input.epigraph);
-            if (latest.error || latest.label !== activity.label || latest.epigraph !== activity.epigraph) {
+            if (latest.error || latest.label !== activity.label || latest.effectiveEpigraph !== activity.effectiveEpigraph) {
               return reject(t("createInvoiceDraft.activityDetailsChangedRequestNew"));
             }
             const resolved = await resolveInvoiceCustomer(input, client, request);
