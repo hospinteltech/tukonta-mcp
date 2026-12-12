@@ -1,4 +1,5 @@
 import { t, currentLanguage, formatDate, formatNumber, formatDecimal, formatDocumentNumber } from "../i18n/index.js";
+import { companyActivities } from "../tukonta/company.js";
 import { inputDate } from "../tukonta/input-date.js";
 import { createHash } from "node:crypto";
 import { z } from "zod";
@@ -64,6 +65,7 @@ export type ExpenseDocument = {
   providerId: string; providerNif?: string; number: string; date: string; totalCents: number;
   linesFingerprint?: string; paymentsFingerprint?: string; imputationFingerprints?: string[];
   foreignPurchase?: boolean; issued?: true;
+  noteFingerprint: string; epigraphFingerprint?: string;
 };
 const idSchema = createdPartySchema.shape.id.pipe(resourceIdSchema);
 export const createdExpenseSchema = z.object({ id: idSchema, issued: z.boolean() });
@@ -133,11 +135,12 @@ export function expensePaymentPlan(input: ExpenseInput, totalCents: number, docu
   if ((paid && (dueDate || payments)) || (dueDate && payments)) {
     return { error: t("expense.chooseOnePaymentOptionPaid") };
   }
-  if (payments && payments.reduce((sum, payment) => sum + BigInt(cents(payment.amount)), 0n) !== BigInt(totalCents)) {
-    return { error: t("expense.paymentsMustAddUpExpense") };
-  }
   const wholeAmount = (date: string, paid: boolean) => [{ date, amount: totalCents / 100, paid }];
   const transactions = payments ?? (paid ? wholeAmount(paidDate ?? documentDate, true) : dueDate ? wholeAmount(dueDate, false) : undefined);
+  if (transactions && (transactions.some(({ amount }) => amount < 0) ||
+    transactions.reduce((sum, payment) => sum + BigInt(cents(payment.amount)), 0n) !== BigInt(totalCents))) {
+    return { error: t("expense.paymentsMustAddUpExpense") };
+  }
   return { transactions, schedule: transactions ?? wholeAmount(input.date, false) };
 }
 
@@ -257,8 +260,14 @@ function fieldFingerprints({
   };
 }
 
-export function expenseWriteFingerprints(body: ReturnType<typeof expenseBody>) {
-  return fieldFingerprints(comparisonFields.parse(body));
+const noteFingerprint = (note?: string | null) => digest(note?.trim().normalize() || null);
+
+export function expenseWriteFingerprints(body: ReturnType<typeof expenseBody>, effectiveEpigraph?: string) {
+  return {
+    ...fieldFingerprints(comparisonFields.parse(body)),
+    noteFingerprint: noteFingerprint(body.note),
+    epigraphFingerprint: effectiveEpigraph && digest(effectiveEpigraph),
+  };
 }
 
 export async function expenseMatchesFingerprint(client: TukontaClient, matches: string[], request: RequestContext) {
@@ -272,11 +281,18 @@ export async function expenseMatchesFingerprint(client: TukontaClient, matches: 
   return digest(snapshots);
 }
 
-const draftRecord = expenseRecord.extend({ issued: z.boolean(), ...comparisonFields.shape });
+const draftRecord = expenseRecord.extend({
+  issued: z.boolean(), note: z.string().nullish(), epigraph: z.string().trim().min(1).nullish(), ...comparisonFields.shape,
+});
 
-export async function checkExpenseDraft(client: TukontaClient, id: string, document: ExpenseDocument, request: RequestContext) {
+export async function checkExpenseDraft(
+  client: TukontaClient, id: string, document: ExpenseDocument, request: RequestContext, activities: unknown,
+) {
   const record = await client.get(`/expenses/${encodeURIComponent(id)}`, {}, request, draftRecord).catch(() => undefined);
   if (record?.id !== id || record.issued !== (document.issued ?? false) || documentMatch(record, document) !== true) return;
+  const entries = companyActivities.safeParse(activities).data;
+  const epigraph = record.epigraph ?? (entries?.length === 1 ? entries[0].epigraph : undefined);
+  if (!epigraph || digest(epigraph) !== document.epigraphFingerprint || noteFingerprint(record.note) !== document.noteFingerprint) return;
   const fields = fieldFingerprints(record);
   const expectedPayments = document.paymentsFingerprint ?? (document.linesFingerprint && record.transactions?.length
     ? fieldFingerprints({ transactions: [{ date: document.date, amount: document.totalCents / 100, paid: false }] }).paymentsFingerprint

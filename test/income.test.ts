@@ -414,3 +414,31 @@ test("shows the ID of an explicitly removed paid income row", async () => {
   expect(result.structuredContent?.status).toBe("preview");
   expect(render(result)).toMatch(new RegExp(`Оплаченный платёж.*будет удалён \\(ID «${old.id}»\\)`));
 });
+
+test("requires the requested activity even with a single income activity", async () => {
+  activities = [{ epigraph: "101", default: false, registration_date: "2020-01-01", name: "Consultoría" }];
+  const create = (epigraph: string) => call("prepare_income", { action: "create", ...input, epigraph });
+  expect(render(await create("999"))).toContain("Вид деятельности «999» не найден");
+  expect((await create("101")).structuredContent?.status).toBe("preview");
+});
+
+test("rejects a mixed-sign income schedule even when the sum matches", async () => {
+  const result = await call("prepare_income", {
+    action: "create", ...input, total: 100, lines: [{ concept: "Consulta", amount: 100, vatRate: 0 }],
+    payments: [{ date, amount: 120 }, { date, amount: -20 }],
+  });
+  expect(result.structuredContent?.status).toBe("rejected");
+  expect(mutations()).toHaveLength(0);
+});
+
+test("does not recalculate a payment on a note edit when the original income total is inconsistent", async () => {
+  current = {
+    ...detail, total_amount: 100.01,
+    invoice_lines: [{ ...detail.invoice_lines[1], amount: 100, vat_rate: 0 }],
+    transactions: [{ ...detail.transactions[0], amount: 100.01, charged: false }],
+  };
+  const result = await call("prepare_income", { action: "update", ...target, changes: { note: "Pago" } });
+  expect(result.structuredContent?.status).toBe("rejected");
+  expect(render(result)).toContain("Не удалось сверить итог дохода");
+  expect(mutations()).toHaveLength(0);
+});

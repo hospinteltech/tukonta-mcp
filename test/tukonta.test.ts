@@ -295,7 +295,7 @@ describe("whoami", () => {
     fetchMock.mockResolvedValue(Response.json({ ...sandboxCompany, ignored: sandboxKey }));
 
     expect(await runWhoami("--profile", "main-sandbox")).toEqual({
-      stdout: "ID: 1234\nНазвание: Sandbox SL\nNIF: B00000001\nСреда: sandbox", stderr: "", code: 0,
+      stdout: "ID: «1234»\nНазвание: Sandbox SL\nNIF: B00000001\nСреда: sandbox", stderr: "", code: 0,
     });
     expect(readFileSync(configPath, "utf8")).toBe(before);
 
@@ -313,7 +313,7 @@ describe("whoami", () => {
     writeConfig();
     fetchMock.mockResolvedValue(Response.json({ ...sandboxCompany, id: "5678" }));
     expect(await runWhoami("--profile", "main-sandbox")).toMatchObject({
-      stdout: "", stderr: expect.stringContaining("Фактический ID: 5678, ожидаемый ID: 1234."), code: 1,
+      stdout: "", stderr: expect.stringContaining("Фактический ID: «5678», ожидаемый ID: «1234»."), code: 1,
     });
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });

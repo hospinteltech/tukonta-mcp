@@ -126,7 +126,7 @@ export function registerRecordPayment(
       : selection.kind === "income" ? { kind: "income" as const, incomeId: id } : { invoiceId: id };
     const operation = {
       tool: "record_payment", key: businessKey("record_payment", selection.kind ?? "invoice", id), targetId: id,
-      document: t("recordPayment.paymentScheduleDocumentId", { id }),
+      document: t("recordPayment.paymentScheduleDocumentId", { id: quotedRecordText(String(id)) }),
       reconcile: (fresh: WriteCall, entry: PendingOperation) => reconcile(target, fresh, entry),
     } as const;
     const pending = await pipeline.checkPending(call, operation);

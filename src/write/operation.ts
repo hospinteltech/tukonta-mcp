@@ -5,11 +5,11 @@ import { inputRequired, isInputRequiredResult, type CallToolResult, type InputRe
 import { z } from "zod";
 import { companyContext, type CompanyCall, type createCompanyScope, errorFields, toolResult } from "../tools/context.js";
 import {
-  acceptsConfirmation, checkWrite, confirmationError, confirmationForm, confirmedBy, rejectedStatuses, stalePreview, tokenLifetime, withContext, writeOptions,
+  acceptsConfirmation, checkWrite, confirmationError, confirmationForm, confirmedBy, rejectedStatuses, stalePreview, tokenLifetime, withContext, writeResult, writeOptions,
 } from "../tools/write-confirmation.js";
 import { timeRemaining, TukontaClient, TukontaError } from "../tukonta/client.js";
 import { resolveProfile } from "../config/index.js";
-import { verifyCompany } from "../tukonta/company.js";
+import { CompanyError, verifyCompany } from "../tukonta/company.js";
 import { businessKey, PendingJournal, sameBusinessKey, type PendingChanges, type PendingOperation } from "./pending.js";
 import { upstreamRejection } from "./rejection.js";
 import { quotedRecordText } from "./document-language.js";
@@ -184,6 +184,7 @@ export class OperationPipeline {
       const receivedAt = Date.now();
       const continuation = extra.mcpReq.requestState<Continuation>();
       const stored = input.operationId ? this.#previews.get(input.operationId) : undefined;
+      if (input.operationId && !stored) return writeResult(stalePreview(), companyContext(), {}, true);
       const operation = stored?.preview.formRequired ? "always" : stored?.preview.tool;
       // Hold a timely form response while the fresh company GET runs, even if the
       // preview's cleanup timer fires before the GET finishes.
@@ -303,10 +304,13 @@ export class OperationPipeline {
     const capabilities = this.server.clientCapabilities(extra);
     const reply = await this.scope.withCompany(profile, extra.mcpReq.signal, (call) => {
       // For document-dependent rules, inspect the document before choosing the refusal text.
-      const settings = call.profile.env === "production" && operation && stateDependentForm.has(operation)
+      // Resolve the edit target and invalidate its previous card before requiring a form.
+      const editing = intent && (operation === "update_issued_invoice" || operation === "update_invoice_draft" ||
+        operation === "update_income" || operation === "update_expense");
+      const settings = editing || (call.profile.env === "production" && operation && stateDependentForm.has(operation))
         ? { ...call.profile, requireElicitation: false } : call.profile;
       const { confirmation, result, error } = checkWrite(capabilities, settings, call.context,
-        operation === "always" || (call.profile.env === "production" && operation !== undefined && requiresFormInProduction(operation)));
+        operation === "always" || (!editing && call.profile.env === "production" && operation !== undefined && requiresFormInProduction(operation)));
       return error ?? run({ ...call, confirmation, result, client: new TukontaClient(call.profile),
         requestHash: intent && requestFingerprint(intent), journalGeneration: this.journal.generation(),
       });
@@ -324,7 +328,10 @@ export class OperationPipeline {
     const { error } = checkWrite(this.server.clientCapabilities(extra), profile, call.context,
       profile.env === "production" && formRequired);
     if (error) return { error } as const;
-    const verified = await verifyCompany(profile, request, { fresh: true });
+    const verified = await verifyCompany(profile, request, { fresh: true }).catch((error: unknown) => {
+      if (error instanceof CompanyError && error.code === "company_mismatch") this.scope.forget(profile.name);
+      throw error;
+    });
     const context = companyContext(profile, verified.company);
     const { confirmation, result } = checkWrite(this.server.clientCapabilities(extra), profile, context);
     return { ...call, ...verified, profile, context, confirmation, result, request, client: new TukontaClient(profile) };
@@ -395,13 +402,15 @@ export class OperationPipeline {
 
   async #checkPending(call: WriteCall, changes: PendingChanges, target: OperationTarget, except?: string): Promise<Reply | undefined> {
     for (const entry of changes.entries) {
-      if (!this.#belongs(entry, call) || !sameBusinessKey(entry, target.key) || entry.operationId === except) continue;
-      const recovered = await reconcile(target, call, entry);
+      if (!this.#belongs(entry, call) || entry.operationId === except) continue;
+      const sameKey = sameBusinessKey(entry, target.key);
+      if (!sameKey && (!target.targetId || entry.targetId !== target.targetId || entry.profile !== call.profile.name)) continue;
+      const recovered = sameKey ? await reconcile(target, call, entry) : { state: "unknown" } as const;
       const waiting = recovered.state === "not_found" && Date.now() - Date.parse(entry.time) < reconciliationDelay;
       if (waiting || recovered.state === "unknown") {
         if (entry.state === "sent") changes.save({ ...entry, state: "unknown" });
         const label = Object.hasOwn(tools, entry.tool) ? t(tools[entry.tool as Tool].label) : entry.tool;
-        const document = target.document ?? (entry.targetId ? t("operation.documentId", { targetId: entry.targetId }) : t("operation.thisDocument"));
+        const document = target.document ?? (entry.targetId ? t("operation.documentId", { targetId: quotedRecordText(String(entry.targetId)) }) : t("operation.thisDocument"));
         const advice = entry.tool === "email_invoice" ? t("invoiceEmail.couldNotVerifySendingCheck")
           : waiting ? t("operation.tukontaMayStillBeProcessing")
             : t("operation.couldNotVerifyWhetherCompleted", { label, document });
@@ -486,7 +495,7 @@ export class OperationPipeline {
       return reply ?? unknown();
 
       function unknown() {
-        const document = target.document ?? (target.targetId ? t("operation.documentId", { targetId: target.targetId }) : t("operation.document"));
+        const document = target.document ?? (target.targetId ? t("operation.documentId", { targetId: quotedRecordText(String(target.targetId)) }) : t("operation.document"));
         const message = t("operation.resultUnknownCheckTukonta", {
           operation,
           document,

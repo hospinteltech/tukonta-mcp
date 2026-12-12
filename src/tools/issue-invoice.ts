@@ -77,7 +77,7 @@ export function registerIssueInvoice(
     }
     if (!invoiceId) return reject(t("issueInvoice.provideInvoiceIdOrDetails"));
     const target = { tool: "issue_invoice", key: businessKey("issue_invoice", invoiceId), targetId: invoiceId,
-      document: t("invoiceCorrections.invoiceId", { invoiceId }),
+      document: t("invoiceCorrections.invoiceId", { invoiceId: quotedRecordText(String(invoiceId)) }),
       reconcile: (call: WriteCall, entry: PendingOperation) => reconcile(call, entry) } as const;
     const pending = await pipeline.checkPending(call, target);
     if (pending) return pending;

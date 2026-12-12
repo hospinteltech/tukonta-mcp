@@ -417,6 +417,7 @@ test("сверяет ID, даты, суммы и отметки в график�
   const prepare = (rows: object[]) => call("prepare_invoice_correction", { action: "update_issued", ...selection, changes: { payments: rows } });
   expect((await prepare([{ ...payments[0], id: "unknown" }, payments[1]])).structuredContent?.status).toBe("rejected");
   expect((await prepare([{ ...payments[0], amount: 39.99 }, payments[1]])).structuredContent?.status).toBe("rejected");
+  expect((await prepare([{ date, amount: 126 }, { date, amount: -20 }])).structuredContent?.status).toBe("rejected");
   const rows = [payments[0], { ...payments[1], date: movedDueDate }];
   const moved = await prepare(rows);
   expect((await confirm("update_issued_invoice", moved)).structuredContent?.status).toBe("updated");

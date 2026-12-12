@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { quotedRecordText } from "./write/document-language.js";
 import { t, resolveLanguage, withLanguage } from "./i18n/index.js";
 import { parseArgs } from "node:util";
 import { ConfigError, resolveProfile } from "./config/index.js";
@@ -55,7 +56,7 @@ await withLanguage(resolveLanguage({ setup: command === "setup" || command === "
           : (await verifyCompany(profile, context)).company;
 
         console.log(t("cli.idNameNifEnvironment", {
-          id: company.id,
+          id: quotedRecordText(String(company.id)),
           business_name: company.business_name,
           cif: company.cif,
           env: profile.env,

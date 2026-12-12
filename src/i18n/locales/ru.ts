@@ -272,7 +272,7 @@ export const ru: Dictionary = {
   "createParty.checkMatchingContactsIfAnother": "{value} Проверьте найденные карточки. Если всё же нужно создать ещё одну, запросите новый предпросмотр с разрешением на дубликат.",
   "createParty.confirmCreationAnotherContact": "{warning} Подтвердите создание ещё одной карточки.",
   "createParty.contactNif": "карточку с NIF {nif}",
-  "createParty.contactNifFoundAndVerified": "Карточка с NIF {nif} найдена. Сверено по чтению в Tukonta.",
+  "createParty.contactNifFoundAndVerified": "В Tukonta сверены роль, тип и имя контрагента с NIF {nif}.",
   "createParty.couldNotCheckAllCustomer": "Не удалось проверить все списки клиентов и поставщиков. Попробуйте открыть новый предпросмотр позже.",
   "createParty.createCustomer": "Создать клиента",
   "createParty.createSupplier": "Создать поставщика",

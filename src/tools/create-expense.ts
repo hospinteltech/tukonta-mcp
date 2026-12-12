@@ -56,7 +56,9 @@ function knownCreation(
   const label = event.document.issued ? t("attachExpensePdf.confirmedExpense") : t("attachExpensePdf.expenseDraft");
   const draft = event.reconciledByRead ? t("createExpense.foundTukontaVerifiedReadingBack", { label }) : t("createExpense.createdTukonta", { label });
   const pdf = attachment ? `${t("createExpense.pdfAttached")} ${quotedRecordText(attachment.fileName)} (${quotedRecordText(attachment.fileSize)}).`
-    : status === "none" ? "" : t("createExpense.automaticPdfAttachmentCouldNot");
+    : status === "unknown" ? " " + t("attachExpensePdf.pdfUploadResultUnknown", {
+      direction: t("attachExpensePdf.checkExpenseAndAttachmentTukonta"),
+    }) : status === "none" ? "" : t("createExpense.automaticPdfAttachmentCouldNot");
   const journal = journalIssue ? t("createExpense.journalReportedErrorCheckDraft") : "";
   const missingShares = event.missingShares ? "\n" + t("expenseUpdate.sharesUnavailableAfterRecovery") : "";
   return writeResult(`${draft}${pdf} ${confirmedBy(event)}${journal}${missingShares}`, context, {
@@ -111,7 +113,7 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
         (source.paid === true || source.payments?.some(({ paid }) => paid) === true);
       const refusal = confirmationError(baseCall.confirmation, profile, baseCall.context, formRequired);
       if (refusal) return refusal;
-      const { error, issue: activity, epigraph } = expenseActivityIssue(company.activities, source.date, source.epigraph);
+      const { error, issue: activity, epigraph, effectiveEpigraph } = expenseActivityIssue(company.activities, source.date, source.epigraph);
       if (error) return result(error, { status: "rejected" }, true);
       if (activity && (activity.status === "after_activity" || !move)) {
         const { message, question, ...details } = activity;
@@ -154,10 +156,11 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
       const { baseCents, vatCents, retentionCents, surchargeCents, totalCents, differenceCents, lines } = totals;
       const payment = expensePaymentPlan(input, totalCents, source.date);
       const body = expenseBody(input, provider.id, payment.transactions);
+      const cardInput = { ...input, epigraph: effectiveEpigraph };
       const surchargeWarning = input.lines.some((line) => line.surchargeRate > 0) && !hasSurchargeActivity(company.activities);
       const document: ExpenseDocument = {
         providerId: provider.id, providerNif: normalizeNif(provider.nif ?? "") || undefined,
-        number: input.expenseNumber, date: input.date, totalCents, ...expenseWriteFingerprints(body), ...(body.issued && { issued: true }),
+        number: input.expenseNumber, date: input.date, totalCents, ...expenseWriteFingerprints(body, effectiveEpigraph), ...(body.issued && { issued: true }),
       };
       let file = upload?.pdf;
       try {
@@ -168,7 +171,7 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
       }
       if (file) checkUploadFile(baseCall, file);
       if (!Number.isSafeInteger(differenceCents) || Math.abs(differenceCents) > 1) {
-        const card = expenseCard(input, provider, totals, profile.documentLanguage, undefined, file?.info, dateText, undefined, surchargeWarning);
+        const card = expenseCard(cardInput, provider, totals, profile.documentLanguage, undefined, file?.info, dateText, undefined, surchargeWarning);
         const hint = expenseSurchargeHint(input, totals) || retentionHint({
           ...totals, lines: totals.lines.filter((_, index) => !input.lines[index].customsVat),
         });
@@ -177,15 +180,17 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
             ...(Number.isSafeInteger(differenceCents) && { differenceCents }) }, true);
       }
       if (payment.error) return result(payment.error, { status: "rejected" }, true);
-      // Recovery compares the effective API body and PDF identity. A path or
+      // Recovery compares the effective activity, API body and PDF identity. A path or
       // upload token can name different bytes, so hashing only tool arguments is insufficient.
-      const call = { ...baseCall, requestHash: businessKey("expense-request", body, file?.info) };
+      const call = { ...baseCall, requestHash: businessKey("expense-request", body, file?.info, effectiveEpigraph) };
       const recover = async (next: WriteCall, entry: PendingOperation): Promise<Reconciliation> => {
-        if (!entry.before || !entry.expected || entry.evidence?.contentVersion !== businessKey("expense-line-content")) {
+        if (!entry.before || !entry.expected || entry.evidence?.contentVersion !== businessKey("expense-line-content") ||
+          typeof entry.evidence.note !== "string" || typeof entry.evidence.effectiveEpigraph !== "string") {
           return { state: "unknown" };
         }
         const observed: ExpenseDocument = {
-          ...document, linesFingerprint: entry.expected, paymentsFingerprint: typeof entry.evidence?.schedule === "string" ? entry.evidence.schedule : undefined,
+          ...document, noteFingerprint: entry.evidence.note, epigraphFingerprint: entry.evidence.effectiveEpigraph,
+          linesFingerprint: entry.expected, paymentsFingerprint: typeof entry.evidence?.schedule === "string" ? entry.evidence.schedule : undefined,
           imputationFingerprints: Array.isArray(entry.evidence?.shares) ? entry.evidence.shares : undefined,
           foreignPurchase: entry.evidence?.foreign ? entry.evidence.foreign === businessKey("foreign", true) : undefined,
           issued: entry.evidence?.mode === businessKey("issued", true) ? true : undefined,
@@ -194,7 +199,7 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
         if (!found) return { state: "unknown" };
         const candidate = createdCandidate(entry, found, (id) => id);
         if (candidate.state !== "done") return { state: candidate.state };
-        const verified = await checkExpenseDraft(next.client, candidate.item, observed, next.request);
+        const verified = await checkExpenseDraft(next.client, candidate.item, observed, next.request, next.company.activities);
         if (!verified) return { state: "unknown" };
         const event = { operationId: entry.operationId, confirmation: next.confirmation, document: observed,
           resultId: candidate.item, reconciledByRead: true, missingShares: verified.missingShares };
@@ -209,7 +214,7 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
         if (pending) return pending;
         const matches = await findExpenseMatches(client, document, request);
         if (!matches) return result(noCompleteList(), {}, true);
-        const card = expenseCard(input, provider, totals, profile.documentLanguage, matches, file?.info, dateText, payment.transactions, surchargeWarning);
+        const card = expenseCard(cardInput, provider, totals, profile.documentLanguage, matches, file?.info, dateText, payment.transactions, surchargeWarning);
         const details = {
           matches, baseCents, vatCents, retentionCents, surchargeCents, totalCents, differenceCents, lines, payments: payment.schedule,
           ...(file && { pdf: { name: file.info.name, size: file.info.size } }),
@@ -249,8 +254,11 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
             const { client, request, context, company: latest, result } = fresh;
             const reject = (text: string, fields = {}) => result(`${text} ${confirmedBy(fresh)}`,
               { status: "rejected", ...fields }, true);
-            const { error, issue: activity, epigraph } = expenseActivityIssue(latest.activities, prepared.sourceDate, prepared.requestedEpigraph);
-            if (error) return reject(error);
+            const selected = expenseActivityIssue(latest.activities, prepared.sourceDate, prepared.requestedEpigraph);
+            if (selected.error || selected.effectiveEpigraph !== effectiveEpigraph) {
+              return reject(t("createInvoiceDraft.activityDetailsChangedRequestNew"));
+            }
+            const { issue: activity, epigraph } = selected;
             const date = activity?.status === "before_activity" && prepared.dateChoice.move ? activity.activityStartDate : prepared.sourceDate;
             if (date !== prepared.body.date || epigraph !== prepared.body.epigraph ||
               (activity && (activity.status === "after_activity" || !prepared.dateChoice.move))) {
@@ -288,7 +296,8 @@ export function createExpensePreparation(pipeline: OperationPipeline) {
               evidence: {
                 before: creationSnapshot(before), expected: document.linesFingerprint,
                 evidence: {
-                  contentVersion: businessKey("expense-line-content"),
+                  contentVersion: businessKey("expense-line-content"), note: document.noteFingerprint,
+                  ...(document.epigraphFingerprint && { effectiveEpigraph: document.epigraphFingerprint }),
                   ...(document.paymentsFingerprint && { schedule: document.paymentsFingerprint }),
                   ...(document.imputationFingerprints && { shares: document.imputationFingerprints }),
                   ...(document.foreignPurchase !== undefined && { foreign: businessKey("foreign", document.foreignPurchase) }),

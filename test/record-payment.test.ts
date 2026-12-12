@@ -253,7 +253,8 @@ test("отменяет оплату, когда в окне выбрана «О�
   expect(put).not.toHaveBeenCalled();
 });
 
-test("production требует окно для отметки оплаты независимо от флажка профиля", async () => {
+test.each([false, true])("production требует окно для частичной оплаты или возврата (rectificativa: %s)", async (refund) => {
+  if (refund) invoice = { ...issued, ...refunds.invoice, transactions: [{ ...initial, amount: -50 }] };
   await connect();
   for (const profile of ["production", "production-form"]) {
     const rejected = await prepare({ amount: 40 }, profile);
@@ -266,7 +267,9 @@ test("production требует окно для отметки оплаты не
   await server.close();
   await connect(accept);
   const preview = await prepare({ amount: 40 }, "production");
-  expect(preview.structuredContent).toMatchObject({ status: "preview", confirmation: "elicitation" });
+  expect(preview.structuredContent).toMatchObject({
+    status: "preview", confirmation: "elicitation", amountCents: refund ? -4000 : 4000,
+  });
   expect((await record(preview, "production")).structuredContent?.status).toBe("recorded");
   expect(put).toHaveBeenCalledOnce();
 });

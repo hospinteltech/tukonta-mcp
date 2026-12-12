@@ -32,6 +32,7 @@ type Document = {
   provider: { id: string | number };
   rectificative_invoice?: { id: string | number; invoice_number: number };
   invoice_lines: { id: string; concept: string; unit_price: number; vat_rate: number; retention_rate: number }[];
+  epigraph?: string | null;
   expense_lines: { id: string | number; amount: number; vat_rate: number; retention_rate: number }[];
   transactions: Payment[];
 };
@@ -226,6 +227,7 @@ test("14. POST не дошёл: выдержка после перезапуск
   expect(await pending()).toMatchObject([{
     operationId: result.operationId, state: "unknown", businessKey: expect.stringMatching(/^[a-f0-9]{64}$/u),
     before: expect.stringMatching(/^[a-f0-9]{64}$/u), expected: businessKey("party-kind", "provider"),
+    evidence: { identity: businessKey("party", "company", fields.business_name) },
   }]);
   expect(await countProviders(fields.trade_name)).toBe(0);
 
@@ -264,7 +266,7 @@ test("9. Расход с IRPF, suplidos и PDF сохранён с итогом 
   expenseId = id(created);
   const expense = await api.detail<Document>("expenses", expenseId);
   expect(String(expense.provider.id)).toBe(providerId);
-  expect(expense).toMatchObject({ issued: false, total_amount: 86.74, total_retention_quota: 11.93 });
+  expect(expense).toMatchObject({ issued: false, note: marker, total_amount: 86.74, total_retention_quota: 11.93 });
   expect(expense.expense_lines.map(({ amount, vat_rate }) => [amount, vat_rate])).toEqual([[79.53, 0.21], [2.44, 0]]);
   expect(await run.attachmentAccepted(expenseId, String(created.attachmentId))).toBe(true);
 });
@@ -324,6 +326,7 @@ test("11. Расход до начала деятельности предлаг
   expect(question.text).toContain(translate("en", "expenseActivity.skipThisDocumentOrCreate", { formattedStart: withLanguage("en", () => formatDate(activity.registration_date)) }));
   const moved = await call("prepare_expense", { ...args, moveToActivityStart: true });
   expectStatus(moved, "preview");
+  expect(moved.text).toContain(translate("en", "expense.accountingSection", { epigraph: quotedRecordText(activity.epigraph) }));
   expectStatus(await call("prepare_expense", { ...args, moveToActivityStart: false }), "before_activity");
   expect((await finish(moved)).text).toContain(translate("en", "writeConfirmation.thisPreviewCanNoLonger"));
   expect((await api.list<Document>("expenses")).some((row) => row.note?.startsWith(marker))).toBe(false);
@@ -338,7 +341,11 @@ test("11. Расход до начала деятельности предлаг
     await restart({ fault: { mode: "before", method: "POST", path: "/expenses/" } });
     const interrupted = expectStatus(await finish(await call("prepare_expense", create)), "unknown", true);
     expect(await pending()).toMatchObject([{
-      operationId: interrupted.operationId, evidence: { shares: [expect.stringMatching(/^[a-f0-9]{64}$/u)] },
+      operationId: interrupted.operationId, evidence: {
+        shares: [expect.stringMatching(/^[a-f0-9]{64}$/u)],
+        note: createHash("sha256").update(JSON.stringify(`${marker} Fecha del documento: ${originalDate}.`)).digest("hex"),
+        effectiveEpigraph: createHash("sha256").update(JSON.stringify(activity.epigraph)).digest("hex"),
+      },
     }]);
     await restart({ clockOffsetMs: threeMinutes });
     const created = await write("prepare_expense", create, "created");
@@ -348,6 +355,7 @@ test("11. Расход до начала деятельности предлаг
     expect(expense).toMatchObject({
       issued: false, date: activity.registration_date, total_amount: 10, transactions: [{ amount: 10, paid: true }],
     });
+    expect(expense.epigraph ?? (run.company.activities.length === 1 ? run.company.activities[0].epigraph : undefined)).toBe(activity.epigraph);
     expect(expense.note).toBe(`${marker} Fecha del documento: ${originalDate}.`);
   } finally {
     await writeFile(path, before);
@@ -481,6 +489,7 @@ test("7a. PDF черновика сохраняется и отправляет�
 
 function expectIssued(invoice: Document, number: number, expectedSeries = series) {
   expect(invoice.issued).toBe(true);
+  expect(invoice.date).toBe(today);
   expect(invoice.serie).toBe(`${today.slice(0, 4)}/${expectedSeries}`);
   expect(Number(invoice.invoice_number)).toBe(number);
 }
@@ -560,7 +569,6 @@ test("13. Выпуск отдельного черновика: потерянн
   expect(resultAfterRestart.data).not.toHaveProperty("token");
   const issued = await api.detail<Document>("invoices", recoveryId);
   expectIssued(issued, recoveryNumber);
-  expect(issued.date.slice(0, 4)).toBe(today.slice(0, 4));
   expect(resultAfterRestart.text).toContain(translate("en", "issueInvoice.invoiceIssued", {
     number: `No. «${issued.serie}-${recoveryNumber}»`, value: translate("en", "issueInvoice.verifiedReadingBack"),
   }));

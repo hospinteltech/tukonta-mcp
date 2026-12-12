@@ -270,7 +270,7 @@ export const en = {
   "createParty.checkMatchingContactsIfAnother": "{value} Check the matching contacts. If another one is needed, request a new preview that allows a duplicate.",
   "createParty.confirmCreationAnotherContact": "{warning} Confirm creation of another contact.",
   "createParty.contactNif": "contact with NIF {nif}",
-  "createParty.contactNifFoundAndVerified": "Contact with NIF {nif} found and verified by reading it back in Tukonta.",
+  "createParty.contactNifFoundAndVerified": "Verified the role, type and name of the contact with NIF {nif} in Tukonta.",
   "createParty.couldNotCheckAllCustomer": "Could not check all customer and supplier lists. Request a new preview later.",
   "createParty.createCustomer": "Create customer",
   "createParty.createSupplier": "Create supplier",

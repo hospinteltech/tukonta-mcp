@@ -62,7 +62,7 @@ async function fileEnvironment(path) {
 
 function safeServerText(text, key) {
   return text.replaceAll(key, "[redacted]")
-    .replace(/(?:Actual ID|Фактический ID):[\s\S]*$/, "")
+    .replace(/(?:Actual ID|Фактический ID|ID real|Benetako IDa):[\s\S]*$/, "")
     .replace(/https?:\/\/[^\s]+/gi, "[URL redacted]")
     .replace(/(^|[\s(])(?:[A-Za-z]:[\\/]|\\\\|\/|~\/)[^\r\n,)]+/g, "$1[path redacted]")
     .replace(/\s+/g, " ").trim();

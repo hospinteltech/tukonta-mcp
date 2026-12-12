@@ -115,6 +115,7 @@ export function registerExpenseTool(server: StaticToolServer, pipeline: Operatio
       if (!id) return reject(selection.error ?? missingExpense());
       const target: OperationTarget = { tool: perform, key: businessKey("update_expense", id), targetId: id, reconcile: (call, entry) => reconcile(call, entry),
         document: t("prepareExpense.expense", { value: "lookup" in input && input.lookup?.expenseNumber ? formatDocumentNumber(quotedRecordText(input.lookup.expenseNumber)) : `ID ${quotedRecordText(id)}` }) };
+      pipeline.invalidate(call, (other) => other.targetId === target.targetId && other.key === target.key);
       const pending = await pipeline.checkPending(call, target);
       if (pending) return pending;
       const current = await readCurrent(client, id, request);
@@ -180,9 +181,6 @@ export function registerExpenseTool(server: StaticToolServer, pipeline: Operatio
       const action = update.action ?? saveDraftAction(update.adjustsPayment ? update.afterCents : undefined);
       const title = confirming ? t("prepareExpense.confirmThisExpense") : unconfirm ? t("prepareExpense.revertThisExpenseDraft")
         : issued ? t("prepareExpense.saveChangesConfirmedExpense") : t("prepareExpense.saveChangesExpenseDraft");
-      const previous = (preview: { key: string; payload: unknown }) => preview.key === target.key &&
-        hash(JSON.stringify(preview.payload)) !== hash(JSON.stringify(update.body));
-      pipeline.invalidate(call, previous);
       return pipeline.preview(call, {
         ...target, payload: update.body, card, title, action, formRequired: profile.env === "production" && formRequired,
         formPrompt: t("prepareExpense.chooseConfirmationDialogSave", { action }),

@@ -11,6 +11,7 @@ import { readIssuedInvoice } from "./invoice-issue.js";
 import { hash, invoiceRecordId, readInvoiceDraft, searchMatchingInvoices } from "./invoice-update.js";
 import { expenseImputations, expenseLookup, parseExpenseDraft, readExpenseDraft, type ExpenseSnapshot } from "./expense-update.js";
 
+import { invoiceScheduleHasExpectedSign } from "../tukonta/money.js";
 import { cents } from "./money.js";
 import {
   incomeIncomplete, incomeLookup, incomeMissing, incomeRecord, incomeSnapshotFingerprint, readIncome, type Income,
@@ -110,10 +111,6 @@ const invoiceSchema = numberFields.extend({
 type Invoice = z.output<typeof invoiceSchema>;
 type Transaction = z.output<typeof transaction>;
 type ExpectedRow = Omit<Transaction, "id"> & { id?: string };
-
-function invoiceScheduleHasExpectedSign(totalCents: number, rows: { amount: number }[]) {
-  return rows.every(({ amount }) => totalCents < 0 ? amount <= 0 : amount >= 0);
-}
 
 function paymentBalance(totalCents: number, rows: { amount: number; charged: boolean }[]) {
   const sum = rows.reduce((amount, row) => amount + row.amount, 0);
