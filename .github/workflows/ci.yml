@@ -48,11 +48,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-latest]
         npm: ["10", "11", "12"]
-        include:
-          - { runner: macos-15, npm: "11" }
-    runs-on: ${{ matrix.runner }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -65,6 +62,19 @@ jobs:
         env:
           NPM_MAJOR: ${{ matrix.npm }}
         run: bash scripts/check-npm-install.sh "$NPM_MAJOR"
+
+  npm-install-macos:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "22"
+      - run: npm ci
+      - name: Install and check the npm tarball
+        run: bash scripts/check-npm-install.sh 11
 
   desktop-extension:
     runs-on: ubuntu-latest
