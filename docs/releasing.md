@@ -25,17 +25,21 @@ The repository owner prepares the new repository before making its source public
 
 A private repository can build a release draft. The Publish workflow requires the public repository for npm provenance.
 
-## Before the first publication (rc.3)
+## npm trusted publisher
 
-1. Verify the `hospinteltech` npm organization and enable 2FA. Configure the package's trusted publisher for the new `hospinteltech/tukonta-mcp` repository, workflow `publish.yml` and environment `npm`, with permission for direct publication. The hosted runner uses OIDC for npm provenance and for Registry namespace `io.github.hospinteltech`. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) · [Registry authentication](https://modelcontextprotocol.io/registry/github-actions)
+`0.2.0-rc.3` was published manually, without provenance, to create the package. npm then shows a `0.0.0-stage` stub version. npm creates this placeholder when a new package goes through staged publishing. It has no code and no install resolves to it.
 
-   If trusted publishing can be configured up front, use the GitHub workflow for `0.2.0-rc.3`. If npm requires an existing package, use a separate, reviewed RC version for a one-time manual bootstrap after the new repository is public. From the bootstrap RC's exact tag, run `npm ci`, inspect `npm pack --dry-run`, then run `npm publish --access public --tag next --provenance=false` with interactive 2FA. Configure the trusted publisher afterward and use the GitHub workflow to publish the next RC version.
-2. Remove the pre-release installation notice from all four READMEs in the release commit.
+Every later version is published by the Publish workflow with OIDC and provenance. Before the first automated release, the owner configures the trusted publisher on npmjs.com under the package's **Settings → Trusted publishing → GitHub Actions**:
+
+- Organization or user `hospinteltech`, repository `tukonta-mcp`, workflow filename `publish.yml`, environment name `npm`.
+- Under allowed actions, allow `npm publish`. Without it, npm accepts only `npm stage publish` and each version waits for manual approval.
+
+npm does not validate the configuration on save, and a new configuration expires if it has no successful publish within 2 days. Create it shortly before publishing the release. Afterwards, under **Settings → Publishing access**, select **Require two-factor authentication and disallow tokens**. In the commit of the first automated release, remove the notice about unpublished Desktop bundles from all four READMEs. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) · [Registry authentication](https://modelcontextprotocol.io/registry/github-actions)
 
 ## Prepare and publish a version
 
 1. Set the same version in `package.json` and the lockfile. The README commands use `@latest` and need no change per release. Add release notes under the exact version in [CHANGELOG.md](../CHANGELOG.md). Use `X.Y.Z` for stable versions or `X.Y.Z-rc.N` for candidates.
-2. Tag the reviewed commit with `v<version>` and push the tag. Run **Actions → Release → Run workflow** and select that tag. The workflow verifies the version and notes, then creates or resumes a draft. The four native runners test the npm tarball and upload their Desktop bundles directly to the draft.
+2. Tag the reviewed commit with `v<version>` and push the tag. The push starts the Release workflow. To resume a run for an existing tag, select **Actions → Release → Run workflow** with that tag. The workflow verifies the version and notes, then creates or resumes a draft. The four native runners test the npm tarball and upload their Desktop bundles directly to the draft.
 3. Wait for the `checksums` job. In the draft, check the tag, notes, prerelease flag, four platform-specific `.mcpb` files, `SHA256SUMS.txt` and `server.json`. The `.mcpb` bundles are unsigned. To check a bundle, compare its SHA-256 hash with the entry in `SHA256SUMS.txt` from the same release. To verify all bundles locally, download the assets into the same directory and run `sha256sum --check SHA256SUMS.txt` (on macOS, `shasum -a 256 -c SHA256SUMS.txt`). Compare the bundle URLs and hashes with the entries in `server.json`.
 4. The owner selects **Publish release** on GitHub. This is the `release: published` event for both stable and prerelease drafts. The Publish workflow verifies the assets, rejects an existing version and publishes with OIDC. Stable releases then publish the attached `server.json` using the pinned, SHA-256-verified `mcp-publisher`. [Registry package formats](https://modelcontextprotocol.io/registry/package-types)
 5. Check the npm version, dist-tag and provenance. Run the exact README setup and check commands on Windows (PowerShell), macOS and WSL. Open the appropriate Desktop bundle in Claude Desktop. For a stable release, verify the version and all five package entries in the official Registry.
