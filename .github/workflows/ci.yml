@@ -48,8 +48,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        runner: [ubuntu-latest]
         npm: ["10", "11", "12"]
-    runs-on: ubuntu-latest
+        include:
+          - { runner: macos-15, npm: "11" }
+    runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
