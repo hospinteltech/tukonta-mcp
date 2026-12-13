@@ -13,11 +13,9 @@ Tukonta MCPk Tukonta zure ordenagailuko txat-aplikazioarekin lotzen du. Fakturak
 
 ## Instalazioa
 
-> Atariko bertsioa: Claude Desktop-erako `.mcpb` paketeak oraindik argitaratu gabe daude. Bitartean, konektatu Claude Desktop beheko instalazio-komandoarekin.
-
 ### Claude Desktop
 
-Bertsio bat argitaratzen denean, deskargatu zure ordenagailurako `.mcpb` fitxategia [GitHub Releases](https://github.com/hospinteltech/tukonta-mcp/releases) orritik. Egin klik bikoitza fitxategian eta jarraitu argibideei. Beste aukera bat da Claude Desktop aplikazioan **Settings → Extensions → Advanced settings → Install Extension…** irekitzea eta fitxategia hautatzea. [Claude Desktop instalatzeko gida](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)
+Deskargatu zure ordenagailurako `.mcpb` fitxategia [GitHub Releases](https://github.com/hospinteltech/tukonta-mcp/releases) orritik. Egin klik bikoitza fitxategian eta jarraitu argibideei. Beste aukera bat da Claude Desktop aplikazioan **Settings → Extensions → Advanced settings → Install Extension…** irekitzea eta fitxategia hautatzea. [Claude Desktop instalatzeko gida](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)
 
 `.mcpb` paketeak sinatu gabe daude. Alderatu deskargatutako fitxategiaren SHA-256 hasha bertsio bereko `SHA256SUMS.txt` fitxategian dagokion balioarekin.
 

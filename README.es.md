@@ -13,11 +13,9 @@ Tukonta MCP conecta Tukonta con una aplicación de chat en tu ordenador. Puedes 
 
 ## Instalación
 
-> Versión preliminar: los paquetes `.mcpb` de Claude Desktop aún no se han publicado. Mientras tanto, conecta Claude Desktop con el comando de instalación de abajo.
-
 ### Claude Desktop
 
-Cuando haya una versión disponible, descarga el archivo `.mcpb` para tu ordenador desde [GitHub Releases](https://github.com/hospinteltech/tukonta-mcp/releases). Haz doble clic en el archivo y sigue las indicaciones. También puedes abrir **Settings → Extensions → Advanced settings → Install Extension…** en Claude Desktop y seleccionar el archivo. [Guía de instalación de Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)
+Descarga el archivo `.mcpb` para tu ordenador desde [GitHub Releases](https://github.com/hospinteltech/tukonta-mcp/releases). Haz doble clic en el archivo y sigue las indicaciones. También puedes abrir **Settings → Extensions → Advanced settings → Install Extension…** en Claude Desktop y seleccionar el archivo. [Guía de instalación de Claude Desktop](https://support.claude.com/en/articles/10949351-getting-started-with-local-mcp-servers-on-claude-desktop)
 
 Los paquetes `.mcpb` no están firmados. Compara el hash SHA-256 del archivo descargado con el valor que figura en el archivo `SHA256SUMS.txt` de la misma versión.
 

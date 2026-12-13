@@ -34,7 +34,7 @@ Every later version is published by the Publish workflow with OIDC and provenanc
 - Organization or user `hospinteltech`, repository `tukonta-mcp`, workflow filename `publish.yml`, environment name `npm`.
 - Under allowed actions, allow `npm publish`. Without it, npm accepts only `npm stage publish` and each version waits for manual approval.
 
-npm does not validate the configuration on save, and a new configuration expires if it has no successful publish within 2 days. Create it shortly before publishing the release. Afterwards, under **Settings → Publishing access**, select **Require two-factor authentication and disallow tokens**. In the commit of the first automated release, remove the notice about unpublished Desktop bundles from all four READMEs. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) · [Registry authentication](https://modelcontextprotocol.io/registry/github-actions)
+npm does not validate the configuration on save, and a new configuration expires if it has no successful publish within 2 days. Create it shortly before publishing the release. Afterwards, under **Settings → Publishing access**, select **Require two-factor authentication and disallow tokens**. [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) · [Registry authentication](https://modelcontextprotocol.io/registry/github-actions)
 
 ## Prepare and publish a version
 
