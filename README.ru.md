@@ -28,7 +28,7 @@ Tukonta MCP подключает Tukonta к чату на вашем компь�
 Откройте терминал в той же среде, где работает чат, и выполните команду установки.
 
 ```sh
-npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup
+npx -y @hospinteltech/tukonta-mcp@latest setup
 ```
 
 Выберите приложения, к которым нужно подключить Tukonta, и перезапустите их. Если в Codex уже сохранены ключи Tukonta, установщик спросит, перенести ли их в защищённое хранилище. [Ручная настройка для разработчиков](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#install-from-source)
@@ -107,13 +107,13 @@ npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup
 Выполните команду проверки, чтобы узнать версию программы и проверить подключение.
 
 ```sh
-npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup --check
+npx -y @hospinteltech/tukonta-mcp@latest setup --check
 ```
 
 Для удаления используйте команду ниже.
 
 ```sh
-npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 uninstall
+npx -y @hospinteltech/tukonta-mcp@latest uninstall
 ```
 
 Программа отдельно спросит, удалить ли подключения компаний и сохранённые ключи.

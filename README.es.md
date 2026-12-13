@@ -28,7 +28,7 @@ Instala Node.js 22 LTS (22.13 o posterior) o una versión más reciente compatib
 Abre un terminal en el mismo entorno en el que usas la aplicación de chat y ejecuta el comando de instalación.
 
 ```sh
-npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup
+npx -y @hospinteltech/tukonta-mcp@latest setup
 ```
 
 Elige las aplicaciones que quieres conectar y reinícialas. Si ya hay claves de Tukonta en Codex, el instalador te pregunta si quieres trasladarlas a un almacenamiento protegido. [Configuración manual para desarrolladores](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#install-from-source)
@@ -107,13 +107,13 @@ Para actualizar o volver a una versión anterior, repite el comando de instalaci
 Ejecuta el comando de comprobación para ver la versión instalada y comprobar la conexión.
 
 ```sh
-npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup --check
+npx -y @hospinteltech/tukonta-mcp@latest setup --check
 ```
 
 Para desinstalar Tukonta MCP, ejecuta este comando.
 
 ```sh
-npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 uninstall
+npx -y @hospinteltech/tukonta-mcp@latest uninstall
 ```
 
 El desinstalador te pregunta por separado si quieres borrar las conexiones de empresa y las claves guardadas.

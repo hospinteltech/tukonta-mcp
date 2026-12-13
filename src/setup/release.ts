@@ -1,6 +1,6 @@
 import manifest from "../../package.json" with { type: "json" };
 
-export function npxCommand(version = manifest.version) {
+export function npxCommand(version = "latest") {
   return `npx -y ${manifest.name}@${version}`;
 }
 
