@@ -28,7 +28,7 @@ Instalatu Node.js 22 LTS (22.13 edo berriagoa) edo onartutako bertsio berriago b
 Ireki terminala txat-aplikazioa erabiltzen duzun ingurune berean eta exekutatu instalazio-komandoa.
 
 ```sh
-npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup
+npx -y @hospinteltech/tukonta-mcp@latest setup
 ```
 
 Aukeratu konektatu nahi dituzun aplikazioak eta berrabiarazi. Codexen Tukontako gakoak badituzu, instalatzaileak biltegi babestu batera eraman nahi dituzun galdetuko dizu. [Garatzaileentzako eskuzko konfigurazioa](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#install-from-source)
@@ -107,13 +107,13 @@ Terminaletik egindako instalazioa eguneratzeko edo aurreko bertsio batera itzult
 Exekutatu egiaztapen-komandoa instalatutako bertsioa ikusteko eta konexioa egiaztatzeko.
 
 ```sh
-npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 setup --check
+npx -y @hospinteltech/tukonta-mcp@latest setup --check
 ```
 
 Tukonta MCP kentzeko, exekutatu komando hau.
 
 ```sh
-npx -y @hospinteltech/tukonta-mcp@0.2.0-rc.3 uninstall
+npx -y @hospinteltech/tukonta-mcp@latest uninstall
 ```
 
 Desinstalatzaileak bereiz galdetzen du enpresen konexioak eta gordetako gakoak ezabatu nahi dituzun.

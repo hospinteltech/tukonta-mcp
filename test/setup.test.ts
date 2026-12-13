@@ -17,7 +17,6 @@ import { codexEntry, editCodex } from "../src/setup/codex-config.js";
 import { askConfirmation } from "../src/setup/confirm.js";
 import { record, stringMap } from "../src/setup/files.js";
 import { installPath, manageSetup } from "../src/setup/index.js";
-import manifest from "../package.json" with { type: "json" };
 import { CompanyError } from "../src/tukonta/company.js";
 
 const keyA = "tuk_test_synthetic_a";
@@ -555,7 +554,7 @@ command = "other"
     store.delete = async () => { throw new Error(keyA); };
     expect(await execute("setup", vi.fn(async () => true), {}, true)).toBe(false);
     expect(log).toContain(translate("ru", "migrate.couldNotRemoveUnpublishedKey"));
-    expect(log).toContain(`Откат выполнен частично. Проверьте подключение командой npx -y @hospinteltech/tukonta-mcp@${manifest.version} setup --check`);
+    expect(log).toContain(`Откат выполнен частично. Проверьте подключение командой npx -y @hospinteltech/tukonta-mcp@latest setup --check`);
     expect(log.join("\n")).not.toContain(keyA);
     expect(text(codex)).toBe(before.config);
     expect(text(profiles)).toBe(before.profileText);
