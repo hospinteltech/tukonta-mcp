@@ -1,6 +1,8 @@
 name: Release
 
 on:
+  push:
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
@@ -29,7 +31,7 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           if [[ "$REF_TYPE" != tag ]]; then
-            echo "Select the release tag in the Use workflow from field." >&2
+            echo "Push a v<version> tag, or select it in the Use workflow from field." >&2
             exit 1
           fi
           node scripts/release-notes.mjs "$TAG" > "$RUNNER_TEMP/notes.md"
