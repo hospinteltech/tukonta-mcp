@@ -38,10 +38,19 @@ for major in "$@"; do
   node "$npx_cli" --version
   profile="$root/profile-$major"
   mkdir -p "$profile/.codex"
-  for option in --yes --check; do
+  if [[ "$(uname -s)" == Darwin ]]; then
+    # The test HOME has no login keychain, so give it an unlocked default one.
+    HOME="$profile" security create-keychain -p tukonta-ci login.keychain
+    HOME="$profile" security list-keychains -d user -s login.keychain
+    HOME="$profile" security default-keychain -d user -s login.keychain
+    HOME="$profile" security unlock-keychain -p tukonta-ci login.keychain
+    HOME="$profile" security default-keychain -d user
+  fi
+  for options in --yes "--check --verbose"; do
+    # shellcheck disable=SC2086 # $options holds separate flags.
     env HOME="$profile" USERPROFILE="$profile" CODEX_HOME="$profile/.codex" CLAUDE_CONFIG_DIR="$profile" \
       LOCALAPPDATA="$profile/local" APPDATA="$profile/roaming" XDG_DATA_HOME="$profile/data" \
       XDG_CONFIG_HOME="$profile/config" XDG_STATE_HOME="$profile/state" TUKONTA_MCP_CONFIG="$profile/profiles.json" \
-      node "$npx_cli" -y "./$archive" setup "$option"
+      node "$npx_cli" -y "./$archive" setup $options
   done
 done

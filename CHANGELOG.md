@@ -1,7 +1,8 @@
 # Changelog
 
-## 0.2.0-rc.4
+## 0.2.0-rc.5
 
+- The setup check no longer offers an older prerelease as an update.
 - The Claude Desktop `.mcpb` bundles are published in GitHub Releases.
 - The npm package is published from GitHub Actions with provenance.
 - Install, check and uninstall commands use `@latest`, so they stay the same for every release.

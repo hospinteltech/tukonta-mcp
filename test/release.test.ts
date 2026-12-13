@@ -3,9 +3,9 @@ import { createHash } from "node:crypto";
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { expect, test } from "vitest";
+import { afterEach, expect, test, vi } from "vitest";
 import manifest from "../package.json" with { type: "json" };
-import { npxCommand } from "../src/setup/release.js";
+import { latestVersion, npxCommand } from "../src/setup/release.js";
 
 const cwd = new URL("../", import.meta.url);
 const tag = `v${manifest.version}`;
@@ -68,4 +68,20 @@ test("generates the Registry manifest from the release bundles", () => {
     });
     expect([...server.description].length).toBeLessThanOrEqual(100);
   } finally { rmSync(dir, { recursive: true, force: true }); }
+});
+
+afterEach(() => vi.unstubAllGlobals());
+
+test.each([
+  ["0.2.0-rc.4", "0.2.0-rc.3", undefined],
+  ["0.2.0-rc.4", "0.2.0-rc.4", undefined],
+  ["0.2.0-rc.4", "0.2.0-rc.10", "0.2.0-rc.10"],
+  ["0.2.0-rc.4", "0.2.0", "0.2.0"],
+  ["0.2.0", "0.2.0-rc.5", undefined],
+  ["0.2.0-rc.4", "0.2.1-rc.1", "0.2.1-rc.1"],
+  ["0.2.0-alpha", "0.2.0-alpha.1", "0.2.0-alpha.1"],
+  ["0.2.0-rc.1", "0.2.0-beta.1", undefined],
+])("installed %s and npm latest %s report update %s", async (installed, latest, newer) => {
+  vi.stubGlobal("fetch", vi.fn(async () => Response.json({ version: latest })));
+  expect(await latestVersion(installed)).toBe(newer);
 });
