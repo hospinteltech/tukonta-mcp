@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.0
+
+First stable release. It includes everything from the 0.2.0 release candidates:
+
+- Install, check, update and remove the local server with the npm package `@hospinteltech/tukonta-mcp`. The commands use `@latest`, and the setup check shows the update command when a newer version is available.
+- Four Claude Desktop `.mcpb` bundles with SHA-256 checksums are published in GitHub Releases. The server is listed in the official MCP Registry.
+- The npm package is published from GitHub Actions with provenance.
+- The setup page explains when to confirm a write in chat or in a confirmation window.
+- If a connection drops during a write, repeating the same operation returns the earlier result when Tukonta can verify it.
+- Write errors explain what to do when Tukonta is rate-limiting requests, the monthly quota is exhausted or maintenance is in progress.
+
 ## 0.2.0-rc.5
 
 - The setup check no longer offers an older prerelease as an update.
