@@ -104,4 +104,12 @@ jobs:
         run: |
           node scripts/check-unpublished.mjs registry
           "$RUNNER_TEMP/mcp-publisher" login github-oidc
-          "$RUNNER_TEMP/mcp-publisher" publish
+          # The Registry validates the npm version, which can be invisible for a short time after npm publish.
+          for attempt in 1 2 3 4 5 6; do
+            if output=$("$RUNNER_TEMP/mcp-publisher" publish 2>&1); then echo "$output"; exit 0; fi
+            echo "$output"
+            grep -q '"code":"package_version_not_found"' <<< "$output" || exit 1
+            echo "npm version not visible to the Registry yet (attempt $attempt); retrying in 30 s."
+            sleep 30
+          done
+          exit 1
