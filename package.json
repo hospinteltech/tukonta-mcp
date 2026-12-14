@@ -1,7 +1,7 @@
 {
   "name": "@hospinteltech/tukonta-mcp",
   "version": "0.2.0",
-  "description": "Unofficial MCP server for Tukonta. Not affiliated with Gesfiser Ibr, S.L.",
+  "description": "Unofficial Tukonta MCP server for Spanish invoicing: invoices, expenses, income and payments.",
   "license": "MIT",
   "author": "Hospitality Intelligence Technologies, S.L.",
   "keywords": [
@@ -11,6 +11,8 @@
     "invoicing",
     "accounting",
     "spain",
+    "facturacion",
+    "autonomos",
     "claude",
     "codex"
   ],

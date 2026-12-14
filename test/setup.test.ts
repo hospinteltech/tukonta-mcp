@@ -148,7 +148,7 @@ command = "other"
     expect(text(desktop + ".bak")).toBe(original);
     expect(JSON.parse(text(profiles))).toEqual({ default: null, companies: {} });
     expect(log).toContain("Готово. Подключено к Codex, Claude Code, Claude Desktop. Перезапустите приложение и напишите в новом чате «добавь компанию».");
-  });
+  }, 15_000); // Usually ~3 s, but a busy Windows runner exceeded the default 5 s.
 
   it("skips missing clients and updates the stable launch path only after preparing a complete version", async () => {
     const run = vi.fn(() => true);
