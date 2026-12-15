@@ -96,7 +96,8 @@ export function registerCompanyManagementTools(
   function pageLink(requestId: string, session: PageSession): CallToolResult {
     return toolResult(withContext(
       t("companyManagement.openLocalTukontaPageThis", { url: session.url }) +
-      t("companyManagement.checkConnectionAndSaveSettings"), session.context,
+      t("companyManagement.checkConnectionAndSaveSettings") +
+      (session.kind === "add" ? " " + t("companyManagement.privacyNotice") : ""), session.context,
     ), { context: session.context, requestId, url: session.url });
   }
 
@@ -185,7 +186,8 @@ export function registerCompanyManagementTools(
       return inputRequired({
         inputRequests: { company: inputRequired.elicitUrl({
           url: page.url,
-          message: original ? t("companyManagement.openTukontaCompanySettingsPage") : t("companyManagement.openTukontaCompanyConnectionPage"),
+          message: original ? t("companyManagement.openTukontaCompanySettingsPage")
+            : t("companyManagement.openTukontaCompanyConnectionPage") + " " + t("companyManagement.privacyNotice"),
         }) },
         requestState,
       });

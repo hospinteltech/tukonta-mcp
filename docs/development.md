@@ -1,4 +1,4 @@
-# Developing and testing Tukonta MCP
+# Developing and testing Unofficial MCP Connector for Tukonta
 
 ## Install from source
 
@@ -58,7 +58,7 @@ tool_timeout_sec = 60
 TUKONTA_MCP_CONFIG = "/absolute/path/to/config.json"
 ```
 
-Enter the key on the local company setup page opened by `add_company`. The profile uses `keyRef` to refer to the protected key. For an environment-based profile, supply the key in the Codex process environment and add only the variable name to `[mcp_servers.tukonta]`, for example `env_vars = ["TUKONTA_KEY_MAIN_SANDBOX"]`. `tool_timeout_sec` sets the client timeout. The Tukonta MCP server has a 45-second default call deadline, configurable through `TUKONTA_MCP_TOOL_DEADLINE_MS`. [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+Enter the key on the local company setup page opened by `add_company`. The profile uses `keyRef` to refer to the protected key. For an environment-based profile, supply the key in the Codex process environment and add only the variable name to `[mcp_servers.tukonta]`, for example `env_vars = ["TUKONTA_KEY_MAIN_SANDBOX"]`. `tool_timeout_sec` sets the client timeout. The connector has a 45-second default call deadline, configurable through `TUKONTA_MCP_TOOL_DEADLINE_MS`. [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 
 - **Codex CLI.** Check the configuration with `codex mcp list`. Open a new session and enter `/mcp`.
 - **Codex App on macOS or Windows.** Fully restart the app and check that `tukonta` is enabled under **MCP servers**. In a new local chat, enter `/mcp`. [MCP settings in Codex App](https://learn.chatgpt.com/docs/extend/mcp?surface=app)

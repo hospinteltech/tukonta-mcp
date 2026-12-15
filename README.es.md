@@ -1,15 +1,25 @@
 [English](README.md) · Español · [Euskara](README.eu.md) · [Русский](README.ru.md)
 
-# Tukonta MCP (no oficial)
+# Conector MCP no oficial para Tukonta
 
-Tukonta MCP conecta Tukonta con una aplicación de chat en tu ordenador. Puedes consultar facturas, gastos e ingresos, cotejar gastos con una hoja de cálculo y preparar borradores de facturas. Para emitir una factura o enviarla por correo electrónico, tienes que confirmar la operación.
+Con el conector puedes usar Tukonta desde una aplicación de chat en tu ordenador. Puedes consultar facturas, gastos e ingresos, cotejar gastos con una hoja de cálculo y preparar borradores de facturas. Para emitir una factura o enviarla por correo electrónico, tienes que confirmar la operación.
 
-> Proyecto comunitario no oficial. No está afiliado a Gesfiser Ibr, S.L. (Tukonta) ni cuenta con su aval o soporte. «Tukonta» es una marca registrada de su titular y se utiliza aquí únicamente para indicar compatibilidad. Este software no ofrece asesoramiento fiscal, jurídico ni contable.
+> **Proyecto no oficial e independiente desarrollado y mantenido por Hospitality Intelligence Technologies, S.L., que también ofrece soporte técnico.**
+>
+> Este proyecto no está afiliado a Gesfiser Ibr, S.L. (Tukonta) ni cuenta con su respaldo. Gesfiser Ibr, S.L. no ha revisado este software, no ofrece soporte técnico para él ni asume responsabilidad alguna por su funcionamiento.
+>
+> «Tukonta» es una marca registrada de su titular y se utiliza únicamente para indicar compatibilidad.
+>
+> Este software no ofrece asesoramiento fiscal, jurídico ni contable.
+
+## Privacidad
+
+El conector se ejecuta en tu ordenador. Tus datos no pasan por los servidores de Hospitality Intelligence Technologies, S.L. Cuando usas el conector, los resultados de las consultas a Tukonta, incluidos los datos de facturas, clientes, proveedores, ingresos y gastos, se envían al asistente de IA que utilizas. El proveedor del asistente de IA puede tratar y almacenar estos datos según su propia política de privacidad, incluso fuera de la Unión Europea. Antes de conectarte, comprueba que las condiciones de tratamiento de datos de tu asistente de IA cumplen tus requisitos. [Política de privacidad](https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md)
 
 ## Qué necesitas
 
 - Un plan de pago de Tukonta con acceso a la API. Pide al titular de la empresa que cree una clave de API en la aplicación web de Tukonta, en **Configuración → Claves de API**. [Guía de claves de API de Tukonta](https://developers.tukonta.com/empezar/autenticacion/)
-- Claude Desktop, Codex App, Codex CLI o Claude Code. Tukonta MCP funciona en tu ordenador. La interfaz del servidor está disponible en inglés, español, euskera y ruso. Elige el idioma en la página donde conectas tu empresa o configúralo con la variable `TUKONTA_MCP_LANG`. Por defecto se usa el idioma del sistema.
+- Claude Desktop, Codex App, Codex CLI o Claude Code. El conector funciona en tu ordenador. La interfaz del servidor está disponible en inglés, español, euskera y ruso. Elige el idioma en la página donde conectas tu empresa o configúralo con la variable `TUKONTA_MCP_LANG`. Por defecto se usa el idioma del sistema.
 
 ## Instalación
 
@@ -30,6 +40,8 @@ npx -y @hospinteltech/tukonta-mcp@latest setup
 ```
 
 Elige las aplicaciones que quieres conectar y reinícialas. Si ya hay claves de Tukonta en Codex, el instalador te pregunta si quieres trasladarlas a un almacenamiento protegido. [Configuración manual para desarrolladores](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#install-from-source)
+
+Los perfiles configurados manualmente con `TUKONTA_API_KEY` o con `keyEnv` en `config.json` no pasan por la página de conexión. Se aplica el mismo [aviso de privacidad](#privacidad).
 
 ## Primeros pasos
 
@@ -63,7 +75,7 @@ También puedes pedirle al asistente que modifique una conexión, elija una empr
   - Crear una factura, un gasto o un ingreso con al menos una cuota ya marcada como pagada o cobrada.
 - Si la operación se confirma en el chat, el servidor no puede verificar quién ha dado su consentimiento. El propio asistente puede darlo. Para las empresas en Producción, activa **Confirmar cada escritura en un cuadro de diálogo** en la página de conexión de la empresa.
 - Sandbox es el entorno de pruebas. Producción usa los datos reales de la empresa y las respuestas llevan la marca `PRODUCTION —`. Comprueba la empresa y el entorno en la vista previa antes de confirmar.
-- Introduce la clave de API solo en la página de configuración local. Tukonta MCP la guarda en el almacén seguro del sistema o, si no está disponible, en un archivo al que solo puede acceder tu cuenta de usuario.
+- Introduce la clave de API solo en la página de configuración local. El conector la guarda en el almacén seguro del sistema o, si no está disponible, en un archivo al que solo puede acceder tu cuenta de usuario.
 
 ## Herramientas
 
@@ -108,7 +120,7 @@ Ejecuta el comando de comprobación para ver la versión instalada y comprobar l
 npx -y @hospinteltech/tukonta-mcp@latest setup --check
 ```
 
-Para desinstalar Tukonta MCP, ejecuta este comando.
+Para desinstalar el conector, ejecuta este comando.
 
 ```sh
 npx -y @hospinteltech/tukonta-mcp@latest uninstall
@@ -119,14 +131,16 @@ El desinstalador te pregunta por separado si quieres borrar las conexiones de em
 ## Solución de problemas
 
 - **Tukonta o el comando de instalación fallan durante los partidos de fútbol (España).** Por orden judicial, Movistar, O2, Vodafone, MásOrange, Digi y sus submarcas bloquean direcciones IP a petición de LaLiga durante los partidos, sobre todo los fines de semana. Los bloqueos también afectan a direcciones compartidas de Cloudflare. La API de Tukonta, npm y nodejs.org usan Cloudflare. Por eso pueden fallar las peticiones del chat, el comando de instalación o una actualización aunque otras webs funcionen. En el chat aparece un error como «No se pudo conectar con api.tukonta.com…». Espera a que termine el partido y vuelve a intentarlo, o usa otra conexión, como los datos móviles de otro operador o una VPN. Algunas direcciones de VPN también están bloqueadas. [Comprueba si hay bloqueos activos](https://hayahora.futbol/) · [Sobre los bloqueos (bandaancha.eu)](https://bandaancha.eu/bloqueos-futbol)
-- **Error de conexión o de Cloudflare.** Comprueba que tienes conexión a Internet y que puedes abrir Tukonta en el navegador. Si aparece un bloqueo de Cloudflare, contacta con el soporte de Tukonta o con el administrador de tu red.
+- **Error de conexión o de Cloudflare.** Comprueba que tienes conexión a Internet y que puedes abrir Tukonta en el navegador. Si aparece un bloqueo de Cloudflare, contacta con el administrador de tu red.
 - **El comando se detiene o falla.** Actualiza Node.js y npm y vuelve a ejecutar el comando.
-- **Codex en Windows.** Si usas Codex en WSL, ejecuta el comando de instalación en WSL. Si usas Codex directamente en Windows, ejecútalo en PowerShell. Cuando termine la instalación de Tukonta MCP, reinicia Codex.
-- **No aparecen las herramientas de Tukonta o falla la conexión de una empresa.** Reinicia la aplicación y usa el comando de comprobación indicado arriba. Añade `--verbose` para ver más detalles. [Más pasos de diagnóstico](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#troubleshooting)
+- **Codex en Windows.** Si usas Codex en WSL, ejecuta el comando de instalación en WSL. Si usas Codex directamente en Windows, ejecútalo en PowerShell. Cuando termine la instalación del conector, reinicia Codex.
+- **No aparecen las herramientas del conector o falla la conexión de una empresa.** Reinicia la aplicación y usa el comando de comprobación indicado arriba. Añade `--verbose` para ver más detalles. [Más pasos de diagnóstico](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#troubleshooting)
 
-## Privacidad
+## Soporte
 
-La aplicación de chat recibe los resultados de las consultas a Tukonta y los trata según su propia política de privacidad. [Información de privacidad](https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md)
+Hospitality Intelligence Technologies, S.L. desarrolla el conector y ofrece soporte técnico. Para hacer preguntas o comunicar errores, usa [GitHub Issues](https://github.com/hospinteltech/tukonta-mcp/issues). Para problemas de seguridad, usa el [canal privado de notificación de vulnerabilidades](https://github.com/hospinteltech/tukonta-mcp/blob/main/SECURITY.md).
+
+El soporte de Tukonta no atiende consultas sobre este conector. Contacta con Tukonta solo para cuestiones relacionadas con tu cuenta de Tukonta.
 
 ## Licencia
 

@@ -1,4 +1,4 @@
-# Releasing Tukonta MCP
+# Releasing Unofficial MCP Connector for Tukonta
 
 A release starts with a version tag and a draft on GitHub. Publishing the reviewed draft triggers distribution of the local stdio server. An RC goes to the npm `next` tag. A stable version goes to npm `latest` and the official MCP Registry.
 
@@ -40,7 +40,7 @@ npm does not validate the configuration on save, and a new configuration expires
 
 1. Set the same version in `package.json` and the lockfile. The README commands use `@latest` and need no change per release. Add release notes under the exact version in [CHANGELOG.md](../CHANGELOG.md). Use `X.Y.Z` for stable versions or `X.Y.Z-rc.N` for candidates.
 2. Tag the reviewed commit with `v<version>` and push the tag. The push starts the Release workflow. To resume a run for an existing tag, select **Actions → Release → Run workflow** with that tag. The workflow verifies the version and notes, then creates or resumes a draft. The four native runners test the npm tarball and upload their Desktop bundles directly to the draft.
-3. Wait for the `checksums` job. In the draft, check the tag, notes, prerelease flag, four platform-specific `.mcpb` files, `SHA256SUMS.txt` and `server.json`. The `.mcpb` bundles are unsigned. To check a bundle, compare its SHA-256 hash with the entry in `SHA256SUMS.txt` from the same release. To verify all bundles locally, download the assets into the same directory and run `sha256sum --check SHA256SUMS.txt` (on macOS, `shasum -a 256 -c SHA256SUMS.txt`). Compare the bundle URLs and hashes with the entries in `server.json`.
+3. Wait for the `checksums` job. In the draft, check the tag, notes, prerelease flag, four `unofficial-mcp-connector-for-tukonta-<target>.mcpb` files (`darwin-arm64`, `darwin-x64`, `linux-x64`, `win32-x64`), `SHA256SUMS.txt` and `server.json`. The `.mcpb` bundles are unsigned. To check a bundle, compare its SHA-256 hash with the entry in `SHA256SUMS.txt` from the same release. To verify all bundles locally, download the assets into the same directory and run `sha256sum --check SHA256SUMS.txt` (on macOS, `shasum -a 256 -c SHA256SUMS.txt`). Compare the bundle URLs and hashes with the entries in `server.json`.
 4. The owner selects **Publish release** on GitHub. This is the `release: published` event for both stable and prerelease drafts. The Publish workflow verifies the assets, rejects an existing version and publishes with OIDC. Stable releases then publish the attached `server.json` using the pinned, SHA-256-verified `mcp-publisher`. [Registry package formats](https://modelcontextprotocol.io/registry/package-types)
 5. Check the npm version, dist-tag and provenance. Run the exact README setup and check commands on Windows (PowerShell), macOS and WSL. Open the appropriate Desktop bundle in Claude Desktop. For a stable release, verify the version and all five package entries in the official Registry.
 

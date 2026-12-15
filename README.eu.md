@@ -1,15 +1,25 @@
 [English](README.md) · [Español](README.es.md) · Euskara · [Русский](README.ru.md)
 
-# Tukonta MCP (ez-ofiziala)
+# Tukontarako MCP konektore ez-ofiziala
 
-Tukonta MCPk Tukonta zure ordenagailuko txat-aplikazioarekin lotzen du. Fakturak (factura), gastuak (gasto) eta diru-sarrerak (ingreso) kontsulta ditzakezu, gastuak kalkulu-orri batekin alderatu eta fakturen zirriborroak (borrador) prestatu. Faktura bat jaulkitzeko (emitir) edo posta elektronikoz bidaltzeko, ekintza berretsi behar duzu.
+Konektoreak Tukonta zure ordenagailuko txat-aplikazioarekin lotzen du. Fakturak (factura), gastuak (gasto) eta diru-sarrerak (ingreso) kontsulta ditzakezu, gastuak kalkulu-orri batekin alderatu eta fakturen zirriborroak (borrador) prestatu. Faktura bat jaulkitzeko (emitir) edo posta elektronikoz bidaltzeko, ekintza berretsi behar duzu.
 
-> Komunitatearen proiektu ez-ofiziala. Proiektuak ez du loturarik Gesfiser Ibr, S.L. (Tukonta) enpresarekin, eta ez du haren onarpenik edo laguntzarik jasotzen. «Tukonta» titularraren marka erregistratua da, eta hemen bateragarritasuna adierazteko soilik erabiltzen da. Software honek ez du zerga-, lege- edo kontabilitate-aholkurik ematen.
+> **Proiektu ez-ofizial eta independentea da. Hospitality Intelligence Technologies, S.L. enpresak garatzen du eta laguntza teknikoa ematen du.**
+>
+> Proiektu honek ez du loturarik Gesfiser Ibr, S.L. (Tukonta) enpresarekin, ezta haren babesik ere. Gesfiser Ibr, S.L. enpresak ez du software hau berrikusi, ez du software honetarako laguntza teknikorik ematen eta ez du haren funtzionamenduaren gaineko erantzukizunik hartzen.
+>
+> «Tukonta» jabearen marka erregistratua da eta bateragarritasuna adierazteko soilik erabiltzen da.
+>
+> Software honek ez du zerga-, lege- edo kontabilitate-aholkularitzarik eskaintzen.
+
+## Pribatutasuna
+
+Konektorea zure ordenagailuan exekutatzen da. Zure datuak ez dira Hospitality Intelligence Technologies, S.L. enpresaren zerbitzarietatik igarotzen. Konektorea erabiltzen duzunean, Tukontari egindako eskaeren emaitzak erabiltzen duzun AA laguntzaileari bidaltzen zaizkio, fakturen, bezeroen, hornitzaileen, diru-sarreren eta gastuen datuak barne. AA laguntzailearen hornitzaileak bere pribatutasun-politikaren arabera tratatu eta gorde ditzake datu horiek, baita Europar Batasunetik kanpo ere. Konektatu aurretik, ziurtatu zure AA laguntzailearen datuak tratatzeko baldintzek zure eskakizunak betetzen dituztela. [Pribatutasun-politika](https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md)
 
 ## Zer behar duzu?
 
 - APIrako sarbidea duen Tukontako ordainpeko plana. Eskatu enpresaren titularrari API gako bat sortzeko Tukontaren web-aplikazioan, **Configuración → Claves de API** atalean. [Tukontaren API gakoen gida](https://developers.tukonta.com/empezar/autenticacion/)
-- Claude Desktop, Codex App, Codex CLI edo Claude Code. Tukonta MCP zure ordenagailuan dabil. Zerbitzariaren interfazea ingelesez, gaztelaniaz, euskaraz eta errusieraz dago erabilgarri. Hautatu hizkuntza enpresaren konexio-orrian edo ezarri `TUKONTA_MCP_LANG` aldagaiaren bidez. Lehenespenez, sistemaren hizkuntza erabiltzen da.
+- Claude Desktop, Codex App, Codex CLI edo Claude Code. Konektorea zure ordenagailuan dabil. Zerbitzariaren interfazea ingelesez, gaztelaniaz, euskaraz eta errusieraz dago erabilgarri. Hautatu hizkuntza enpresaren konexio-orrian edo ezarri `TUKONTA_MCP_LANG` aldagaiaren bidez. Lehenespenez, sistemaren hizkuntza erabiltzen da.
 
 ## Instalazioa
 
@@ -30,6 +40,8 @@ npx -y @hospinteltech/tukonta-mcp@latest setup
 ```
 
 Aukeratu konektatu nahi dituzun aplikazioak eta berrabiarazi. Codexen Tukontako gakoak badituzu, instalatzaileak biltegi babestu batera eraman nahi dituzun galdetuko dizu. [Garatzaileentzako eskuzko konfigurazioa](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#install-from-source)
+
+`TUKONTA_API_KEY` bidez edo `config.json` fitxategiko `keyEnv` eremuaren bidez eskuz konfiguratutako profilek ez dute konexio-orria erabiltzen. [Pribatutasun-ohar](#pribatutasuna) bera aplikatzen zaie.
 
 ## Lehen urratsak
 
@@ -63,7 +75,7 @@ Konexio bat aldatzeko, enpresa lehenetsi bat ezartzeko edo konexio bat kentzeko 
   - Faktura, gastu edo diru-sarrera bat sortzea, ordainketaren bat dagoeneko ordaindutzat edo kobratutzat markatuta badago.
 - Eragiketa txatean berresten bada, zerbitzariak ezin du egiaztatu nork eman duen baimena. Laguntzaileak berak ere eman dezake baimena. Produkzioko enpresetarako, hautatu **Berretsi idazketa bakoitza elkarrizketa-koadro batean** aukera enpresaren konexio-orrian.
 - Sandbox proba-ingurunea da. Produkzioak enpresaren benetako datuak erabiltzen ditu eta erantzunek `PRODUCTION —` marka dute. Berretsi aurretik, egiaztatu enpresa eta ingurunea aurrebistan.
-- Sartu API gakoa tokiko konfigurazio-orrian soilik. Tukonta MCPk sistemako biltegi seguruan gordetzen du. Biltegia erabilgarri ez badago, zure erabiltzaile-kontuak soilik atzi dezakeen fitxategi batean gordetzen du.
+- Sartu API gakoa tokiko konfigurazio-orrian soilik. Konektoreak sistemako biltegi seguruan gordetzen du. Biltegia erabilgarri ez badago, zure erabiltzaile-kontuak soilik atzi dezakeen fitxategi batean gordetzen du.
 
 ## Tresnak
 
@@ -108,7 +120,7 @@ Exekutatu egiaztapen-komandoa instalatutako bertsioa ikusteko eta konexioa egiaz
 npx -y @hospinteltech/tukonta-mcp@latest setup --check
 ```
 
-Tukonta MCP kentzeko, exekutatu komando hau.
+Konektorea kentzeko, exekutatu komando hau.
 
 ```sh
 npx -y @hospinteltech/tukonta-mcp@latest uninstall
@@ -119,14 +131,16 @@ Desinstalatzaileak bereiz galdetzen du enpresen konexioak eta gordetako gakoak e
 ## Arazoak konpontzea
 
 - **Tukontak edo konfigurazioak huts egiten du futbol-partidetan (Espainian).** Epailearen aginduz, Movistarrek, O2k, Vodafonek, MásOrangek, Digik eta haien azpimarkek IP helbideak blokeatzen dituzte LaLigak eskatuta, partidak jokatzen ari direnean, gehienetan asteburuetan. Blokeoek Cloudflareko IP helbide partekatuei ere eragiten diete. Tukontaren APIak, npm-k eta nodejs.org-ek Cloudflare erabiltzen dute. Horregatik, txateko eskaerek, instalazio-komandoak edo eguneratze batek huts egin dezakete, nahiz eta beste webgune batzuk ondo ibili. Txatean «Ezin izan da api.tukonta.com ostalariarekin konektatu…» bezalako errore bat agertzen da. Itxaron partida amaitu arte eta saiatu berriro, edo erabili beste konexio bat, adibidez, beste operadore baten datu mugikorrak edo VPN bat. VPN helbide batzuk ere blokeatuta daude. [Egiaztatu blokeorik dagoen une honetan](https://hayahora.futbol/) · [Blokeoei buruz (bandaancha.eu)](https://bandaancha.eu/bloqueos-futbol)
-- **Konexio- edo Cloudflare-errorea.** Egiaztatu Interneteko konexioa eta saiatu Tukonta nabigatzailean irekitzen. Cloudflarek sarbidea blokeatzen badu, jarri harremanetan Tukontaren laguntza-zerbitzuarekin edo sareko administratzailearekin.
+- **Konexio- edo Cloudflare-errorea.** Egiaztatu Interneteko konexioa eta saiatu Tukonta nabigatzailean irekitzen. Cloudflarek sarbidea blokeatzen badu, jarri harremanetan sareko administratzailearekin.
 - **Terminaleko komandoa gelditu egiten da edo errorea ematen du.** Eguneratu Node.js eta npm, eta exekutatu berriro komandoa.
-- **Codex Windowsen.** Codex WSL ingurunean erabiltzen baduzu, exekutatu konfigurazio-komandoa ingurune horretan. Codex zuzenean Windowsen erabiltzen baduzu, exekutatu komandoa PowerShellen. Tukonta MCP instalatu ondoren, berrabiarazi Codex.
-- **Tukontaren tresnak ez dira agertzen edo enpresa baten konexioak huts egiten du.** Berrabiarazi aplikazioa eta erabili goiko egiaztapen-komandoa. Gehitu `--verbose` xehetasun gehiago ikusteko. [Arazoak konpontzeko urrats gehiago](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#troubleshooting)
+- **Codex Windowsen.** Codex WSL ingurunean erabiltzen baduzu, exekutatu konfigurazio-komandoa ingurune horretan. Codex zuzenean Windowsen erabiltzen baduzu, exekutatu komandoa PowerShellen. Konektorea instalatu ondoren, berrabiarazi Codex.
+- **Konektorearen tresnak ez dira agertzen edo enpresa baten konexioak huts egiten du.** Berrabiarazi aplikazioa eta erabili goiko egiaztapen-komandoa. Gehitu `--verbose` xehetasun gehiago ikusteko. [Arazoak konpontzeko urrats gehiago](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#troubleshooting)
 
-## Pribatutasuna
+## Laguntza
 
-Txat-aplikazioak Tukontari egindako eskaeren emaitzak jasotzen ditu eta bere pribatutasun-politikaren arabera tratatzen ditu. [Pribatutasunari buruzko informazioa](https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md)
+Hospitality Intelligence Technologies, S.L. enpresak garatzen du konektorea eta laguntza teknikoa ematen du. Galderak egiteko eta akatsak jakinarazteko, erabili [GitHub Issues](https://github.com/hospinteltech/tukonta-mcp/issues). Segurtasun-arazoak jakinarazteko, erabili [ahultasunak modu pribatuan jakinarazteko kanala](https://github.com/hospinteltech/tukonta-mcp/blob/main/SECURITY.md).
+
+Tukontaren laguntza-zerbitzuak ez ditu konektore honi buruzko kontsultak artatzen. Jarri harremanetan Tukontarekin zure Tukonta kontuari buruzko gaietarako soilik.
 
 ## Lizentzia
 

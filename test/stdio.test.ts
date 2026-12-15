@@ -159,7 +159,7 @@ test.each([
     expect(initialized).toMatchObject({
       protocolVersion,
       capabilities: { tools: {}, prompts: {} },
-      serverInfo: { name: "tukonta-mcp", version: manifest.version },
+      serverInfo: { name: "tukonta-mcp", title: "Unofficial MCP Connector for Tukonta", version: manifest.version },
       instructions: expect.stringContaining("unparsed"),
     });
     expect(initialized.capabilities).toMatchObject({ tools: {} });

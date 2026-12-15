@@ -58,12 +58,17 @@ function companyPage(nonce: string, original: Original, proposedName?: string): 
   return `<!doctype html>
 <html lang="${currentLanguage()}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-${localized("title", heading)}
+${localized("title", "companyPage.productName")}
 <style nonce="${nonce}">
   :root { color-scheme: light; font-family: system-ui, sans-serif; color: #172433; background: #f2f5f8; }
   body { margin: 0; padding: 2rem 1rem; }
-  main { box-sizing: border-box; max-width: 32rem; margin: 2rem auto; padding: clamp(1.25rem, 5vw, 2rem); background: white; border: 1px solid #d5dfe8; border-radius: 1rem; }
+  main { box-sizing: border-box; max-width: 40rem; margin: 2rem auto; padding: clamp(1.25rem, 5vw, 2rem); background: white; border: 1px solid #d5dfe8; border-radius: 1rem; }
   h1 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 .75rem; }
+  h2 { font-size: 1.2rem; margin: 0 0 .6rem; }
+  #privacy { margin-bottom: 1.25rem; padding: 1rem; border-radius: .5rem; background: #edf3f9; font-size: .9375rem; }
+  #privacy h2 { font-size: 1rem; }
+  #privacy p { margin-bottom: .6rem; }
+  #privacy a { color: #174b81; }
   p { line-height: 1.5; margin: 0 0 1rem; }
   button { padding: .65rem .9rem; font: inherit; font-weight: 650; color: #fff; background: #174b81; border: 0; border-radius: .5rem; cursor: pointer; }
   :focus-visible { outline: 3px solid #174b81; outline-offset: 3px; }
@@ -81,9 +86,18 @@ ${localized("title", heading)}
   @media (max-width: 480px) { body { padding: 1rem; } main { margin: 0 auto; } }
 </style></head>
 <body><main>
-${localized("h1", heading)}
-${localized("p", help, ' id="help"')}
+${localized("h1", "companyPage.productName")}
 <label id="interfaceLanguageLabel">${localized("span", "companyPage.interfaceLanguage")} <select id="interfaceLanguage">${languageOptions}</select></label>
+<section id="privacy" aria-labelledby="privacyHeading">
+  ${localized("h2", "companyPage.dataPrivacy", ' id="privacyHeading"')}
+  ${localized("p", "companyPage.privacyLocal")}
+  ${localized("p", "companyPage.privacyResults")}
+  ${localized("p", "companyPage.privacyProvider")}
+  ${localized("p", "companyPage.privacyTerms")}
+  ${localized("a", "companyPage.privacyPolicy", ' href="https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md" target="_blank" rel="noopener noreferrer"')}
+</section>
+${localized("h2", heading, ' id="heading"')}
+${localized("p", help, ' id="help"')}
 <form id="connection" autocomplete="off">
   <label>${localized("span", "companyPage.accessKey")} <input id="key" type="password" maxlength="2048" autocomplete="new-password" spellcheck="false" ${original ? "" : "required"}></label>
   <div class="actions">

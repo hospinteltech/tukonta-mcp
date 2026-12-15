@@ -16,7 +16,7 @@ if (!await probe(process.execPath, [join(destination, entry)], {})) {
 writeFileSync(join(destination, "manifest.json"), JSON.stringify({
   manifest_version: "0.3",
   name: "tukonta-mcp",
-  display_name: "Tukonta MCP (unofficial)",
+  display_name: "Unofficial MCP Connector for Tukonta",
   version,
   description,
   icon: "icon.png",

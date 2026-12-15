@@ -438,7 +438,8 @@ describe("Windows setup", () => {
     expect(text(codex + ".bak")).not.toMatch(/tuk_(?:test_)?setup_/u);
     expect(existsSync(profiles)).toBe(false);
     expect(keys.size).toBe(0);
-    expect(output.at(-1)).toBe("Ключи остались в настройках Codex. Перенести их можно, запустив установку снова.");
+    expect(output.at(-2)).toBe("Ключи остались в настройках Codex. Перенести их можно, запустив установку снова.");
+    expect(output.at(-1)).toContain("https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md");
   });
 
   it("creates profiles after verification and keeps them after a registration error", async () => {

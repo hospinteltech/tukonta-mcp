@@ -42,7 +42,7 @@ const instructions = [
 const journal = new PendingJournal();
 
 function buildServer() {
-  const server = new StaticToolServer({ name: "tukonta-mcp", version: manifest.version }, instructions);
+  const server = new StaticToolServer({ name: "tukonta-mcp", title: "Unofficial MCP Connector for Tukonta", version: manifest.version }, instructions);
   const companyScope = createCompanyScope();
   registerCompanyTools(server, companyScope);
   registerPartyTools(server, companyScope);

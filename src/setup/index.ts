@@ -327,6 +327,7 @@ async function runSetup(mode: "setup" | "check" | "uninstall", options: Options,
       output(t("index.runSetupAgainAfterChanging"));
     }
     if (keepCodexKeys) output(t("index.keysRemainCodexSettingsRun"));
+    if (ok) output(t("index.privacyNotice", { url: "https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md" }));
     return ok;
   }).catch((error: unknown) => {
     if (mode === "uninstall") throw error;

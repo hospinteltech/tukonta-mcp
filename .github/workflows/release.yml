@@ -82,7 +82,7 @@ jobs:
           extension="$(mktemp -d)"
           trap 'rm -rf "$extension"' EXIT
           node scripts/stage-mcpb.mjs "$extension"
-          npx -y @anthropic-ai/mcpb@2.1.2 pack "$extension" "tukonta-$TARGET.mcpb"
+          npx -y @anthropic-ai/mcpb@2.1.2 pack "$extension" "unofficial-mcp-connector-for-tukonta-$TARGET.mcpb"
       - name: Upload bundle to draft
         shell: bash
         env:
@@ -91,7 +91,7 @@ jobs:
           TARGET: ${{ matrix.target }}
         run: |
           test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
-          gh release upload "$TAG" "tukonta-$TARGET.mcpb" --clobber
+          gh release upload "$TAG" "unofficial-mcp-connector-for-tukonta-$TARGET.mcpb" --clobber
 
   checksums:
     needs: builds
@@ -112,7 +112,7 @@ jobs:
         run: |
           gh release download "$TAG" --pattern '*.mcpb' --dir packages
           cd packages
-          sha256sum tukonta-{darwin-arm64,darwin-x64,linux-x64,win32-x64}.mcpb > SHA256SUMS.txt
+          sha256sum unofficial-mcp-connector-for-tukonta-{darwin-arm64,darwin-x64,linux-x64,win32-x64}.mcpb > SHA256SUMS.txt
           node ../scripts/server-json.mjs . > server.json
           test "$(gh release view "$TAG" --json isDraft --jq .isDraft)" = true
           gh release upload "$TAG" SHA256SUMS.txt server.json --clobber

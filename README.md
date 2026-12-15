@@ -1,15 +1,25 @@
 English · [Español](README.es.md) · [Euskara](README.eu.md) · [Русский](README.ru.md)
 
-# Tukonta MCP (unofficial)
+# Unofficial MCP Connector for Tukonta
 
-Tukonta MCP connects Tukonta to a chat app on your computer. You can look up invoices, expenses and income, check expenses against a spreadsheet, and prepare invoice drafts. Issuing or emailing an invoice requires your confirmation.
+Use the connector to access Tukonta from a chat app on your computer. You can look up invoices, expenses and income, check expenses against a spreadsheet, and prepare invoice drafts. Issuing or emailing an invoice requires your confirmation.
 
-> Unofficial community project. Not affiliated with, endorsed by, or supported by Gesfiser Ibr, S.L. (Tukonta). "Tukonta" is a registered trademark of its owner and is used here only to describe compatibility. This software does not provide tax, legal or accounting advice.
+> **Unofficial, independent project developed and supported by Hospitality Intelligence Technologies, S.L.**
+>
+> This project is not affiliated with or endorsed by Gesfiser Ibr, S.L. (Tukonta). Gesfiser Ibr, S.L. has not reviewed this software, does not provide technical support for it and assumes no responsibility for its operation.
+>
+> "Tukonta" is a registered trademark of its owner and is used solely to indicate compatibility.
+>
+> This software does not provide tax, legal or accounting advice.
+
+## Privacy
+
+The connector runs on your computer. Your data does not pass through servers of Hospitality Intelligence Technologies, S.L. When you use the connector, the results of Tukonta requests, including invoices, customers, suppliers, income and expenses, are sent to the AI assistant you use. The AI assistant's provider may process and store this data under its own privacy policy, possibly outside the European Union. Before you connect, make sure the data processing terms of your AI assistant meet your requirements. [Privacy policy](https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md)
 
 ## What you need
 
 - A paid Tukonta plan with API access. Ask the company owner to create an API key in the Tukonta web app under **Configuración → Claves de API**. [Tukonta's guide to API keys](https://developers.tukonta.com/empezar/autenticacion/)
-- Claude Desktop, Codex App, Codex CLI or Claude Code. Tukonta MCP runs locally. The server interface is available in English, Spanish, Basque and Russian. Choose the language on the company connection page or set `TUKONTA_MCP_LANG`. The system language is the default.
+- Claude Desktop, Codex App, Codex CLI or Claude Code. The connector runs locally. The server interface is available in English, Spanish, Basque and Russian. Choose the language on the company connection page or set `TUKONTA_MCP_LANG`. The system language is the default.
 
 ## Install
 
@@ -30,6 +40,8 @@ npx -y @hospinteltech/tukonta-mcp@latest setup
 ```
 
 Choose the apps to connect and restart them. If you already have Tukonta API keys in Codex, the installer asks whether to move them to secure storage. [Manual setup for developers](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#install-from-source)
+
+Profiles configured manually with `TUKONTA_API_KEY` or `keyEnv` in `config.json` skip the connection page. The same [privacy notice](#privacy) applies.
 
 ## First steps
 
@@ -63,7 +75,7 @@ You can also ask to change a connection, set a default company, or remove a conn
   - Create an invoice, expense or income record with at least one payment already marked as paid.
 - If an action is confirmed in chat, the server cannot tell whether you or the assistant confirmed it. For companies in Production, turn on **Confirm every write in a dialog** on the company connection page.
 - Sandbox is for testing. Production uses real company records, and its responses are marked `PRODUCTION —`. Check the company and environment on the card before you confirm.
-- Enter the API key only on the local setup page. Tukonta MCP saves it in your system's secure storage or, if that is unavailable, in a file accessible only to your user account.
+- Enter the API key only on the local setup page. The connector saves it in your system's secure storage or, if that is unavailable, in a file accessible only to your user account.
 
 ## Tools
 
@@ -108,7 +120,7 @@ Run the check command to see the installed version and test the connection.
 npx -y @hospinteltech/tukonta-mcp@latest setup --check
 ```
 
-To uninstall Tukonta MCP, run the following command.
+To uninstall the connector, run the following command.
 
 ```sh
 npx -y @hospinteltech/tukonta-mcp@latest uninstall
@@ -119,14 +131,16 @@ The uninstaller asks separately whether to remove your company connections and s
 ## Troubleshooting
 
 - **Tukonta or setup stops working during football matches (Spain).** By court order, Movistar, O2, Vodafone, MásOrange, Digi and their sub-brands block IP addresses at LaLiga's request while matches are on, most often at weekends. The blocks also hit shared Cloudflare addresses. The Tukonta API, npm and nodejs.org use Cloudflare, so chat requests, the setup command or an update can fail even though other websites work. The chat shows an error such as “Could not connect to api.tukonta.com…”. Wait until the match is over and try again, or use another connection, such as mobile data from a different operator or a VPN. Some VPN addresses are blocked as well. [Check whether blocks are active now](https://hayahora.futbol/) · [About the blocks (bandaancha.eu)](https://bandaancha.eu/bloqueos-futbol)
-- **Connection or Cloudflare error.** Check your internet connection, then try opening Tukonta in your browser. If you see a Cloudflare block, contact Tukonta support or your network administrator.
+- **Connection or Cloudflare error.** Check your internet connection, then try opening Tukonta in your browser. If you see a Cloudflare block, contact your network administrator.
 - **The terminal command stops or fails.** Update Node.js and npm, then run the command again.
 - **Codex on Windows.** If Codex runs in WSL, run the setup command in WSL. If Codex runs directly on Windows, run the setup command in PowerShell. Restart Codex when setup is complete.
-- **Tukonta tools are missing or a company fails to connect.** Restart your app, then use the check command above. Add `--verbose` for more details. [More troubleshooting](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#troubleshooting)
+- **Connector tools are missing or a company fails to connect.** Restart your app, then use the check command above. Add `--verbose` for more details. [More troubleshooting](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#troubleshooting)
 
-## Privacy
+## Support
 
-Your chat app receives the results of Tukonta requests and handles them under its own privacy policy. [Privacy information](https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md)
+Hospitality Intelligence Technologies, S.L. develops and supports the connector. Ask questions and report bugs in [GitHub Issues](https://github.com/hospinteltech/tukonta-mcp/issues). For security issues, use [private vulnerability reporting](https://github.com/hospinteltech/tukonta-mcp/blob/main/SECURITY.md).
+
+Tukonta support does not handle this connector. Contact Tukonta only about your Tukonta account.
 
 ## License
 

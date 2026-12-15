@@ -71,10 +71,37 @@ afterEach(async () => {
   rmSync(directory, { recursive: true, force: true });
 });
 
+test.each(["add", "edit"])("shows the localized privacy notice before key entry in %s mode", async (mode) => {
+  await open(mode === "edit" ? { ...sandbox, name: "Office" } : undefined);
+  const notice = field("privacy");
+  const link = notice.getByRole("link");
+  for (const language of languages) {
+    await chooseLanguage(language);
+    const product = translate(language, "companyPage.productName");
+    expect(await page.title()).toBe(product);
+    expect(await page.getByRole("heading", { level: 1, name: product }).isVisible()).toBe(true);
+    expect(await field("key").inputValue()).toBe("");
+    expect(await notice.isVisible()).toBe(true);
+    expect(await notice.getByRole("heading", { name: translate(language, "companyPage.dataPrivacy") }).isVisible()).toBe(true);
+    for (const key of ["companyPage.privacyLocal", "companyPage.privacyResults",
+      "companyPage.privacyProvider", "companyPage.privacyTerms"] as const) {
+      expect(await notice.getByText(translate(language, key), { exact: true }).isVisible()).toBe(true);
+    }
+    expect(await link.isVisible()).toBe(true);
+    expect(await link.textContent()).toBe(translate(language, "companyPage.privacyPolicy"));
+  }
+  expect(await link.getAttribute("href")).toBe("https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md");
+  expect(await link.getAttribute("target")).toBe("_blank");
+  expect(await link.getAttribute("rel")).toBe("noopener noreferrer");
+  const controls = await page.locator("#privacy, #key, #check").evaluateAll((nodes) => nodes.map((node) => node.id));
+  expect(controls).toEqual(["privacy", "key", "check"]);
+  expect(api).not.toHaveBeenCalled();
+});
+
 test("switches from English to Spanish immediately without saving or reloading", async () => {
   await open();
   const before = readConfig();
-  const heading = page.getByRole("heading", { level: 1 });
+  const heading = field("heading");
   expect(await htmlLanguage()).toBe("en");
   expect(await heading.textContent()).toBe(translate("en", "companyPage.connectCompany"));
 
@@ -85,7 +112,7 @@ test("switches from English to Spanish immediately without saving or reloading",
 
   expect(await htmlLanguage()).toBe("es");
   expect(await heading.textContent()).toBe(translate("es", "companyPage.connectCompany"));
-  expect(await page.title()).toBe(translate("es", "companyPage.connectCompany"));
+  expect(await page.title()).toBe(translate("es", "companyPage.productName"));
   expect(await page.getByLabel(translate("es", "companyPage.interfaceLanguage")).inputValue()).toBe("es");
   expect(await page.getByLabel(translate("es", "companyPage.accessKey")).inputValue()).toBe(sandboxKey);
   for (const key of ["companyPage.check", "common.cancel"] as const) {
@@ -170,7 +197,7 @@ test("checks and saves in Spanish, then opens the next page in Spanish", async (
   });
   await open();
   expect(await htmlLanguage()).toBe("es");
-  expect(await page.getByRole("heading", { level: 1 }).textContent()).toBe(translate("es", "companyPage.connectCompany"));
+  expect(await field("heading").textContent()).toBe(translate("es", "companyPage.connectCompany"));
   expect(await field("interfaceLanguage").inputValue()).toBe("es");
   expect(await field("interfaceLanguage").locator("option:checked").textContent()).toBe(languageName("es"));
 });
@@ -196,7 +223,7 @@ test("keeps the production check and form state while renaming a custom document
 
   await chooseLanguage("es");
 
-  expect(await page.title()).toBe(translate("es", "companyPage.companySettings"));
+  expect(await field("heading").textContent()).toBe(translate("es", "companyPage.companySettings"));
   expect(await field("help").textContent()).toBe(translate("es", "companyPage.enterNewKeyOrLeave"));
   expect(await field("company").textContent()).toContain(translate("es", "companyPage.production"));
   expect(await field("production").textContent()).toBe(translate("es", "companyPage.productionElicitation"));

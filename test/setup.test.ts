@@ -148,6 +148,7 @@ command = "other"
     expect(text(desktop + ".bak")).toBe(original);
     expect(JSON.parse(text(profiles))).toEqual({ default: null, companies: {} });
     expect(log).toContain("Готово. Подключено к Codex, Claude Code, Claude Desktop. Перезапустите приложение и напишите в новом чате «добавь компанию».");
+    expect(log.at(-1)).toBe("Результаты запросов к Tukonta передаются вашему ИИ-ассистенту. Политика конфиденциальности: https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md");
   }, 15_000); // Usually ~3 s, but a busy Windows runner exceeded the default 5 s.
 
   it("skips missing clients and updates the stable launch path only after preparing a complete version", async () => {
@@ -403,6 +404,7 @@ command = "other"
     const fetch = mockTukonta(22);
     const confirm = vi.fn(async () => true);
     expect(await execute("setup", confirm)).toBe(true);
+    expect(log.at(-1)).toContain("https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md");
     expect(confirm).toHaveBeenCalledOnce();
     expect(confirm).toHaveBeenCalledWith("В настройках Codex найдены ключи компаний (2). Перенести их в защищённое хранилище и создать профили? [да/нет] ");
     expect(fetch).toHaveBeenCalledTimes(2);
@@ -709,7 +711,8 @@ command = "other"
     expect(fetch).toHaveBeenCalledExactlyOnceWith("https://registry.npmjs.org/@hospinteltech%2Ftukonta-mcp/latest", {
       signal: expect.any(AbortSignal),
     });
-    expect(log).toContain("Установленная версия Tukonta MCP: 1.9.0.");
+    expect(log).toContain("Установленная версия коннектора: 1.9.0.");
+    expect(log.join(" ")).not.toContain("PRIVACY.md");
     const update = log.find((message) => message.startsWith("Доступна версия"));
     expect(update).toBe(newer === undefined ? undefined :
       `Доступна версия ${newer}. Для обновления выполните npx -y @hospinteltech/tukonta-mcp@${newer} setup`);
@@ -736,7 +739,9 @@ command = "other"
     write(profiles, '{"default":"a","companies":{"a":{"env":"sandbox","keyRef":"tukonta-mcp/a"}}}');
     keys.set("tukonta-mcp/a", keyA);
     expect(await execute("setup")).toBe(true);
+    log.length = 0;
     expect(await execute("uninstall")).toBe(true);
+    expect(log.join(" ")).not.toContain("PRIVACY.md");
     expect(text(codex)).toBe("# keep this\n[mcp_servers.other]\ncommand = 'other'\n");
     expect(existsSync(installPath(home, env, process.platform))).toBe(false);
     expect(existsSync(profiles)).toBe(true);
