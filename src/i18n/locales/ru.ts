@@ -1165,7 +1165,6 @@ export const ru: Dictionary = {
   "prompt.enterProfileName": "Укажите имя профиля.",
   "language.name": "Русский",
   "companyPage.interfaceLanguage": "Язык интерфейса",
-  "setup.couldNotStart": "Не удалось запустить коннектор.",
   "partyChange.invoiceCount.one": "{count} счёт",
   "partyChange.invoiceCount.few": "{count} счёта",
   "partyChange.invoiceCount.other": "{count} счетов",

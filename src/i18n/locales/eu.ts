@@ -1165,7 +1165,6 @@ export const eu: Dictionary = {
   "prompt.enterProfileName": "Sartu profilaren izena.",
   "language.name": "Euskara",
   "companyPage.interfaceLanguage": "Interfazearen hizkuntza",
-  "setup.couldNotStart": "Ezin izan da konektorea abiarazi.",
   "partyChange.invoiceCount.one": "faktura {count}",
   "partyChange.invoiceCount.few": "{count} faktura",
   "partyChange.invoiceCount.other": "{count} faktura",

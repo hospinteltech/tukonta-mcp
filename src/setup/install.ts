@@ -1,4 +1,3 @@
-import { translate } from "../i18n/index.js";
 import {
   copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync,
   renameSync, rmSync, statSync, writeFileSync,
@@ -123,9 +122,10 @@ function matchesApplication(root: string, entries: ReturnType<typeof application
 }
 
 // The registered command stays at the same path. A single rename publishes a fully prepared version.
+// Never change these bytes. Setup compares existing launchers against this literal.
 const launcher = `import { readFileSync } from "node:fs";
 const version = readFileSync(new URL("../current", import.meta.url), "utf8");
-if (!/^version-[a-zA-Z0-9]+$/.test(version)) throw new Error(${JSON.stringify(translate("ru", "setup.couldNotStart"))});
+if (!/^version-[a-zA-Z0-9]+$/.test(version)) throw new Error("Не удалось запустить Tukonta.");
 await import(new URL("../versions/" + version + "/dist/server.js", import.meta.url).href);
 `;
 

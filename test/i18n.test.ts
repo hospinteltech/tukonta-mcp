@@ -1,6 +1,7 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { expect, test } from "vitest";
 import ts from "typescript";
 import { formatDocumentNumber, formatNumber, resolveLanguage, t, withLanguage, type MessageKey } from "../src/i18n/index.js";
@@ -27,10 +28,17 @@ test("Basque document number placeholders have no attached suffix", () => {
 const sourceFiles = readdirSync(new URL("../src/", import.meta.url), { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile() && entry.name.endsWith(".ts") && !entry.parentPath.endsWith(join("i18n", "locales")));
 
-test("Cyrillic text in src is confined to dictionaries", () => {
-  expect(sourceFiles.filter(({ name, parentPath }) =>
-    /\p{Script=Cyrillic}/u.test(readFileSync(join(parentPath, name), "utf8")),
-  ).map(({ name }) => name)).toEqual([]);
+test("only the fixed 0.2.0 launcher contains Cyrillic outside dictionaries", () => {
+  const matches = sourceFiles.flatMap(({ name, parentPath }) => {
+    const path = join(parentPath, name);
+    return readFileSync(path, "utf8").split(/\r?\n/u)
+      .filter((line) => /\p{Script=Cyrillic}/u.test(line))
+      .map((line) => ({ path, line }));
+  });
+  expect(matches).toEqual([{
+    path: fileURLToPath(new URL("../src/setup/install.ts", import.meta.url)),
+    line: 'if (!/^version-[a-zA-Z0-9]+$/.test(version)) throw new Error("Не удалось запустить Tukonta.");',
+  }]);
 });
 
 const dynamicPluralKeys = [
