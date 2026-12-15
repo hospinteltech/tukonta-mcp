@@ -6,7 +6,7 @@ import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { StaticToolServer } from "../src/tools/static-server.js";
 import { CallToolResultSchema, ElicitRequestSchema, type ClientCapabilities } from "@modelcontextprotocol/sdk/types.js";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
-import { translate } from "../src/i18n/index.js";
+import { t, translate } from "../src/i18n/index.js";
 import { openCompanyPage } from "../src/config/company-page.js";
 import { loadConfig, resolveProfile } from "../src/config/index.js";
 import { registerCompanyManagementTools } from "../src/tools/company-management.js";
@@ -99,6 +99,7 @@ const responseText = (result: Awaited<ReturnType<typeof call>>) =>
 
 async function start(name: "add_company" | "update_company", args: Record<string, unknown> = {}) {
   const result = await call(name, args);
+  if (name === "add_company") expect(responseText(result)).toContain(t("companyManagement.privacyNotice"));
   expect(result.structuredContent).toMatchObject({ url: expect.stringMatching(/^http:\/\/127\.0\.0\.1:\d+\/[\w-]{43}$/u) });
   expect(result.content[1]).toEqual({ type: "text", text: JSON.stringify(result.structuredContent) });
   expect(JSON.stringify(result)).not.toMatch(/tuk_/i);
@@ -185,6 +186,7 @@ test("URL elicitation передаёт только ссылку и выдаёт
       if (params.mode !== "url") throw new Error("Expected URL");
       expect(JSON.stringify(params)).not.toContain(key);
       expect(params.elicitationId).toBeTruthy();
+      expect(params.message).toContain(translate("ru", "companyManagement.privacyNotice"));
       opened(params.url);
       return { action: "accept" };
     });
@@ -385,8 +387,8 @@ test("switches the reply language without changing structured fields, including 
   ]));
   await call("get_company", { profile: "other" });
   const russian = await call("list_companies");
-  expect(responseText(english)).toContain("Tukonta profiles: 2.");
-  expect(responseText(russian)).toContain("Профилей Tukonta: 2.");
+  expect(responseText(english)).toContain("Connector profiles: 2.");
+  expect(responseText(russian)).toContain("Профилей коннектора: 2.");
   const machineFields = (result: typeof english) => JSON.parse(JSON.stringify(result.structuredContent,
     (key, value: unknown) => key === "summary" ? "" : value)) as unknown;
   expect(machineFields(english)).toEqual(machineFields(russian));

@@ -56,7 +56,7 @@ jobs:
         run: |
           gh release download "$TAG" --pattern '*.mcpb' --pattern server.json --pattern SHA256SUMS.txt --dir packages
           cd packages
-          sha256sum tukonta-{darwin-arm64,darwin-x64,linux-x64,win32-x64}.mcpb | diff SHA256SUMS.txt -
+          sha256sum unofficial-mcp-connector-for-tukonta-{darwin-arm64,darwin-x64,linux-x64,win32-x64}.mcpb | diff SHA256SUMS.txt -
           node ../scripts/server-json.mjs . | diff server.json -
         shell: bash
       - name: Check publication targets

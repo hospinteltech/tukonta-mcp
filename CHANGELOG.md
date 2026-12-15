@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1
+
+- The new public name is **Unofficial MCP Connector for Tukonta**. The expanded disclaimer explains who develops and supports the connector.
+- A privacy notice now appears when you add or edit a company and when setup finishes. The privacy policy and support information explain how data is shared and where to get help.
+- Claude Desktop bundles are now named `unofficial-mcp-connector-for-tukonta-<target>.mcpb`.
+- Tools, settings and saved companies are unchanged. You do not need to reconnect.
+
 ## 0.2.0
 
 First stable release. It includes everything from the 0.2.0 release candidates:

@@ -92,7 +92,7 @@ jobs:
           extension="$(mktemp -d)"
           trap 'rm -rf "$extension"' EXIT
           node scripts/stage-mcpb.mjs "$extension"
-          npx -y @anthropic-ai/mcpb@2.1.2 pack "$extension" "$RUNNER_TEMP/tukonta-linux-x64.mcpb"
+          npx -y @anthropic-ai/mcpb@2.1.2 pack "$extension" "$RUNNER_TEMP/unofficial-mcp-connector-for-tukonta-linux-x64.mcpb"
 
   secret-scan:
     runs-on: ubuntu-latest

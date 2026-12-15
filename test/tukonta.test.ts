@@ -184,7 +184,7 @@ describe("resolveProfile", () => {
     vi.stubEnv(keyEnv, wrongKey);
     await expect(config.resolveProfile(profile)).rejects.toMatchObject({
       code: "key_environment_mismatch",
-      message: "Префикс API-ключа не соответствует среде профиля Tukonta. Проверьте, для какой среды выпущен ключ.",
+      message: "Префикс API-ключа не соответствует среде профиля коннектора. Проверьте, для какой среды выпущен ключ.",
     });
     expect(fetchMock).not.toHaveBeenCalled();
   });

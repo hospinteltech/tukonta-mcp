@@ -422,7 +422,10 @@ describe("Windows setup", () => {
   });
 
   it("repairs both Windows clients after a key migration refusal without reading WSL or Tukonta", async () => {
-    confirm.mockResolvedValueOnce(false);
+    confirm.mockImplementationOnce(async () => {
+      expect(output[0]).toContain("PRIVACY.md");
+      return false;
+    });
     expect(await run(), output.join("\n")).toBe(true);
     expect(confirm).toHaveBeenCalledTimes(1);
     expect(missingWsl).not.toHaveBeenCalled();
@@ -438,6 +441,7 @@ describe("Windows setup", () => {
     expect(text(codex + ".bak")).not.toMatch(/tuk_(?:test_)?setup_/u);
     expect(existsSync(profiles)).toBe(false);
     expect(keys.size).toBe(0);
+    expect(output.filter((line) => line.includes("PRIVACY.md"))).toHaveLength(1);
     expect(output.at(-1)).toBe("Ключи остались в настройках Codex. Перенести их можно, запустив установку снова.");
   });
 

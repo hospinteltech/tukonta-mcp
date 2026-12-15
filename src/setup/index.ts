@@ -19,6 +19,8 @@ import { legacyKeys, migrateCodexKeys, scrubCodexKeys } from "./migrate.js";
 import { latestVersion, npxCommand } from "./release.js";
 import { readWslProfiles, type WslExec } from "./wsl-profiles.js";
 
+const privacyPolicyUrl = "https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md";
+
 export function installPath(home: string, env: NodeJS.ProcessEnv, platform: NodeJS.Platform) {
   const data = platform === "win32" ? env.LOCALAPPDATA || join(home, "AppData", "Local")
     : platform === "darwin" ? join(home, "Library", "Application Support")
@@ -169,6 +171,7 @@ async function runSetup(mode: "setup" | "check" | "uninstall", options: Options,
       return true;
     }
 
+    output(t("index.privacyNotice", { url: privacyPolicyUrl }));
     const connected: string[] = [];
     const failures: SetupError[] = [];
     let activeProfile = profile.path;

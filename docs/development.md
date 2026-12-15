@@ -1,4 +1,4 @@
-# Developing and testing Tukonta MCP
+# Developing and testing Unofficial MCP Connector for Tukonta
 
 ## Install from source
 
@@ -16,6 +16,8 @@ The server starts with `node dist/server.js`. In your client settings, use absol
 For a new installation, use the [setup command](../README.md#install). Add `--yes` to connect detected apps automatically. Key migration still requires a separate answer. The setup check displays the version, starts MCP, tests credential storage and verifies that each key matches its company. If npm reports a newer stable release, the check shows its setup command. Download extension packages from the corresponding GitHub Release. [Releases for maintainers](releasing.md)
 
 ## Company profiles and keys
+
+> **Data privacy.** When you use the connector, Tukonta request results are sent to your AI assistant. Its provider may process and store them under its own terms, possibly outside the European Union. Before you configure a company, review your AI provider's data processing terms and the [privacy policy](../PRIVACY.md).
 
 The local setup page reloads settings for the next MCP call. If the company is already connected in that environment, the page lets you replace its key or add a separate connection under another name. Ask the chat to list connections, change one, set a default or remove a connection. [Setup design and storage](setup-design.md)
 
@@ -46,6 +48,8 @@ Prefer entering keys on the local setup page. It uses the system credential stor
 
 ## Connect Codex CLI or Codex App manually
 
+Read the [data privacy note](#company-profiles-and-keys) before you connect a company.
+
 Open `~/.codex/config.toml` on macOS or Linux, or `%USERPROFILE%\.codex\config.toml` for the local agent on Windows. Add the block below with your absolute paths. On Windows, TOML paths can use forward slashes, as in `C:/Program Files/nodejs/node.exe`.
 
 ```toml
@@ -58,7 +62,7 @@ tool_timeout_sec = 60
 TUKONTA_MCP_CONFIG = "/absolute/path/to/config.json"
 ```
 
-Enter the key on the local company setup page opened by `add_company`. The profile uses `keyRef` to refer to the protected key. For an environment-based profile, supply the key in the Codex process environment and add only the variable name to `[mcp_servers.tukonta]`, for example `env_vars = ["TUKONTA_KEY_MAIN_SANDBOX"]`. `tool_timeout_sec` sets the client timeout. The Tukonta MCP server has a 45-second default call deadline, configurable through `TUKONTA_MCP_TOOL_DEADLINE_MS`. [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+Enter the key on the local company setup page opened by `add_company`. The profile uses `keyRef` to refer to the protected key. For an environment-based profile, supply the key in the Codex process environment and add only the variable name to `[mcp_servers.tukonta]`, for example `env_vars = ["TUKONTA_KEY_MAIN_SANDBOX"]`. `tool_timeout_sec` sets the client timeout. The connector has a 45-second default call deadline, configurable through `TUKONTA_MCP_TOOL_DEADLINE_MS`. [Codex MCP documentation](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
 
 - **Codex CLI.** Check the configuration with `codex mcp list`. Open a new session and enter `/mcp`.
 - **Codex App on macOS or Windows.** Fully restart the app and check that `tukonta` is enabled under **MCP servers**. In a new local chat, enter `/mcp`. [MCP settings in Codex App](https://learn.chatgpt.com/docs/extend/mcp?surface=app)
@@ -83,6 +87,8 @@ WSLENV = "TUKONTA_MCP_CONFIG/u:TUKONTA_KEY_MAIN_SANDBOX/u"
 ```
 
 ## Connect Claude manually
+
+Read the [data privacy note](#company-profiles-and-keys) before you connect a company.
 
 Both examples use a private environment file outside the repository, such as `~/.config/tukonta-mcp/keys.env`. Use the variable name from `keyEnv` and its key value. Node reads the file at startup. To verify the initial binding with the same file, run `node --env-file=/absolute/path/to/keys.env dist/cli.js whoami --profile main-sandbox`.
 
