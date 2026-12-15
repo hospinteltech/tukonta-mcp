@@ -103,7 +103,7 @@ Eskatu behar duzuna zeure hitzekin. Txat-aplikazioak tresna aukeratzen du.
 | `prepare_attach_expense_pdf` | Lehendik dagoen gastu bati PDFa eransteko edo gastu horren PDFa ordezteko ekintza prestatzen du. |
 | `prepare_income` | Kanpoko dokumentu bateko diru-sarrera erregistratu edo editatzeko ekintza prestatzen du. |
 | `prepare_delete_document` | Faktura-zirriborroa, gastua edo diru-sarrera ezaba badaiteke, haren aurrebista erakusten du ezabatu aurretik. |
-| `prepare_payment` | Ordainketa bat ordaindutzat markatzeko edo marka kentzeko ekintza prestatzen du. |
+| `prepare_payment` | Kobrantza edo ordainketa bat markatu edo hari marka kendu aurretik, aurrebista erakusten du. |
 | `confirm_operation` | Ekintza bat haren aurrebistatik berresten du. |
 
 [APIaren estaldura eta iragazkiak](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/api-coverage.md) · [Gastuak zerrenda batekin nola alderatu](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#expense-reconciliation-and-result-completeness)
