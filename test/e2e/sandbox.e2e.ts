@@ -385,6 +385,7 @@ test("12. Доход с IVA и IRPF: 212 € оплачено, правка и �
   });
   expect(expectStatus(preview, "preview").confirmation).toBe("chat");
   expect(preview.text).toContain(translate("en", "income.total", { value: "€212.00" }));
+  expect(preview.text).toContain(`${today} · €212.00 · received`);
   const income = id(expectStatus(await finish(preview), "created"));
   const read = () => api.detail<Document>("incomes", income);
   const created = await read();

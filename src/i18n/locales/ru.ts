@@ -565,6 +565,8 @@ export const ru: Dictionary = {
   "income.note": "Примечание — {value}.",
   "income.paymentMarkedAsPaidSupply": "Есть отмеченная оплата. Укажите график с ID платежей и сохраните нужные отметки.",
   "income.paymentSchedule": "График оплат",
+  "income.received": "получено",
+  "income.pendingReceipt": "ожидается поступление",
   "income.paymentsMustAddUpIncome": "Сумма платежей должна равняться итогу дохода {value} с точностью до цента.",
   "income.previousLines": "Прежние строки",
   "income.previousNote": "Прежнее примечание — {note}.",

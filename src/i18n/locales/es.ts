@@ -565,6 +565,8 @@ export const es: Dictionary = {
   "income.note": "Nota: {value}.",
   "income.paymentMarkedAsPaidSupply": "Hay un cobro marcado como cobrado. Indica un calendario con los ID de los cobros y conserva las marcas de cobro que correspondan.",
   "income.paymentSchedule": "Calendario de cobros",
+  "income.received": "cobrado",
+  "income.pendingReceipt": "pendiente de cobro",
   "income.paymentsMustAddUpIncome": "La suma de los cobros debe coincidir con el total del ingreso de {value} hasta el céntimo.",
   "income.previousLines": "Líneas anteriores",
   "income.previousNote": "Nota anterior: {note}.",

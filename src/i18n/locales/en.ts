@@ -563,6 +563,8 @@ export const en = {
   "income.note": "Note: {value}.",
   "income.paymentMarkedAsPaidSupply": "A payment is marked as paid. Supply a schedule with payment IDs and keep the relevant paid marks.",
   "income.paymentSchedule": "Payment schedule",
+  "income.received": "received",
+  "income.pendingReceipt": "awaiting receipt",
   "income.paymentsMustAddUpIncome": "Payments must add up to the income total of {value} to the cent.",
   "income.previousLines": "Previous lines",
   "income.previousNote": "Previous note: {note}.",

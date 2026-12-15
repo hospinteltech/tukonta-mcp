@@ -256,7 +256,7 @@ test("пересчитывает единственный неоплаченны
     action: "update", ...target, changes: { lines: [{ action: "change", line: { concept: lines[0].concept }, changes: { amount: 201 } }] },
   });
   expect(render(preview)).toMatch(/График до изменения.*262/);
-  expect(render(preview)).toMatch(/263,06.*ожидает оплаты/);
+  expect(render(preview)).toMatch(/263,06.*ожидается поступление/);
   expect((await confirm("update_income", preview)).structuredContent?.status).toBe("updated");
   expect(mutations()[0][2]?.transactions).toEqual([{ id: detail.transactions[0].id, amount: 263.06, date, charged: false, company_payment_method: "Transferencia" }]);
 });
@@ -274,6 +274,7 @@ test("для заблокированного дохода разрешает т
       { date: "2026-12-15", amount: 62 },
     ] },
   });
+  expect(render(preview)).toContain(`${date} · 200,00\u00a0€ · получено\n2026-12-15 · 62,00\u00a0€ · ожидается поступление`);
   expect((await confirm("update_income", preview)).structuredContent?.status).toBe("updated");
   expect(mutations()[0][2]?.transactions).toEqual([
     { id: detail.transactions[0].id, date, amount: 200, charged: true, company_payment_method: "Transferencia" },

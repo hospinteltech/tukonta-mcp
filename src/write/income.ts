@@ -296,7 +296,7 @@ export function buildIncome(
       })] : [];
     }) : []),
   ];
-  const formatPayment = ({ date, amount, charged }: Payment) => `${date} · ${euros.format(amount)} · ${charged ? t("expenseUpdate.paid") : t("expenseUpdate.awaitingPayment")}`;
+  const formatPayment = ({ date, amount, charged }: Payment) => `${date} · ${euros.format(amount)} · ${charged ? t("income.received") : t("income.pendingReceipt")}`;
   const formatLine = (row: Line) => {
     const quotas = invoiceTotals({ invoice_lines: [{ ...row, quantity: 1, unit_price: row.amount }] })?.lines[0];
     return t("income.vat", {
