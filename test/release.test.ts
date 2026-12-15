@@ -55,7 +55,7 @@ test("generates the Registry manifest from the release bundles", () => {
       $schema: "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
       name: "io.github.hospinteltech/tukonta-mcp",
       title: "Unofficial MCP Connector for Tukonta",
-      description: "Unofficial MCP Connector for Tukonta for invoicing and expense management in the Basque Country.",
+      description: "Unofficial MCP Connector for Tukonta: invoicing and expense management in the Basque Country.",
       version: manifest.version,
       repository: { url: manifest.homepage, source: "github" },
       packages: [

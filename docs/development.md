@@ -17,6 +17,8 @@ For a new installation, use the [setup command](../README.md#install). Add `--ye
 
 ## Company profiles and keys
 
+> **Data privacy.** When you use the connector, Tukonta request results are sent to your AI assistant. Its provider may process and store them under its own terms, possibly outside the European Union. Before you configure a company, review your AI provider's data processing terms and the [privacy policy](../PRIVACY.md).
+
 The local setup page reloads settings for the next MCP call. If the company is already connected in that environment, the page lets you replace its key or add a separate connection under another name. Ask the chat to list connections, change one, set a default or remove a connection. [Setup design and storage](setup-design.md)
 
 For an environment-based installation, create `~/.config/tukonta-mcp/config.json` or set `TUKONTA_MCP_CONFIG` to its absolute path. On Windows, `~` is the Windows home folder. `default` selects a profile for calls without a `profile` argument. Use a separate profile for each company and environment. `keyEnv` names the variable holding the key.
@@ -45,6 +47,8 @@ Prefer entering keys on the local setup page. It uses the system credential stor
 4. Update `test/i18n.test.ts` with the expected locale resolution and number formatting. Run `npm test` to verify dictionary coverage, placeholders and confirmation input.
 
 ## Connect Codex CLI or Codex App manually
+
+Read the [data privacy note](#company-profiles-and-keys) before you connect a company.
 
 Open `~/.codex/config.toml` on macOS or Linux, or `%USERPROFILE%\.codex\config.toml` for the local agent on Windows. Add the block below with your absolute paths. On Windows, TOML paths can use forward slashes, as in `C:/Program Files/nodejs/node.exe`.
 
@@ -83,6 +87,8 @@ WSLENV = "TUKONTA_MCP_CONFIG/u:TUKONTA_KEY_MAIN_SANDBOX/u"
 ```
 
 ## Connect Claude manually
+
+Read the [data privacy note](#company-profiles-and-keys) before you connect a company.
 
 Both examples use a private environment file outside the repository, such as `~/.config/tukonta-mcp/keys.env`. Use the variable name from `keyEnv` and its key value. Node reads the file at startup. To verify the initial binding with the same file, run `node --env-file=/absolute/path/to/keys.env dist/cli.js whoami --profile main-sandbox`.
 

@@ -22,6 +22,7 @@ import { CompanyError } from "../src/tukonta/company.js";
 const keyA = "tuk_test_synthetic_a";
 const keyB = "tuk_test_synthetic_b";
 const unavailable = () => undefined;
+const privacyNotice = "Результаты запросов к Tukonta передаются вашему ИИ-ассистенту. Политика конфиденциальности: https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md";
 
 describe("setup", () => {
   let home: string;
@@ -148,7 +149,7 @@ command = "other"
     expect(text(desktop + ".bak")).toBe(original);
     expect(JSON.parse(text(profiles))).toEqual({ default: null, companies: {} });
     expect(log).toContain("Готово. Подключено к Codex, Claude Code, Claude Desktop. Перезапустите приложение и напишите в новом чате «добавь компанию».");
-    expect(log.at(-1)).toBe("Результаты запросов к Tukonta передаются вашему ИИ-ассистенту. Политика конфиденциальности: https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md");
+    expect(log[0]).toBe(privacyNotice);
   }, 15_000); // Usually ~3 s, but a busy Windows runner exceeded the default 5 s.
 
   it("skips missing clients and updates the stable launch path only after preparing a complete version", async () => {
@@ -402,9 +403,12 @@ command = "other"
   it("migrates only matching keys after verifying both bindings and leaves no copy in the Codex backup", async () => {
     legacy();
     const fetch = mockTukonta(22);
-    const confirm = vi.fn(async () => true);
+    const confirm = vi.fn(async () => {
+      expect(log[0]).toBe(privacyNotice);
+      return true;
+    });
     expect(await execute("setup", confirm)).toBe(true);
-    expect(log.at(-1)).toContain("https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md");
+    expect(log.filter((line) => line.includes("PRIVACY.md"))).toEqual([privacyNotice]);
     expect(confirm).toHaveBeenCalledOnce();
     expect(confirm).toHaveBeenCalledWith("В настройках Codex найдены ключи компаний (2). Перенести их в защищённое хранилище и создать профили? [да/нет] ");
     expect(fetch).toHaveBeenCalledTimes(2);
@@ -620,6 +624,8 @@ command = "other"
     write(codex + ".bak", "# backup before migration\n");
     mockTukonta(22);
     expect(await execute("setup", vi.fn(async () => true))).toBe(false);
+    expect(log[0]).toBe(privacyNotice);
+    expect(log.filter((line) => line.includes("PRIVACY.md"))).toEqual([privacyNotice]);
     expect(log).toContain(translate("ru", "migrate.profilesSavedCodexUpdateFailed"));
     expect(text(codex)).toBe(remoteConfig);
     expect(text(codex + ".bak")).toBe("# backup before migration\n");
