@@ -4,7 +4,7 @@
 
 Konektoreak Tukonta zure ordenagailuko txat-aplikazioarekin lotzen du. Fakturak (factura), gastuak (gasto) eta diru-sarrerak (ingreso) kontsulta ditzakezu, gastuak kalkulu-orri batekin alderatu eta fakturen zirriborroak (borrador) prestatu. Faktura bat jaulkitzeko (emitir) edo posta elektronikoz bidaltzeko, ekintza berretsi behar duzu.
 
-> **Proiektu ez-ofizial eta independentea da. Hospitality Intelligence Technologies, S.L. enpresak garatzen du eta laguntza teknikoa ematen du.**
+> **Proiektu ez-ofizial eta independentea da. Hospitality Intelligence Technologies, S.L. enpresak garatzen eta mantentzen du konektorea, eta laguntza teknikoa ere ematen du.**
 >
 > Proiektu honek ez du loturarik Gesfiser Ibr, S.L. (Tukonta) enpresarekin, ezta haren babesik ere. Gesfiser Ibr, S.L. enpresak ez du software hau berrikusi, ez du software honetarako laguntza teknikorik ematen eta ez du haren funtzionamenduaren gaineko erantzukizunik hartzen.
 >
@@ -14,7 +14,7 @@ Konektoreak Tukonta zure ordenagailuko txat-aplikazioarekin lotzen du. Fakturak 
 
 ## Pribatutasuna
 
-Konektorea zure ordenagailuan exekutatzen da. Zure datuak ez dira Hospitality Intelligence Technologies, S.L. enpresaren zerbitzarietatik igarotzen. Konektorea erabiltzen duzunean, Tukontari egindako eskaeren emaitzak erabiltzen duzun AA laguntzaileari bidaltzen zaizkio, fakturen, bezeroen, hornitzaileen, diru-sarreren eta gastuen datuak barne. AA laguntzailearen hornitzaileak bere pribatutasun-politikaren arabera tratatu eta gorde ditzake datu horiek, baita Europar Batasunetik kanpo ere. Konektatu aurretik, ziurtatu zure AA laguntzailearen datuak tratatzeko baldintzek zure eskakizunak betetzen dituztela. [Pribatutasun-politika](https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md)
+Konektorea zure ordenagailuan exekutatzen da. Zure datuak ez dira Hospitality Intelligence Technologies, S.L. enpresaren zerbitzarietatik igarotzen. Konektorea erabiltzen duzunean, Tukontari egindako eskaeren emaitzak zure adimen artifizialeko laguntzaileari bidaltzen zaizkio, fakturen, bezeroen, hornitzaileen, diru-sarreren eta gastuen datuak barne. Laguntzaile horren hornitzaileak bere pribatutasun-politikaren arabera tratatu eta gorde ditzake datu horiek, baita Europar Batasunetik kanpo ere. Konektatu aurretik, ziurtatu laguntzailearen hornitzaileak datuak tratatzeko ezarritako baldintzek zure eskakizunak betetzen dituztela. [Pribatutasun-politika](https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md)
 
 ## Zer behar duzu?
 
@@ -41,7 +41,7 @@ npx -y @hospinteltech/tukonta-mcp@latest setup
 
 Aukeratu konektatu nahi dituzun aplikazioak eta berrabiarazi. Codexen Tukontako gakoak badituzu, instalatzaileak biltegi babestu batera eraman nahi dituzun galdetuko dizu. [Garatzaileentzako eskuzko konfigurazioa](https://github.com/hospinteltech/tukonta-mcp/blob/main/docs/development.md#install-from-source)
 
-`TUKONTA_API_KEY` bidez edo `config.json` fitxategiko `keyEnv` eremuaren bidez eskuz konfiguratutako profilek ez dute konexio-orria erabiltzen. [Pribatutasun-ohar](#pribatutasuna) bera aplikatzen zaie.
+`TUKONTA_API_KEY` ingurune-aldagaiaren bidez edo `config.json` fitxategiko `keyEnv` eremuaren bidez eskuz konfiguratutako profilek ez dute konexio-orria erabiltzen. [Pribatutasun-ohar](#pribatutasuna) bera aplikatzen zaie.
 
 ## Lehen urratsak
 

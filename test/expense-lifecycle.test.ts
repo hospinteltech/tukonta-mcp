@@ -528,8 +528,7 @@ test.each([false, true])("заменяет график с сохранение�
   const { id, date, amount } = paid;
   const preview = await prepare([{ id, date, amount }, replacement]);
   expect(card(preview)).toContain("График оплат");
-  expect(card(preview)).toContain("оплачено");
-  expect(card(preview)).toContain(replacement.date);
+  expect(card(preview)).toContain(`${date} · 60,50\u00a0€ · оплачено, ${replacement.date} · 60,50\u00a0€ · ожидает оплаты`);
   expect((await perform("update_expense", preview)).structuredContent).toMatchObject({ status: "updated", reconciledByRead: true });
   expect(payload().transactions).toEqual([paid, { ...replacement, paid: false }]);
   expect(current.transactions[1].id).toBe("transaction-t28-new");
