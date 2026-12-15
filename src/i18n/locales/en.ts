@@ -1163,7 +1163,6 @@ export const en = {
   "prompt.enterProfileName": "Enter a profile name.",
   "language.name": "English",
   "companyPage.interfaceLanguage": "Interface language",
-  "setup.couldNotStart": "Could not start the connector.",
   "partyChange.invoiceCount.one": "{count} invoice",
   "partyChange.invoiceCount.few": "{count} invoices",
   "partyChange.invoiceCount.other": "{count} invoices",

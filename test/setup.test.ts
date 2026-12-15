@@ -16,12 +16,19 @@ import { systemKeyStore, type KeyStore } from "../src/config/key-store.js";
 import { codexEntry, editCodex } from "../src/setup/codex-config.js";
 import { askConfirmation } from "../src/setup/confirm.js";
 import { record, stringMap } from "../src/setup/files.js";
+import manifest from "../package.json" with { type: "json" };
+import { installApplication, installedVersion } from "../src/setup/install.js";
 import { installPath, manageSetup } from "../src/setup/index.js";
 import { CompanyError } from "../src/tukonta/company.js";
 
 const keyA = "tuk_test_synthetic_a";
 const keyB = "tuk_test_synthetic_b";
 const unavailable = () => undefined;
+const launcher020 = `import { readFileSync } from "node:fs";
+const version = readFileSync(new URL("../current", import.meta.url), "utf8");
+if (!/^version-[a-zA-Z0-9]+$/.test(version)) throw new Error("Не удалось запустить Tukonta.");
+await import(new URL("../versions/" + version + "/dist/server.js", import.meta.url).href);
+`;
 const privacyNotice = "Результаты запросов к Tukonta передаются вашему ИИ-ассистенту. Политика конфиденциальности: https://github.com/hospinteltech/tukonta-mcp/blob/main/PRIVACY.md";
 
 describe("setup", () => {
@@ -137,6 +144,7 @@ command = "other"
 
     await expect(execute("setup", undefined, { find: (name) => ({ file: name, prefix: [] }), run })).resolves.toBe(true);
     const launcher = join(installPath(home, env, process.platform), "dist", "server.js");
+    expect(text(launcher)).toBe(launcher020);
     expect(run.mock.calls.map(([cli, args]) => [cli.file, args])).toEqual([
       ["codex", ["mcp", "remove", "tukonta"]],
       ["codex", ["mcp", "add", "tukonta", "--", process.execPath, launcher]],
@@ -175,6 +183,41 @@ command = "other"
     expect(existsSync(join(next, "node_modules", "dev-only"))).toBe(false);
     expect(text(profiles)).toBe(profileText);
     expect(run).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["0.2.0", launcher020],
+    ["0.2.1", launcher020.replace("Tukonta.", "коннектор.")],
+  ])("upgrades a %s installation twice without changing its launcher", (version, original) => {
+    const app = join(home, "app");
+    const launcher = join(app, "dist", "server.js");
+    const current = join(app, "current");
+    const versions = join(app, "versions");
+    const old = "version-legacy";
+    write(launcher, original);
+    write(current, old);
+    write(join(versions, old, "package.json"), JSON.stringify({ version }));
+    expect(installedVersion(app)).toBe(version);
+
+    installApplication(app);
+
+    const upgraded = text(current);
+    expect(upgraded).not.toBe(old);
+    expect(installedVersion(app)).toBe(manifest.version);
+    expect(text(launcher)).toBe(original);
+
+    installApplication(app);
+
+    expect(text(current)).toBe(upgraded);
+    expect(readdirSync(versions).sort()).toEqual([old, upgraded].sort());
+    expect(text(launcher)).toBe(original);
+  }, 30_000);
+
+  it("refuses an installation with a modified launcher", () => {
+    const app = join(home, "app");
+    installApplication(app, source);
+    write(join(app, "dist", "server.js"), launcher020.trimEnd());
+    expect(() => installApplication(app, source)).toThrow();
   });
 
   it("reuses a byte-identical installation and retains older versions", async () => {

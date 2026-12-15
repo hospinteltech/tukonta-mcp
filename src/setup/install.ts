@@ -1,4 +1,3 @@
-import { translate } from "../i18n/index.js";
 import {
   copyFileSync, cpSync, existsSync, lstatSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, readlinkSync,
   renameSync, rmSync, statSync, writeFileSync,
@@ -123,11 +122,18 @@ function matchesApplication(root: string, entries: ReturnType<typeof application
 }
 
 // The registered command stays at the same path. A single rename publishes a fully prepared version.
+// Never change these bytes. Setup compares existing launchers against this literal.
 const launcher = `import { readFileSync } from "node:fs";
 const version = readFileSync(new URL("../current", import.meta.url), "utf8");
-if (!/^version-[a-zA-Z0-9]+$/.test(version)) throw new Error(${JSON.stringify(translate("ru", "setup.couldNotStart"))});
+if (!/^version-[a-zA-Z0-9]+$/.test(version)) throw new Error("Не удалось запустить Tukonta.");
 await import(new URL("../versions/" + version + "/dist/server.js", import.meta.url).href);
 `;
+
+const acceptedLaunchers = new Set([
+  launcher,
+  // Accept the 0.2.1 variant only so those installations can upgrade.
+  launcher.replace("Не удалось запустить Tukonta.", "Не удалось запустить коннектор."),
+]);
 
 const versionName = /^version-[a-zA-Z0-9]+$/u;
 
@@ -155,7 +161,7 @@ export function installApplication(app: string, source = packageRoot) {
       mkdirSync(versions);
       writeFileSync(join(target, "package.json"), '{"name":"tukonta-mcp","type":"module","private":true}\n');
       writeFileSync(join(target, "dist", "server.js"), launcher);
-    } else if (readText(join(target, "dist", "server.js")) !== launcher) {
+    } else if (!acceptedLaunchers.has(readText(join(target, "dist", "server.js")) ?? "")) {
       throw new Error();
     }
 

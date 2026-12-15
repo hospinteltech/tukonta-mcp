@@ -1,9 +1,14 @@
 # Changelog
 
+## 0.2.2
+
+- Setup can again update an existing installation made by 0.2.0 or 0.2.1 (0.2.1 stopped with “Could not prepare the connector”).
+- Improved Basque (euskara) wording across the interface and the Basque README.
+
 ## 0.2.1
 
 - The new public name is **Unofficial MCP Connector for Tukonta**. The expanded disclaimer explains who develops and supports the connector.
-- A privacy notice now appears when you add or edit a company and when setup finishes. The privacy policy and support information explain how data is shared and where to get help.
+- A privacy notice now appears when you add or edit a company and when setup starts. The privacy policy and support information explain how data is shared and where to get help.
 - Claude Desktop bundles are now named `unofficial-mcp-connector-for-tukonta-<target>.mcpb`.
 - Tools, settings and saved companies are unchanged. You do not need to reconnect.
 

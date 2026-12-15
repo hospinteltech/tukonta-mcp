@@ -1165,7 +1165,6 @@ export const es: Dictionary = {
   "prompt.enterProfileName": "Introduce un nombre de perfil.",
   "language.name": "Español",
   "companyPage.interfaceLanguage": "Idioma de la interfaz",
-  "setup.couldNotStart": "No se pudo iniciar el conector.",
   "partyChange.invoiceCount.one": "{count} factura",
   "partyChange.invoiceCount.few": "{count} facturas",
   "partyChange.invoiceCount.other": "{count} facturas",
