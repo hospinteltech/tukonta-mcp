@@ -129,6 +129,12 @@ if (!/^version-[a-zA-Z0-9]+$/.test(version)) throw new Error("Не удалос�
 await import(new URL("../versions/" + version + "/dist/server.js", import.meta.url).href);
 `;
 
+const acceptedLaunchers = new Set([
+  launcher,
+  // Accept the 0.2.1 variant only so those installations can upgrade.
+  launcher.replace("Не удалось запустить Tukonta.", "Не удалось запустить коннектор."),
+]);
+
 const versionName = /^version-[a-zA-Z0-9]+$/u;
 
 export function installedVersion(app: string) {
@@ -155,7 +161,7 @@ export function installApplication(app: string, source = packageRoot) {
       mkdirSync(versions);
       writeFileSync(join(target, "package.json"), '{"name":"tukonta-mcp","type":"module","private":true}\n');
       writeFileSync(join(target, "dist", "server.js"), launcher);
-    } else if (readText(join(target, "dist", "server.js")) !== launcher) {
+    } else if (!acceptedLaunchers.has(readText(join(target, "dist", "server.js")) ?? "")) {
       throw new Error();
     }
 

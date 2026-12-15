@@ -185,22 +185,40 @@ command = "other"
     expect(run).not.toHaveBeenCalled();
   });
 
-  it("upgrades a 0.2.0 installation without changing its launcher", () => {
+  it.each([
+    ["0.2.0", launcher020],
+    ["0.2.1", launcher020.replace("Tukonta.", "коннектор.")],
+  ])("upgrades a %s installation twice without changing its launcher", (version, original) => {
     const app = join(home, "app");
     const launcher = join(app, "dist", "server.js");
     const current = join(app, "current");
+    const versions = join(app, "versions");
     const old = "version-legacy";
-    write(launcher, launcher020);
+    write(launcher, original);
     write(current, old);
-    write(join(app, "versions", old, "package.json"), '{"version":"0.2.0"}');
-    expect(installedVersion(app)).toBe("0.2.0");
+    write(join(versions, old, "package.json"), JSON.stringify({ version }));
+    expect(installedVersion(app)).toBe(version);
 
     installApplication(app);
 
-    expect(text(current)).not.toBe(old);
+    const upgraded = text(current);
+    expect(upgraded).not.toBe(old);
     expect(installedVersion(app)).toBe(manifest.version);
-    expect(text(launcher)).toBe(launcher020);
+    expect(text(launcher)).toBe(original);
+
+    installApplication(app);
+
+    expect(text(current)).toBe(upgraded);
+    expect(readdirSync(versions).sort()).toEqual([old, upgraded].sort());
+    expect(text(launcher)).toBe(original);
   }, 30_000);
+
+  it("refuses an installation with a modified launcher", () => {
+    const app = join(home, "app");
+    installApplication(app, source);
+    write(join(app, "dist", "server.js"), launcher020.trimEnd());
+    expect(() => installApplication(app, source)).toThrow();
+  });
 
   it("reuses a byte-identical installation and retains older versions", async () => {
     const app = installPath(home, env, process.platform);

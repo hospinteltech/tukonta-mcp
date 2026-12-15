@@ -2,7 +2,7 @@
 
 ## 0.2.2
 
-- Setup can again update an existing installation (0.2.1 stopped with “Could not prepare the connector”).
+- Setup can again update an existing installation made by 0.2.0 or 0.2.1 (0.2.1 stopped with “Could not prepare the connector”).
 - Improved Basque (euskara) wording across the interface and the Basque README.
 
 ## 0.2.1

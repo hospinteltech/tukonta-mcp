@@ -28,17 +28,18 @@ test("Basque document number placeholders have no attached suffix", () => {
 const sourceFiles = readdirSync(new URL("../src/", import.meta.url), { recursive: true, withFileTypes: true })
   .filter((entry) => entry.isFile() && entry.name.endsWith(".ts") && !entry.parentPath.endsWith(join("i18n", "locales")));
 
-test("only the fixed 0.2.0 launcher contains Cyrillic outside dictionaries", () => {
+test("only the 0.2.0 and 0.2.1 launcher messages contain Cyrillic outside dictionaries", () => {
   const matches = sourceFiles.flatMap(({ name, parentPath }) => {
     const path = join(parentPath, name);
     return readFileSync(path, "utf8").split(/\r?\n/u)
       .filter((line) => /\p{Script=Cyrillic}/u.test(line))
       .map((line) => ({ path, line }));
   });
-  expect(matches).toEqual([{
-    path: fileURLToPath(new URL("../src/setup/install.ts", import.meta.url)),
-    line: 'if (!/^version-[a-zA-Z0-9]+$/.test(version)) throw new Error("Не удалось запустить Tukonta.");',
-  }]);
+  const path = fileURLToPath(new URL("../src/setup/install.ts", import.meta.url));
+  expect(matches).toEqual([
+    { path, line: 'if (!/^version-[a-zA-Z0-9]+$/.test(version)) throw new Error("Не удалось запустить Tukonta.");' },
+    { path, line: '  launcher.replace("Не удалось запустить Tukonta.", "Не удалось запустить коннектор."),' },
+  ]);
 });
 
 const dynamicPluralKeys = [
