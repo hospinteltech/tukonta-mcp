@@ -103,9 +103,11 @@ jobs:
       - name: Publish the released manifest using GitHub OIDC
         run: |
           node scripts/check-unpublished.mjs registry
-          "$RUNNER_TEMP/mcp-publisher" login github-oidc
-          # The Registry validates the npm version, which can be invisible for a short time after npm publish.
-          for attempt in 1 2 3 4 5 6; do
+          # The Registry validates the npm version, which npm can keep invisible for several minutes
+          # after publishing ("being processed"). Retry for up to 15 minutes, logging in again each time
+          # so the Registry token stays fresh.
+          for attempt in $(seq 1 30); do
+            "$RUNNER_TEMP/mcp-publisher" login github-oidc
             if output=$("$RUNNER_TEMP/mcp-publisher" publish 2>&1); then echo "$output"; exit 0; fi
             echo "$output"
             grep -q '"code":"package_version_not_found"' <<< "$output" || exit 1
